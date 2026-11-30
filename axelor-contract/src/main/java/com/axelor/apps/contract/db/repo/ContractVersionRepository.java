@@ -35,12 +35,14 @@ public class ContractVersionRepository extends AbstractContractVersionRepository
     this.contractLineRepository = contractLineRepository;
   }
 
-  public ContractVersion copy(Contract contract) {
+  public ContractVersion copy(Contract contract, boolean isNextVersion) {
     ContractVersion newVersion = new ContractVersion();
     ContractVersion currentVersion = contract.getCurrentContractVersion();
 
     newVersion.setStatusSelect(ContractVersionRepository.DRAFT_VERSION);
-    newVersion.setNextContract(contract);
+    if (isNextVersion) {
+      newVersion.setNextContract(contract);
+    }
     newVersion.setPaymentMode(currentVersion.getPaymentMode());
     newVersion.setPaymentCondition(currentVersion.getPaymentCondition());
     newVersion.setInvoicingDuration(currentVersion.getInvoicingDuration());
@@ -80,5 +82,9 @@ public class ContractVersionRepository extends AbstractContractVersionRepository
     newVersion.setIsConsumptionManagement(currentVersion.getIsConsumptionManagement());
 
     return newVersion;
+  }
+
+  public ContractVersion copy(Contract contract) {
+    return copy(contract, true);
   }
 }
