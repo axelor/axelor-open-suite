@@ -1856,6 +1856,18 @@ public class InvoiceTermServiceImpl implements InvoiceTermService {
   }
 
   @Override
+  public void updateInvoiceTermsBankDetails(Invoice invoice) {
+    if (CollectionUtils.isEmpty(invoice.getInvoiceTermList())) {
+      return;
+    }
+
+    invoice.getInvoiceTermList().stream()
+        .filter(invoiceTermToolService::isNotReadonlyExceptPfp)
+        .filter(it -> it.getPaymentSession() == null)
+        .forEach(it -> it.setBankDetails(invoice.getBankDetails()));
+  }
+
+  @Override
   public List<InvoiceTerm> getInvoiceTermsFromMoveLine(List<InvoiceTerm> invoiceTermList) {
     return invoiceTermList.stream()
         .filter(it -> !it.getIsPaid())
