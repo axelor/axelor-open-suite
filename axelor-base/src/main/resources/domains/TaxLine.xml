@@ -16,7 +16,8 @@
 	    <![CDATA[
 	    	String name = "";
 	    	if(tax != null)  { name += tax.getCode();  }
-	    	name += " : " + value.setScale(Beans.get(AppBaseService.class).getNbDecimalDigitForTaxRate(), RoundingMode.HALF_UP);
+	    	BigDecimal rate = value != null ? value : BigDecimal.ZERO;
+	    	name += " : " + rate.setScale(Beans.get(AppBaseService.class).getNbDecimalDigitForTaxRate(), RoundingMode.HALF_UP);
 	    	return name;
 	   	]]>
     </string>
@@ -24,7 +25,8 @@
       <![CDATA[
 	    	String name = "";
 	    	if(tax != null)  { name += tax.getCode();  }
-	    	name += " : " + value.setScale(Beans.get(AppBaseService.class).getNbDecimalDigitForTaxRate(), RoundingMode.HALF_UP);
+	    	BigDecimal rate = value != null ? value : BigDecimal.ZERO;
+	    	name += " : " + rate.setScale(Beans.get(AppBaseService.class).getNbDecimalDigitForTaxRate(), RoundingMode.HALF_UP);
 	    	name += " : " + startDate;
 			if (endDate != null) { name += " - " + endDate; }
 	    	return name;
