@@ -428,7 +428,7 @@ the printing keeps its previous behavior (all lines). On an existing database, r
 INSERT INTO base_birt_template_parameter (id, version, name, type, value, birt_template, import_id)
 SELECT nextval('base_birt_template_parameter_seq'), 0, 'IncludeOutOfStock', 'boolean',
        '${hasVariable(''IncludeOutOfStock'')?IncludeOutOfStock:stockLocation?.includeOutOfStock}',
-       t.id, CASE t.import_id WHEN '27' THEN '740' ELSE '741' END
+       t.id, CASE t.import_id WHEN '27' THEN '740' ELSE '745' END
 FROM base_birt_template t
 WHERE t.import_id IN ('27', '123')
   AND NOT EXISTS (SELECT 1 FROM base_birt_template_parameter p
