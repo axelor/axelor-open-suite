@@ -460,7 +460,7 @@
         readonlyIf="product || $get('stockMove.statusSelect') > 1"/>
       <field name="productName" required="true"
         readonlyIf="$get('stockMove.statusSelect') > 1"/>
-      <field name="stockMove.partner"/>
+      <field name="stockMove.partner" form-view="partner-form" grid-view="partner-grid"/>
       <panel name="moveLineStockLocationPanel" colSpan="6"
         if=" __config__.app.getApp('stock').isManageStockLocationOnStockMoveLine">
         <field name="fromStockLocation" hidden="true" showIf="stockMove.typeSelect == 2"
