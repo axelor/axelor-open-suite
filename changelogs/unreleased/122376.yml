@@ -1,0 +1,3 @@
+---
+title: "Move: fixed the reversal of a move with non-deductible VAT that failed on the tax amount check."
+module: axelor-account
