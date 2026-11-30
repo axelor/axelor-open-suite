@@ -58,7 +58,7 @@ public class UnitConversionServiceImpl implements UnitConversionService {
   protected static final int DEFAULT_COEFFICIENT_SCALE = 12;
 
   private static final AxelorCache<String, List<UnitConversion>> unitConversionCache =
-      CacheBuilder.newBuilder("unitConversionCache")
+      CacheBuilder.newInMemoryBuilder()
           .expireAfterWrite(Duration.ofMinutes(10))
           .maximumSize(500)
           .build();
