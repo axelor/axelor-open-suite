@@ -1,0 +1,3 @@
+---
+title: "Stock move: fixed 'Ship/Receive all products' and 'Fill real quantities' shown on realized, merged and canceled stock moves."
+module: axelor-stock
