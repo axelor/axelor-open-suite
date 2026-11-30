@@ -1,0 +1,3 @@
+---
+title: "User preferences: fixed the trading name list showing the trading names of other companies and the trading name not being emptied when the active company changes."
+module: axelor-base
