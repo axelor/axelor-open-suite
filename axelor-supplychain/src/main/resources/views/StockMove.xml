@@ -99,7 +99,8 @@
       target="//menu[@name='stockMoveToolsMenu']/item[@name='refreshProductNetMassItem']">
       <insert position="after">
         <item name="fillRealQties" title="Fill real quantities"
-          action="save,action-supplychain-stock-move-method-fill-real-quantities"/>
+          action="save,action-supplychain-stock-move-method-fill-real-quantities"
+          showIf="statusSelect &lt;= 2"/>
       </insert>
     </extend>
     <extend target="//button[@name='realizeBtn']">
