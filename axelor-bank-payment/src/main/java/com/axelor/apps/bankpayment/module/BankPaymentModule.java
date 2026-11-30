@@ -201,6 +201,7 @@ import com.axelor.apps.bankpayment.service.moveline.MoveLineRecordBankPaymentSer
 import com.axelor.apps.bankpayment.service.moveline.MoveLineRecordBankPaymentServiceImpl;
 import com.axelor.apps.bankpayment.service.moveline.MoveLineToolBankPaymentService;
 import com.axelor.apps.bankpayment.service.moveline.MoveLineToolBankPaymentServiceImpl;
+import com.axelor.apps.bankpayment.service.payment.paymentvoucher.PaymentVoucherBankPaymentCancelService;
 import com.axelor.apps.bankpayment.service.payment.paymentvoucher.PaymentVoucherCancelServiceBankPayImpl;
 import com.axelor.apps.bankpayment.service.payment.paymentvoucher.PaymentVoucherConfirmServiceBankPayImpl;
 import com.axelor.apps.bankpayment.web.InvoicePaymentBankPayController;
@@ -366,5 +367,7 @@ public class BankPaymentModule extends AxelorModule {
     bind(InvoicePaymentAlertServiceImpl.class).to(InvoicePaymentAlertServiceBankPayImpl.class);
     bind(PaymentVoucherConfirmService.class).to(PaymentVoucherConfirmServiceBankPayImpl.class);
     bind(PaymentVoucherCancelServiceImpl.class).to(PaymentVoucherCancelServiceBankPayImpl.class);
+    bind(PaymentVoucherBankPaymentCancelService.class)
+        .to(PaymentVoucherCancelServiceBankPayImpl.class);
   }
 }

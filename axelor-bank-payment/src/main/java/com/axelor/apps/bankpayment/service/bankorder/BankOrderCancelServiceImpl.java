@@ -30,7 +30,9 @@ import com.axelor.apps.bankpayment.db.BankOrderLine;
 import com.axelor.apps.bankpayment.db.repo.BankOrderRepository;
 import com.axelor.apps.bankpayment.service.invoice.payment.InvoicePaymentBankPaymentCancelService;
 import com.axelor.apps.bankpayment.service.move.MoveCancelBankPaymentService;
+import com.axelor.apps.bankpayment.service.payment.paymentvoucher.PaymentVoucherBankPaymentCancelService;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.inject.Beans;
 import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import java.util.HashSet;
@@ -84,6 +86,7 @@ public class BankOrderCancelServiceImpl implements BankOrderCancelService {
   public BankOrder cancelPayment(BankOrder bankOrder) throws AxelorException {
     this.cancelMoves(bankOrder);
     this.cancelInvoicePayments(bankOrder);
+    Beans.get(PaymentVoucherBankPaymentCancelService.class).cancelFromBankOrder(bankOrder);
 
     return this.cancelPaymentSession(bankOrder);
   }

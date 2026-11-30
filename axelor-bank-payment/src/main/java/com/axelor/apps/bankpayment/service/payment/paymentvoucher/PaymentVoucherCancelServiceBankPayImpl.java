@@ -19,16 +19,20 @@
 package com.axelor.apps.bankpayment.service.payment.paymentvoucher;
 
 import com.axelor.apps.account.db.PaymentVoucher;
+import com.axelor.apps.account.db.repo.PaymentVoucherRepository;
 import com.axelor.apps.account.service.DepositSlipService;
 import com.axelor.apps.account.service.payment.paymentvoucher.PaymentVoucherCancelServiceImpl;
 import com.axelor.apps.bankpayment.db.BankOrder;
 import com.axelor.apps.bankpayment.db.repo.BankOrderRepository;
 import com.axelor.apps.bankpayment.service.bankorder.BankOrderCancelService;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.inject.Beans;
 import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
+import java.util.List;
 
-public class PaymentVoucherCancelServiceBankPayImpl extends PaymentVoucherCancelServiceImpl {
+public class PaymentVoucherCancelServiceBankPayImpl extends PaymentVoucherCancelServiceImpl
+    implements PaymentVoucherBankPaymentCancelService {
 
   protected BankOrderCancelService bankOrderCancelService;
 
@@ -47,5 +51,21 @@ public class PaymentVoucherCancelServiceBankPayImpl extends PaymentVoucherCancel
       bankOrderCancelService.cancelBankOrder(bankOrder);
     }
     return super.cancelPaymentVoucher(paymentVoucher);
+  }
+
+  @Override
+  @Transactional(rollbackOn = {Exception.class})
+  public void cancelFromBankOrder(BankOrder bankOrder) throws AxelorException {
+    List<PaymentVoucher> paymentVoucherToCancelList =
+        Beans.get(PaymentVoucherRepository.class)
+            .all()
+            .filter("self.bankOrder = :bankOrder AND self.statusSelect != :statusSelect")
+            .bind("bankOrder", bankOrder)
+            .bind("statusSelect", PaymentVoucherRepository.STATUS_CANCELED)
+            .fetch();
+
+    for (PaymentVoucher paymentVoucher : paymentVoucherToCancelList) {
+      super.cancelPaymentVoucher(paymentVoucher);
+    }
   }
 }
