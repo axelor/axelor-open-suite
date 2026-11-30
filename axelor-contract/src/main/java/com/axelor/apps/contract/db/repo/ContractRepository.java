@@ -126,7 +126,9 @@ public class ContractRepository extends AbstractContractRepository {
   @Override
   public Contract copy(Contract entity, boolean deep) {
     Contract contract = super.copy(entity, deep);
-    ContractVersion version = contractVersionRepository.copy(entity);
+    ContractVersion version = contractVersionRepository.copy(entity, false);
+    contract.setStatusSelect(DRAFT_CONTRACT);
+    contract.setStartDate(null);
     contract.setNextRevaluationDate(null);
     contract.setLastRevaluationDate(null);
     contract.setCurrentContractVersion(version);

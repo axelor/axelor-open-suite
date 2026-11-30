@@ -1,0 +1,3 @@
+---
+title: "Contract: fixed the duplication of an active contract, the copy is now in draft without start date and the original contract is no longer modified."
+module: axelor-contract
