@@ -94,7 +94,9 @@ public class MoveLineController {
     moveLine = Beans.get(MoveLineRepository.class).find(moveLine.getId());
 
     try {
-      Beans.get(IrrecoverableService.class).passInIrrecoverable(moveLine, true, true);
+      IrrecoverableService irrecoverableService = Beans.get(IrrecoverableService.class);
+      irrecoverableService.checkMoveLineCanPassInIrrecoverable(moveLine);
+      irrecoverableService.passInIrrecoverable(moveLine, true, true);
       response.setReload(true);
     } catch (Exception e) {
       TraceBackService.trace(response, e);

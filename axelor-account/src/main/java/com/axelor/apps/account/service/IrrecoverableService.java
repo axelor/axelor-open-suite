@@ -20,6 +20,7 @@ package com.axelor.apps.account.service;
 
 import com.axelor.apps.account.db.Account;
 import com.axelor.apps.account.db.AccountConfig;
+import com.axelor.apps.account.db.AccountType;
 import com.axelor.apps.account.db.Invoice;
 import com.axelor.apps.account.db.InvoiceLine;
 import com.axelor.apps.account.db.InvoiceLineTax;
@@ -35,6 +36,7 @@ import com.axelor.apps.account.db.PaymentSchedule;
 import com.axelor.apps.account.db.PaymentScheduleLine;
 import com.axelor.apps.account.db.Reconcile;
 import com.axelor.apps.account.db.Tax;
+import com.axelor.apps.account.db.repo.AccountTypeRepository;
 import com.axelor.apps.account.db.repo.InvoiceRepository;
 import com.axelor.apps.account.db.repo.IrrecoverableCustomerLineRepository;
 import com.axelor.apps.account.db.repo.IrrecoverableRepository;
@@ -1249,6 +1251,39 @@ public class IrrecoverableService {
     }
 
     invoiceRepo.save(invoice);
+  }
+
+  /**
+   * Check that a move line can be shifted into irrecoverable from the move line form: the
+   * irrecoverable process only picks up invoices and payment schedule lines, so the move line must
+   * be an unsettled customer line of a move generated from an invoice.
+   *
+   * @param moveLine the move line to shift into irrecoverable
+   * @throws AxelorException if the move line would never be picked up by the irrecoverable process
+   */
+  public void checkMoveLineCanPassInIrrecoverable(MoveLine moveLine) throws AxelorException {
+    if (moveLine.getMove().getInvoice() == null) {
+      throw new AxelorException(
+          moveLine,
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(AccountExceptionMessage.MOVE_LINE_IRRECOVERABLE_NO_INVOICE));
+    }
+
+    AccountType accountType = moveLine.getAccount().getAccountType();
+    if (accountType == null
+        || !AccountTypeRepository.TYPE_RECEIVABLE.equals(accountType.getTechnicalTypeSelect())) {
+      throw new AxelorException(
+          moveLine,
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(AccountExceptionMessage.MOVE_LINE_IRRECOVERABLE_NOT_RECEIVABLE_ACCOUNT));
+    }
+
+    if (moveLine.getAmountRemaining().signum() == 0) {
+      throw new AxelorException(
+          moveLine,
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(AccountExceptionMessage.MOVE_LINE_IRRECOVERABLE_ALREADY_SETTLED));
+    }
   }
 
   /**
