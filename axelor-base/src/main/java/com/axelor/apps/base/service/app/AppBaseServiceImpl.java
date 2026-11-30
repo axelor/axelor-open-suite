@@ -48,6 +48,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import javax.inject.Singleton;
 
 @Singleton
@@ -141,14 +142,22 @@ public class AppBaseServiceImpl extends AppServiceImpl implements AppBaseService
 
   @Override
   public int getNbDecimalDigitForTaxRate() {
+    // Called from the computed name and full name of TaxLine, which Hibernate evaluates while
+    // persisting and flushing: read only this value, without loading AppBase and without flush.
+    List<Map> result =
+        Query.of(AppBase.class)
+            .cacheable()
+            .autoFlush(false)
+            .select("nbDecimalDigitForTaxRate")
+            .fetch(1, 0);
 
-    AppBase appBase = getAppBase();
-
-    if (appBase != null) {
-      return appBase.getNbDecimalDigitForTaxRate();
+    if (result.isEmpty()) {
+      return DEFAULT_NB_DECIMAL_DIGITS;
     }
 
-    return DEFAULT_NB_DECIMAL_DIGITS;
+    Integer nbDecimalDigitForTaxRate = (Integer) result.get(0).get("nbDecimalDigitForTaxRate");
+
+    return nbDecimalDigitForTaxRate != null ? nbDecimalDigitForTaxRate : DEFAULT_NB_DECIMAL_DIGITS;
   }
 
   @Override
