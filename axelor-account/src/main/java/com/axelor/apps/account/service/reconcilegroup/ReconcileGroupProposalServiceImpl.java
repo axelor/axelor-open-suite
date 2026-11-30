@@ -83,10 +83,11 @@ public class ReconcileGroupProposalServiceImpl implements ReconcileGroupProposal
   }
 
   @Override
+  @Transactional(rollbackOn = {Exception.class})
   public void validateProposal(ReconcileGroup reconcileGroup) throws AxelorException {
     if (reconcileGroup != null && reconcileGroup.getIsProposal()) {
       reconcileGroup = reconcileGroupRepository.find(reconcileGroup.getId());
-      reconcileGroupLetterService.letter(reconcileGroup);
+      reconcileGroupLetterService.letterOrThrow(reconcileGroup);
       reconcileGroup.setIsProposal(false);
       removeDraftReconciles(reconcileGroup);
     }

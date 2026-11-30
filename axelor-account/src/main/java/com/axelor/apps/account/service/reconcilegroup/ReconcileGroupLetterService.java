@@ -30,4 +30,6 @@ public interface ReconcileGroupLetterService {
    * @throws AxelorException
    */
   void letter(ReconcileGroup reconcileGroup) throws AxelorException;
+
+  void letterOrThrow(ReconcileGroup reconcileGroup) throws AxelorException;
 }
