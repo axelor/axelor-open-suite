@@ -1797,6 +1797,7 @@
     <action name="action-invoice-method-generate-invoice-terms"/>
     <action name="action-invoice-method-compute-invoice-terms-due-dates"/>
     <action name="action-invoice-method-get-default-bank-details"/>
+    <action name="action-invoice-method-update-invoice-term-bank-details"/>
   </action-group>
 
   <action-group name="action-invoice-group-currency-onchange">
@@ -1985,6 +1986,7 @@
     <action name="action-invoice-method-update-invoice-term-payment-mode"
       if="invoiceTermList &amp;&amp; !invoiceTermList.isEmpty()"/>
     <action name="action-invoice-method-set-default-bank-details"/>
+    <action name="action-invoice-method-update-invoice-term-bank-details"/>
   </action-group>
 
   <action-group name="action-invoice-group-draft-button">
