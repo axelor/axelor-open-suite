@@ -285,6 +285,7 @@ public class MoveReverseServiceImpl implements MoveReverseService {
             originMoveLine.getCutOffEndDate());
     reverseMoveLine.setVatSystemSelect(originMoveLine.getVatSystemSelect());
     reverseMoveLine.setTaxEquiv(originMoveLine.getTaxEquiv());
+    reverseMoveLine.setIsNonDeductibleTax(originMoveLine.getIsNonDeductibleTax());
 
     return reverseMoveLine;
   }
