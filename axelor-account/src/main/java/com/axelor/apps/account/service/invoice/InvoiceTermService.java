@@ -286,6 +286,8 @@ public interface InvoiceTermService {
 
   void checkAndComputeInvoiceTerms(Invoice invoice) throws AxelorException;
 
+  void updateInvoiceTermsBankDetails(Invoice invoice);
+
   List<InvoiceTerm> getInvoiceTermsFromMoveLine(List<InvoiceTerm> invoiceTermList);
 
   void updateInvoiceTermsAmountRemainingWithoutPayment(Reconcile reconcile, MoveLine moveLine)
