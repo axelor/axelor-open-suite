@@ -207,6 +207,12 @@ public final class AccountExceptionMessage {
       "%s : You must configure shit to irrecoverable sequence for the company %s" /*)*/;
   public static final String IRRECOVERABLE_5 = /*$$(*/ "Treatment finished" /*)*/;
   public static final String IRRECOVERABLE_6 = /*$$(*/ "Anomalies generated" /*)*/;
+  public static final String MOVE_LINE_IRRECOVERABLE_NO_INVOICE = /*$$(*/
+      "The move line cannot be shifted into irrecoverable: the move is not generated from an invoice." /*)*/;
+  public static final String MOVE_LINE_IRRECOVERABLE_NOT_RECEIVABLE_ACCOUNT = /*$$(*/
+      "The move line cannot be shifted into irrecoverable: its account is not a customer account." /*)*/;
+  public static final String MOVE_LINE_IRRECOVERABLE_ALREADY_SETTLED = /*$$(*/
+      "The move line cannot be shifted into irrecoverable: it is already settled." /*)*/;
 
   /** Journal service */
   public static final String JOURNAL_1 = /*$$(*/ "Invoice type missing on invoice %s" /*)*/;
