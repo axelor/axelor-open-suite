@@ -1,0 +1,6 @@
+---
+title: "Accounting: fixed the validation of a reconcile group proposal keeping an orphan reconcile, without any message, when the payment difference move could not be generated."
+module: axelor-account
+developer: |
+  - Added `letterOrThrow(ReconcileGroup)` to `ReconcileGroupLetterService`.
+  - Added `PaymentService` as a constructor parameter of `ReconcileGroupLetterServiceImpl`.

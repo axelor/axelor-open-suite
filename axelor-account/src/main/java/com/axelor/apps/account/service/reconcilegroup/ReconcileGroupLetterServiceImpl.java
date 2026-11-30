@@ -23,43 +23,69 @@ import com.axelor.apps.account.db.ReconcileGroup;
 import com.axelor.apps.account.db.repo.MoveLineRepository;
 import com.axelor.apps.account.exception.AccountExceptionMessage;
 import com.axelor.apps.account.service.moveline.MoveLineService;
+import com.axelor.apps.account.service.payment.PaymentService;
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.i18n.I18n;
 import com.axelor.utils.helpers.StringHtmlListBuilder;
 import com.google.inject.Inject;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.tuple.Pair;
 
 public class ReconcileGroupLetterServiceImpl implements ReconcileGroupLetterService {
 
   protected MoveLineRepository moveLineRepository;
   protected MoveLineService moveLineService;
+  protected PaymentService paymentService;
 
   @Inject
   public ReconcileGroupLetterServiceImpl(
-      MoveLineRepository moveLineRepository, MoveLineService moveLineService) {
+      MoveLineRepository moveLineRepository,
+      MoveLineService moveLineService,
+      PaymentService paymentService) {
     this.moveLineRepository = moveLineRepository;
     this.moveLineService = moveLineService;
+    this.paymentService = paymentService;
   }
 
   @Override
   public void letter(ReconcileGroup reconcileGroup) throws AxelorException {
+    moveLineService.reconcileMoveLines(getMoveLinesToLetter(reconcileGroup));
+  }
+
+  @Override
+  public void letterOrThrow(ReconcileGroup reconcileGroup) throws AxelorException {
+    Comparator<MoveLine> byDate = Comparator.comparing(MoveLine::getDate);
+    for (Pair<List<MoveLine>, List<MoveLine>> moveLineLists :
+        moveLineService
+            .getPopulatedReconcilableMoveLineMap(getMoveLinesToLetter(reconcileGroup))
+            .values()) {
+      List<MoveLine> creditMoveLineList = moveLineLists.getLeft();
+      List<MoveLine> debitMoveLineList = moveLineLists.getRight();
+      creditMoveLineList.sort(byDate);
+      debitMoveLineList.sort(byDate);
+      paymentService.useExcessPaymentOnMoveLines(debitMoveLineList, creditMoveLineList);
+    }
+  }
+
+  protected List<MoveLine> getMoveLinesToLetter(ReconcileGroup reconcileGroup)
+      throws AxelorException {
     Company company = reconcileGroup.getCompany();
     if (company == null) {
-      return;
+      return new ArrayList<>();
     }
     checkMoveLines(reconcileGroup, company);
-    List<MoveLine> moveLines =
-        moveLineRepository
-            .all()
-            .filter("self.reconcileGroup = :reconcileGroup AND self.move.company = :company")
-            .bind("reconcileGroup", reconcileGroup)
-            .bind("company", company)
-            .fetch();
-    moveLineService.reconcileMoveLines(moveLines);
+    return moveLineRepository
+        .all()
+        .filter("self.reconcileGroup = :reconcileGroup AND self.move.company = :company")
+        .bind("reconcileGroup", reconcileGroup)
+        .bind("company", company)
+        .fetch();
   }
 
   protected void checkMoveLines(ReconcileGroup reconcileGroup, Company company)
