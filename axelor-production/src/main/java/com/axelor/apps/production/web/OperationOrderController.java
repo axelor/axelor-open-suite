@@ -114,9 +114,13 @@ public class OperationOrderController {
   public void start(ActionRequest request, ActionResponse response) {
     try {
       OperationOrder operationOrder = request.getContext().asType(OperationOrder.class);
-      operationOrder = Beans.get(OperationOrderRepository.class).find(operationOrder.getId());
+      Long operationOrderId = operationOrder.getId();
+      OperationOrderRepository operationOrderRepository = Beans.get(OperationOrderRepository.class);
+      operationOrder = operationOrderRepository.find(operationOrderId);
       Beans.get(OperationOrderWorkflowService.class).start(operationOrder);
       response.setReload(true);
+      // The start may clear the session on commit, detaching the operation order.
+      operationOrder = operationOrderRepository.find(operationOrderId);
       String hazardPhraseAlert =
           Beans.get(OperationOrderHazardPhraseService.class)
               .getOperationOrderHazardPhrases(operationOrder);

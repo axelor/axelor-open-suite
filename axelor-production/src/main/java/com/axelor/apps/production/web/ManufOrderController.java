@@ -94,9 +94,12 @@ public class ManufOrderController {
 
     try {
       Long manufOrderId = (Long) request.getContext().get("id");
-      ManufOrder manufOrder = Beans.get(ManufOrderRepository.class).find(manufOrderId);
+      ManufOrderRepository manufOrderRepository = Beans.get(ManufOrderRepository.class);
+      ManufOrder manufOrder = manufOrderRepository.find(manufOrderId);
       Beans.get(ManufOrderWorkflowService.class).start(manufOrder);
       response.setReload(true);
+      // The start may clear the session on commit, detaching the manufacturing order.
+      manufOrder = manufOrderRepository.find(manufOrderId);
       String startMessage =
           Beans.get(ManufOrderMessageService.class).getManufOrderStartMessage(manufOrder);
       if (!Strings.isNullOrEmpty(startMessage)) {
