@@ -1,0 +1,3 @@
+---
+title: "Move line: reconciling a line blocked by a pending payment now shows the message naming that line instead of the generic debit and credit message, and no reconciliation is done."
+module: axelor-account

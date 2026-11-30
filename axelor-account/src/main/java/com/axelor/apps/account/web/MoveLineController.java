@@ -127,15 +127,18 @@ public class MoveLineController {
       List<String> pendingPaymentMessages =
           Beans.get(MoveLineControlService.class)
               .getPendingPaymentMessages(moveLineService.getMoveLines(idList));
+      if (!pendingPaymentMessages.isEmpty()) {
+        response.setReload(true);
+        response.setError(String.join("<br/>", pendingPaymentMessages));
+        return;
+      }
 
       List<String> errorMessages =
           moveLineService.reconcileMoveLinesWithCacheManagement(
               moveLineService.getReconcilableMoveLines(idList));
 
       response.setReload(true);
-      if (!pendingPaymentMessages.isEmpty()) {
-        response.setError(String.join("<br/>", pendingPaymentMessages));
-      } else if (!errorMessages.isEmpty()) {
+      if (!errorMessages.isEmpty()) {
         response.setError(String.join("<br/>", errorMessages));
       }
 
