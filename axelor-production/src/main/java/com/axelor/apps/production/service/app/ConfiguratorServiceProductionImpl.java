@@ -118,7 +118,8 @@ public class ConfiguratorServiceProductionImpl extends ConfiguratorServiceImpl {
     }
 
     boolean linkedToManufOrder =
-        isLinkedToManufOrder(configurator.getProduct().getDefaultBillOfMaterial());
+        configurator.getProduct() != null
+            && isLinkedToManufOrder(configurator.getProduct().getDefaultBillOfMaterial());
     super.regenerateSaleOrderLine(
         configurator, saleOrder, jsonAttributes, jsonIndicators, saleOrderLine);
     if (linkedToManufOrder) {
