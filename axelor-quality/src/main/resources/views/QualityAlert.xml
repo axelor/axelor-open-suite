@@ -6,7 +6,6 @@
   <grid name="quality-alert-grid" title="Quality alerts"
     model="com.axelor.apps.quality.db.QualityAlert">
     <field name="reference" width="120"/>
-    <field name="reference" width="120"/>
     <field name="product"/>
     <field name="team"/>
     <field name="responsible"/>
