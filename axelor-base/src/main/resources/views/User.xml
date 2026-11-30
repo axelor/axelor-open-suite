@@ -326,10 +326,12 @@
       <field name="localization" title="Localization" grid-view="localization-grid"
         form-view="localization-form" onChange="action-base-user-record-change-language"/>
       <field name="activeCompany" onSelect="action-user-attrs-domain-active-company"
-        widget="SuggestBox" form-view="company-form" grid-view="company-grid" canEdit="false"/>
+        widget="SuggestBox" form-view="company-form" grid-view="company-grid" canEdit="false"
+        onChange="action-user-record-change-trading-name"/>
       <field name="tradingName"
         if="__config__.app.getApp('base')?.getEnableTradingNamesManagement()"
-        form-view="trading-name-form" grid-view="trading-name-grid"/>
+        form-view="trading-name-form" grid-view="trading-name-grid"
+        domain="self.company = :activeCompany"/>
       <field name="singleTab" widget="inline-checkbox"/>
       <field name="change" title="Change password?" widget="inline-checkbox"/>
       <panel name="allPasswordsPanel" showIf="change" itemSpan="12">
