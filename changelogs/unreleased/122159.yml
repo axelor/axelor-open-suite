@@ -1,0 +1,6 @@
+---
+title: "Move line: the shift into irrecoverable from a move line is now refused when the move is not generated from an invoice, when the account is not a customer account or when the line is already settled."
+module: axelor-account
+developer: |
+  Added `IrrecoverableService#checkMoveLineCanPassInIrrecoverable`, called by `MoveLineController#passInIrrecoverable`
+  before shifting the move line into irrecoverable. The invoice and payment schedule paths are unchanged.
