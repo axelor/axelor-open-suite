@@ -36,7 +36,7 @@ public class TradingNameController {
     try {
       TradingName tradingName = request.getContext().asType(TradingName.class);
       boolean emptyTemplate =
-          Beans.get(TradingNameAnalyticService.class).isAnalyticTypeByTradingName(tradingName);
+          !Beans.get(TradingNameAnalyticService.class).isAnalyticTypeByTradingName(tradingName);
       response.setAttr("analyticDistributionPanel", "hidden", emptyTemplate);
     } catch (Exception e) {
       TraceBackService.trace(response, e);
@@ -50,7 +50,7 @@ public class TradingNameController {
         return;
       }
       boolean emptyTemplate =
-          Beans.get(TradingNameAnalyticService.class).isAnalyticTypeByTradingName(tradingName);
+          !Beans.get(TradingNameAnalyticService.class).isAnalyticTypeByTradingName(tradingName);
 
       if (emptyTemplate) {
         response.setValue("analyticDistributionTemplate", null);
