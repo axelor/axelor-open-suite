@@ -1,0 +1,3 @@
+---
+title: "Trading name: fixed the analytic distribution template panel being hidden when the company's analytic distribution type is 'Per trading name'."
+module: axelor-account
