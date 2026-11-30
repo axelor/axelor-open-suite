@@ -175,6 +175,13 @@ public class MoveTemplateServiceImpl implements MoveTemplateService {
                     ((HashMap<String, Object>) data.get("creditPartner")).get("id").toString()));
         partner = creditPartner;
       }
+      if (debitPartner != null
+          && creditPartner != null
+          && !debitPartner.equals(creditPartner)
+          && moveTemplate.getMoveTemplateLineList().stream()
+              .anyMatch(MoveTemplateLine::getHasPartnerToDebit)) {
+        partner = null;
+      }
       if (moveTemplate.getJournal().getCompany() != null) {
         BankDetails companyBankDetails = null;
         if (moveTemplate != null
