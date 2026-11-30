@@ -111,6 +111,8 @@
     			base_source as Source ON self.source = Source.id
 			INNER JOIN
     			crm_opportunity_status as status ON status.id = self.opportunity_status
+			WHERE
+    			self.opportunity_status = (SELECT studio_app_crm.closed_win_opportunity_status FROM studio_app_crm LIMIT 1)
 			GROUP BY
     			_source
 			ORDER BY
@@ -133,6 +135,8 @@
 	    	LEFT JOIN
 	        	auth_user as sale_man ON self.user_id = sale_man.id
 	        	AND sale_man.full_name IS NOT NULL
+	    	WHERE
+	        	self.opportunity_status = (SELECT studio_app_crm.closed_win_opportunity_status FROM studio_app_crm LIMIT 1)
 	    	GROUP BY
 		    	_sale_man
 			ORDER BY
