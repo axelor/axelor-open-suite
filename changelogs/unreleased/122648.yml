@@ -1,0 +1,21 @@
+---
+title: "Stock location: fixed the 'Include out of stock products' setting ignored by the financial data printing when Business Project is installed."
+module: axelor-stock
+developer: |
+  The `IncludeOutOfStock` parameter of the `StockLocation XLSX` BIRT template now has the import id
+  `745` instead of `741`. On a database that already ran the 8.5.33 script, run:
+
+  ```sql
+  UPDATE base_birt_template_parameter p SET import_id = '745'
+  FROM base_birt_template t
+  WHERE t.id = p.birt_template AND t.import_id = '123' AND p.name = 'IncludeOutOfStock';
+
+  INSERT INTO base_birt_template_parameter (id, version, name, type, value, birt_template, import_id)
+  SELECT nextval('base_birt_template_parameter_seq'), 0, 'IncludeOutOfStock', 'boolean',
+         '${hasVariable(''IncludeOutOfStock'')?IncludeOutOfStock:StockLocation?.includeOutOfStock}',
+         t.id, CASE t.import_id WHEN '27' THEN '740' ELSE '745' END
+  FROM base_birt_template t
+  WHERE t.import_id IN ('27', '123')
+    AND NOT EXISTS (SELECT 1 FROM base_birt_template_parameter p
+                    WHERE p.birt_template = t.id AND p.name = 'IncludeOutOfStock');
+  ```
