@@ -117,7 +117,7 @@ public class MoveAdjustementService {
             MoveRepository.TECHNICAL_ORIGIN_AUTOMATIC,
             0,
             null,
-            null,
+            miscOperationJournal.getDescriptionModel(),
             move.getCompanyBankDetails());
 
     MoveLine creditAdjustmentMoveLine =
