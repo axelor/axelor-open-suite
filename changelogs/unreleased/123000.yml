@@ -1,0 +1,3 @@
+---
+title: "Sale configurator: fixed an error when regenerating a quotation line from a configurator that does not generate a product."
+module: axelor-production
