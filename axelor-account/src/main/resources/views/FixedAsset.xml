@@ -343,11 +343,11 @@
         type="date" title="Fixed asset Disposal date"/>
       <spacer colSpan="6"/>
       <field name="disposalTypeSelect" selection="account.fixed.asset.disposal.type.select"
-        type="integer"
+        type="integer" title="Disposal Type"
         onChange="action-account-fixed-asset-disposal-wizard-method-compute-disposal-amount"/>
       <field name="assetDisposalReason" domain="self.disposalTypeSelect = :disposalTypeSelect"
         widget="SuggestBox" target="com.axelor.apps.account.db.AssetDisposalReason"/>
-      <field name="disposalQtySelect"
+      <field name="disposalQtySelect" title="Disposal Quantity"
         showIf="disposalTypeSelect == 2 &amp;&amp; _fixedAssetId"
         onChange="action-account-fixed-asset-disposal-wizard-method-compute-disposal-amount"
         type="integer" selection="account.fixed.asset.disposal.quantity.select"/>
