@@ -80,6 +80,13 @@ public interface AppBaseService extends AppService {
 
   public int getNbDecimalDigitForQty();
 
+  /**
+   * Returns the number of decimal digits for tax rates, or {@link #DEFAULT_NB_DECIMAL_DIGITS} when
+   * there is no base app configuration or no value.
+   *
+   * <p>Called from the computed name and full name of TaxLine, which are evaluated while records
+   * are persisted and flushed: implementations must neither load AppBase nor trigger a flush.
+   */
   public int getNbDecimalDigitForTaxRate();
 
   public int getGlobalTrackingLogPersistence();

@@ -1,0 +1,8 @@
+---
+title: "Tax line: fixed the name and full name of a tax line without a value, and they no longer load the base app configuration."
+module: axelor-base
+developer: |
+  `AppBaseServiceImpl#getNbDecimalDigitForTaxRate()` no longer calls `getAppBase()`: it reads only the
+  `nbDecimalDigitForTaxRate` value, without triggering a flush, and returns `DEFAULT_NB_DECIMAL_DIGITS`
+  when there is no base app configuration or no value. Overrides must keep this behaviour, as the
+  method is called from the computed name and full name of `TaxLine`.
