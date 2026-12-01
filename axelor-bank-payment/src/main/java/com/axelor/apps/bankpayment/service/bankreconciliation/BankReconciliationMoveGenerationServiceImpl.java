@@ -157,11 +157,15 @@ public class BankReconciliationMoveGenerationServiceImpl
     Context scriptContext;
     Move move;
     int limit = 10;
-    int offset = 0;
+    Long lastId = 0L;
     List<BankReconciliationLine> bankReconciliationLines =
         bankReconciliationLineRepository
-            .findByBankReconciliation(bankReconciliation)
-            .fetch(limit, offset);
+            .all()
+            .filter("self.bankReconciliation.id = :bankReconciliationId AND self.id > :lastId")
+            .bind("bankReconciliationId", bankReconciliation.getId())
+            .bind("lastId", lastId)
+            .order("id")
+            .fetch(limit);
 
     List<BankStatementRule> bankStatementRules;
     while (bankReconciliationLines.size() > 0) {
@@ -240,12 +244,16 @@ public class BankReconciliationMoveGenerationServiceImpl
           manageDynamicSearchOnMoveLines(bankReconciliationLine);
         }
       }
-      offset += limit;
+      lastId = bankReconciliationLines.get(bankReconciliationLines.size() - 1).getId();
       JPA.clear();
       bankReconciliationLines =
           bankReconciliationLineRepository
-              .findByBankReconciliation(bankReconciliation)
-              .fetch(limit, offset);
+              .all()
+              .filter("self.bankReconciliation.id = :bankReconciliationId AND self.id > :lastId")
+              .bind("bankReconciliationId", bankReconciliation.getId())
+              .bind("lastId", lastId)
+              .order("id")
+              .fetch(limit);
     }
   }
 
