@@ -45,6 +45,7 @@ import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import org.apache.commons.collections.CollectionUtils;
@@ -277,7 +278,8 @@ public class ManufOrderPlanServiceImpl implements ManufOrderPlanService {
               manufOrder.getQty() != null
                   ? manufOrder.getQty().setScale(qtyScale, RoundingMode.HALF_UP)
                   : null,
-              manufOrder.getProduct().getFullName()));
+              manufOrder.getProduct().getFullName()),
+          DateTimeFormatter.ISO_DATE_TIME.format(manufOrder.getPlannedStartDateT()));
     }
   }
 
