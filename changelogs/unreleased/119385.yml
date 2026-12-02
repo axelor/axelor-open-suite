@@ -1,0 +1,3 @@
+---
+title: "Manufacturing order: fixed the error 'Format specifier' displayed instead of the message when planning a manufacturing order before today's date."
+module: axelor-production
