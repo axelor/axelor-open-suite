@@ -29,7 +29,6 @@ import com.axelor.apps.base.db.repo.PartnerRepository;
 import com.axelor.apps.base.rest.dto.sirene.PartnerDataResponse;
 import com.axelor.apps.base.service.PartnerService;
 import com.axelor.apps.base.service.app.AppBaseService;
-import com.axelor.apps.base.service.exception.TraceBackService;
 import com.axelor.apps.base.service.partner.api.PartnerApiFetchService;
 import com.axelor.apps.base.service.partner.api.PartnerGenerateServiceImpl;
 import jakarta.inject.Inject;
@@ -72,28 +71,10 @@ public class CrmPartnerGenerateServiceImpl extends PartnerGenerateServiceImpl {
       Partner partner, PartnerDataResponse partnerData, Map<String, Boolean> partnerTypeData)
       throws AxelorException {
     super.setPartnerBasicDetails(partner, partnerData, partnerTypeData);
-    Integer sizeSelect = null;
+    Integer sizeSelect = getSizeSelect(partnerData.getTrancheEffectifsEtablissement());
 
-    String trancheEffectif = partnerData.getTrancheEffectifsEtablissement();
-
-    if (trancheEffectif != null) {
-      try {
-        sizeSelect = getEmployeeCountCode(Integer.parseInt(trancheEffectif));
-      } catch (NumberFormatException e) {
-        TraceBackService.trace(e);
-        sizeSelect = null;
-      }
-    }
-
-    if (sizeSelect == null
-        && partnerData.getUniteLegale() != null
-        && partnerData.getUniteLegale().getTrancheEffectifsUniteLegale() != null) {
-      try {
-        sizeSelect = Integer.valueOf(partnerData.getUniteLegale().getTrancheEffectifsUniteLegale());
-      } catch (NumberFormatException e) {
-        TraceBackService.trace(e);
-        sizeSelect = null;
-      }
+    if (sizeSelect == null && partnerData.getUniteLegale() != null) {
+      sizeSelect = getSizeSelect(partnerData.getUniteLegale().getTrancheEffectifsUniteLegale());
     }
 
     if (sizeSelect != null) {
@@ -101,6 +82,23 @@ public class CrmPartnerGenerateServiceImpl extends PartnerGenerateServiceImpl {
     }
   }
 
+  /**
+   * The Sirene API returns an INSEE employee range code ("NN", "00", "01", ..., "53"), whose
+   * numeric value is the value of the selection crm.lead.size.select. "00" (no employee) gives 0,
+   * the empty value of the field. "NN" (non-employer unit) gives null.
+   */
+  protected Integer getSizeSelect(String employeeRangeCode) {
+    if (employeeRangeCode == null || !employeeRangeCode.matches("\\d{2}")) {
+      return null;
+    }
+    return Integer.parseInt(employeeRangeCode);
+  }
+
+  /**
+   * @deprecated the Sirene API returns an employee range code, not an employee count: use {@link
+   *     #getSizeSelect(String)}.
+   */
+  @Deprecated
   protected int getEmployeeCountCode(int employeeCount) {
     NavigableMap<Integer, Integer> employeeCodeMap = new TreeMap<>();
 
