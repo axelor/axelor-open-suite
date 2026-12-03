@@ -2684,13 +2684,11 @@ where Invoice.id = ? and ImputedPayment.status_select=1;]]></xml-property>
                 </structure>
             </list-property>
             <xml-property name="queryText"><![CDATA[select SUM(ImputedPayment.amount) as "totalImputedAmount", Currency.number_of_decimals
-from account_invoice as AdvanceInvoice
-left join account_invoice_payment as AdvancePayment on AdvancePayment.invoice = AdvanceInvoice.id
-left join account_invoice_payment as ImputedPayment on ImputedPayment.id = AdvancePayment.imputed_by
-left join account_invoice as Invoice on ImputedPayment.invoice = Invoice.id
-left join base_currency as Currency on (AdvancePayment.currency = Currency.id)
-where Invoice.id = ? and ImputedPayment.status_select=1
-group by AdvanceInvoice.id, Currency.number_of_decimals]]></xml-property>
+from account_invoice_payment as ImputedPayment
+left join base_currency as Currency on (ImputedPayment.currency = Currency.id)
+where ImputedPayment.invoice = ? and ImputedPayment.status_select=1
+and exists (select 1 from account_invoice_payment as AdvancePayment where AdvancePayment.imputed_by = ImputedPayment.id)
+group by Currency.number_of_decimals]]></xml-property>
             <xml-property name="designerValues"><![CDATA[<?xml version="1.0" encoding="UTF-8"?>
 <model:DesignValues xmlns:design="http://www.eclipse.org/datatools/connectivity/oda/design" xmlns:model="http://www.eclipse.org/birt/report/model/adapter/odaModel">
   <Version>2.0</Version>
@@ -9946,12 +9944,12 @@ else{ 1.00 }
                                     <property name="paddingRight">5pt</property>
                                     <property name="textAlign">right</property>
                                     <property name="display">block</property>
-                                    <property name="dataSet">AdvanceInvoiceDS</property>
+                                    <property name="dataSet">ImputedPaymentTotalDS</property>
                                     <list-property name="boundDataColumns">
                                         <structure>
-                                            <property name="name">imputedAmount</property>
-                                            <text-property name="displayName">imputedAmount</text-property>
-                                            <expression name="expression" type="javascript">dataSetRow["imputedAmount"]</expression>
+                                            <property name="name">totalImputedAmount</property>
+                                            <text-property name="displayName">totalImputedAmount</text-property>
+                                            <expression name="expression" type="javascript">dataSetRow["totalImputedAmount"]</expression>
                                             <property name="dataType">decimal</property>
                                         </structure>
                                         <structure>
@@ -9962,7 +9960,7 @@ else{ 1.00 }
                                         </structure>
                                     </list-property>
                                     <property name="contentType">html</property>
-                                    <text-property name="content"><![CDATA[<VALUE-OF>Formatter.format(row["imputedAmount"], row["number_of_decimals"] == 0? "#,##0" : "#,##0." + Array((row["number_of_decimals"] || 2)+1).join("0"))</VALUE-OF>
+                                    <text-property name="content"><![CDATA[<VALUE-OF>Formatter.format(row["totalImputedAmount"], row["number_of_decimals"] == 0? "#,##0" : "#,##0." + Array((row["number_of_decimals"] || 2)+1).join("0"))</VALUE-OF>
 <VALUE-OF format="^">" "</VALUE-OF>
 <VALUE-OF>row._outer["currencyCode"]</VALUE-OF>]]></text-property>
                                 </text>
