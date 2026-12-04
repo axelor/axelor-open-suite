@@ -1,3 +1,0 @@
----
-title: "Bank order: fixed the payment voucher staying confirmed after its bank order was cancelled."
-module: axelor-bank-payment

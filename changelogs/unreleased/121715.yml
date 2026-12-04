@@ -1,3 +1,0 @@
----
-title: "Unit conversion: fixed conversions failing, and stock quantities staying empty on products, when the application cache uses Redisson."
-module: axelor-base
