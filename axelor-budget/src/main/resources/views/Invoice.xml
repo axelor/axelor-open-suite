@@ -74,9 +74,9 @@
       if="__config__.app.isApp('budget')"/>
     <action name="action-budget-validate-budget-dates" if="__config__.app.isApp('budget')"/>
     <action name="action-invoice-method-set-supplier-invoice-number-and-origin-date"
-      if="(!supplierInvoiceNb || !originDate || (!printedPDF &amp;&amp; company.accountConfig.originalInvoiceRequiredOnSupplierInvoice)) &amp;&amp; (operationTypeSelect == 1 || operationTypeSelect == 2)"/>
+      if="(!supplierInvoiceNb || !originDate) &amp;&amp; (operationTypeSelect == 1 || operationTypeSelect == 2)"/>
     <action name="action-invoice-group-ventilate-button"
-      if="(supplierInvoiceNb &amp;&amp; originDate &amp;&amp; (printedPDF || !company.accountConfig.originalInvoiceRequiredOnSupplierInvoice) &amp;&amp; (operationTypeSelect == 1 || operationTypeSelect == 2)) || (operationTypeSelect == 3 || operationTypeSelect == 4)"/>
+      if="(supplierInvoiceNb &amp;&amp; originDate &amp;&amp; (operationTypeSelect == 1 || operationTypeSelect == 2)) || (operationTypeSelect == 3 || operationTypeSelect == 4)"/>
   </action-group>
 
   <action-group name="action-invoice-group-validate-and-ventilate-onclick"
