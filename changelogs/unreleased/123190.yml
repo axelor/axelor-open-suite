@@ -1,7 +1,0 @@
----
-title: "Bank reconciliation: fixed the automatic accounting generating moves for only part of the bank statement lines when the reconciliation has more than 10 lines."
-module: axelor-bank-payment
-developer: |
-  `BankReconciliationMoveGenerationServiceImpl#generateMovesAutoAccounting` now reads the bank reconciliation lines
-  ordered by id, 10 at a time, resuming after the last line read (`self.id > :lastId`) instead of using an offset
-  without sort order. Overrides must keep a stable reading order, as the lines are modified while they are read.

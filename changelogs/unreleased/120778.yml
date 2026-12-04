@@ -1,3 +1,0 @@
----
-title: "Manufacturing order: fixed the error displayed instead of the start message when starting the order or one of its operations writes many records."
-module: axelor-production
