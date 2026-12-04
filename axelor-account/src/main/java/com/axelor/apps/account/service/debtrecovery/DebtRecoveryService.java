@@ -270,6 +270,7 @@ public class DebtRecoveryService {
     query.append("AND invoiceterm.amountRemaining > 0 ");
     query.append("AND invoiceterm.isPaid IS FALSE ");
     query.append("AND move.ignoreInDebtRecoveryOk IS FALSE ");
+    query.append("AND (invoice.id IS NULL OR invoice.debtRecoveryBlockingOk IS FALSE) ");
     query.append("AND moveline.id IS NOT NULL ");
     query.append("AND moveline.partner = :partner ");
     query.append("AND move.company = :company ");
@@ -293,6 +294,7 @@ public class DebtRecoveryService {
         "LEFT JOIN PaymentSession paymentsession ON paymentsession.id = invoiceterm.paymentSession.id ");
     query.append("LEFT JOIN MoveLine moveline ON moveline.id = invoiceterm.moveLine.id ");
     query.append("LEFT JOIN Move move ON move.id = moveline.move.id ");
+    query.append("LEFT JOIN Invoice invoice ON invoice.id = move.invoice.id ");
   }
 
   /**
