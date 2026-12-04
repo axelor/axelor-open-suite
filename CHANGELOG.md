@@ -1,3 +1,32 @@
+## [8.4.41] (2026-12-04)
+
+### Fixes
+#### Base
+
+* Tax line: fixed the name and full name of a tax line without a value, and they no longer load the base app configuration.
+
+#### Account
+
+* Invoice: fixed the invoice terms keeping the old bank details when the bank details, the partner or the payment mode of the invoice changed.
+
+
+### Developer
+
+#### Base
+
+`AppBaseServiceImpl#getNbDecimalDigitForTaxRate()` no longer calls `getAppBase()`: it reads only the
+`nbDecimalDigitForTaxRate` value, without triggering a flush, and returns `DEFAULT_NB_DECIMAL_DIGITS`
+when there is no base app configuration or no value. Overrides must keep this behaviour, as the
+method is called from the computed name and full name of `TaxLine`.
+
+#### Account
+
+- Added `updateInvoiceTermsBankDetails(Invoice)` to `InvoiceTermService`.
+- Added `action-invoice-method-update-invoice-term-bank-details` at the end of the action group
+  `action-group-account-invoice-partner-onchange-client`.
+- Added `action-invoice-method-update-invoice-term-bank-details` at the end of the action group
+  `action-invoice-group-payment-mode-onchange`.
+
 ## [8.4.40] (2026-11-27)
 
 ### Fixes
@@ -3697,6 +3726,7 @@ ALTER TABLE studio_app_purchase ADD COLUMN manage_call_for_tender boolean;
 * Budget: allowed to split the amount on multiple periods.
 
  
+[8.4.41]: https://github.com/axelor/axelor-open-suite/compare/v8.4.40...v8.4.41
 [8.4.40]: https://github.com/axelor/axelor-open-suite/compare/v8.4.39...v8.4.40
 [8.4.39]: https://github.com/axelor/axelor-open-suite/compare/v8.4.38...v8.4.39
 [8.4.38]: https://github.com/axelor/axelor-open-suite/compare/v8.4.37...v8.4.38
