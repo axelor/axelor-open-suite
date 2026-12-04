@@ -1,3 +1,0 @@
----
-title: "Invoice printing: fixed the linked advance payments amount and the total to pay on balance invoices with several advance payment imputations."
-module: axelor-account

@@ -1,9 +1,0 @@
----
-title: "Invoice: fixed the invoice terms keeping the old bank details when the bank details, the partner or the payment mode of the invoice changed."
-module: axelor-account
-developer: |
-  - Added `updateInvoiceTermsBankDetails(Invoice)` to `InvoiceTermService`.
-  - Added `action-invoice-method-update-invoice-term-bank-details` at the end of the action group
-    `action-group-account-invoice-partner-onchange-client`.
-  - Added `action-invoice-method-update-invoice-term-bank-details` at the end of the action group
-    `action-invoice-group-payment-mode-onchange`.

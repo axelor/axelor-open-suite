@@ -1,5 +1,0 @@
----
-title: "Partner: fixed the access error and incomplete form when a user with read-only rights on partners opens a customer, supplier or prospect."
-module: axelor-crm
-developer: |
-  Removed the `partnerStatus` field from the `action-partner-record-set-from-crm` action.
