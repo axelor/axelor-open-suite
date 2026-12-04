@@ -1,3 +1,0 @@
----
-title: "Budget: fixed the ventilation of supplier invoices failing with a MissingPropertyException on the original invoice requirement."
-module: axelor-budget

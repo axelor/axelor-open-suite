@@ -1,3 +1,124 @@
+## [8.5.36] (2026-12-04)
+
+### Fixes
+#### Base
+
+* User preferences: fixed the trading name list showing the trading names of other companies and the trading name not being emptied when the active company changes.
+* Tax line: fixed the name and full name of a tax line without a value, and they no longer load the base app configuration.
+
+#### Account
+
+* Trading name: fixed the analytic distribution template panel being hidden when the company's analytic distribution type is 'Per trading name'.
+* Move: fixed the reversal of a move with non-deductible VAT that failed on the tax amount check.
+* Fixed asset: fixed untranslated field labels in the disposal wizard.
+* Move template: fixed move generation blocked when the partner to debit and the partner to credit are different.
+* Accounting: fixed the validation of a reconcile group proposal keeping an orphan reconcile, without any message, when the payment difference move could not be generated.
+* Debt recovery: fixed terms of invoices blocked for debt recovery still listed in the invoice terms concerned by the debt recovery.
+* Invoice: fixed the invoice terms keeping the old bank details when the bank details, the partner or the payment mode of the invoice changed.
+* Move line: the shift into irrecoverable from a move line is now refused when the move is not generated from an invoice, when the account is not a customer account or when the line is already settled.
+* Move: fixed the payment difference move description not filled with the journal label.
+* Invoice printing: fixed the linked advance payments amount and the total to pay on balance invoices with several advance payment imputations.
+
+#### Bank Payment
+
+* Bank reconciliation: fixed the automatic accounting generating moves for only part of the bank statement lines when the reconciliation has more than 10 lines.
+
+#### Budget
+
+* Budget: fixed the ventilation of supplier invoices failing with a MissingPropertyException on the original invoice requirement.
+
+#### Contract
+
+* Contract: fixed the duplication of an active contract, the copy is now in draft without start date and the original contract is no longer modified.
+
+#### CRM
+
+* Partner: fixed the access error and incomplete form when a user with read-only rights on partners opens a customer, supplier or prospect.
+* Opportunity dashboards: fixed won opportunities charts by salesperson and by lead source counting opportunities of every status.
+* Partner: fixed the size filled from the Sirene API, which did not match the employee range returned by the API.
+
+#### Production
+
+* Sale configurator: fixed an error when regenerating a quotation line from a configurator that does not generate a product.
+* Manufacturing order: fixed the error 'Format specifier' displayed instead of the message when planning a manufacturing order before today's date.
+
+#### Quality
+
+* Quality alert: fixed the Reference column displayed twice in the grid view.
+
+#### Stock
+
+* Stock move line: the partner of the stock move now opens its form in the pop-up from the stock move line form.
+* Stock move: fixed 'Ship/Receive all products' and 'Fill real quantities' shown on realized, merged and canceled stock moves.
+* Stock location: fixed the 'Include out of stock products' setting ignored by the financial data printing when Business Project is installed.
+
+
+### Developer
+
+#### Base
+
+`AppBaseServiceImpl#getNbDecimalDigitForTaxRate()` no longer calls `getAppBase()`: it reads only the
+`nbDecimalDigitForTaxRate` value, without triggering a flush, and returns `DEFAULT_NB_DECIMAL_DIGITS`
+when there is no base app configuration or no value. Overrides must keep this behaviour, as the
+method is called from the computed name and full name of `TaxLine`.
+
+#### Account
+
+- Added `letterOrThrow(ReconcileGroup)` to `ReconcileGroupLetterService`.
+- Added `PaymentService` as a constructor parameter of `ReconcileGroupLetterServiceImpl`.
+
+---
+
+- Added `updateInvoiceTermsBankDetails(Invoice)` to `InvoiceTermService`.
+- Added `action-invoice-method-update-invoice-term-bank-details` at the end of the action group
+  `action-group-account-invoice-partner-onchange-client`.
+- Added `action-invoice-method-update-invoice-term-bank-details` at the end of the action group
+  `action-invoice-group-payment-mode-onchange`.
+
+---
+
+Added `IrrecoverableService#checkMoveLineCanPassInIrrecoverable`, called by `MoveLineController#passInIrrecoverable`
+before shifting the move line into irrecoverable. The invoice and payment schedule paths are unchanged.
+
+#### Bank Payment
+
+`BankReconciliationMoveGenerationServiceImpl#generateMovesAutoAccounting` now reads the bank reconciliation lines
+ordered by id, 10 at a time, resuming after the last line read (`self.id > :lastId`) instead of using an offset
+without sort order. Overrides must keep a stable reading order, as the lines are modified while they are read.
+
+#### CRM
+
+Removed the `partnerStatus` field from the `action-partner-record-set-from-crm` action.
+
+---
+
+`CrmPartnerGenerateServiceImpl#getEmployeeCountCode(int)` is deprecated and no longer used: the Sirene
+API returns an INSEE employee range code, not an employee count. The new method
+`getSizeSelect(String)` converts this code into the value of the selection `crm.lead.size.select`.
+It returns 0, the empty value of the field, for the code "00" (no employee): the size of the partner
+is then emptied and the range of the legal unit is no longer used. It returns null for the code "NN"
+(non-employer unit), and the range of the legal unit is used instead.
+
+#### Stock
+
+The `IncludeOutOfStock` parameter of the `StockLocation XLSX` BIRT template now has the import id
+`745` instead of `741`. On a database that already ran the 8.5.33 script, run:
+
+```sql
+UPDATE base_birt_template_parameter p SET import_id = '745'
+FROM base_birt_template t
+WHERE t.id = p.birt_template AND t.import_id = '123' AND p.name = 'IncludeOutOfStock';
+
+INSERT INTO base_birt_template_parameter (id, version, name, type, value, birt_template, import_id)
+SELECT nextval('base_birt_template_parameter_seq'), 0, 'IncludeOutOfStock', 'boolean',
+       '${hasVariable(''IncludeOutOfStock'')?IncludeOutOfStock:StockLocation?.includeOutOfStock}',
+       t.id, CASE t.import_id WHEN '27' THEN '740' ELSE '745' END
+FROM base_birt_template t
+WHERE t.import_id IN ('27', '123')
+  AND NOT EXISTS (SELECT 1 FROM base_birt_template_parameter p
+                  WHERE p.birt_template = t.id AND p.name = 'IncludeOutOfStock');
+```
+
 ## [8.5.35] (2026-11-27)
 
 ### Fixes
@@ -5000,6 +5121,7 @@ Removed CommonInvoiceService.createInvoiceLinesFromOrder Changed the parameter o
 * Bill of material: added default value for calculation quantity.
 * Manuf order: fixed relation with production order.
 
+[8.5.36]: https://github.com/axelor/axelor-open-suite/compare/v8.5.35...v8.5.36
 [8.5.35]: https://github.com/axelor/axelor-open-suite/compare/v8.5.34...v8.5.35
 [8.5.34]: https://github.com/axelor/axelor-open-suite/compare/v8.5.33...v8.5.34
 [8.5.33]: https://github.com/axelor/axelor-open-suite/compare/v8.5.32...v8.5.33
