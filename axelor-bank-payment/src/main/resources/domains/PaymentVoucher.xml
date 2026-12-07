@@ -8,7 +8,7 @@
   <entity name="PaymentVoucher">
 
     <many-to-one name="bankOrder" ref="com.axelor.apps.bankpayment.db.BankOrder"
-      title="Bank Order"/>
+      title="Bank Order" copy="false"/>
 
     <finder-method name="findByBankOrder" using="bankOrder"/>
 
