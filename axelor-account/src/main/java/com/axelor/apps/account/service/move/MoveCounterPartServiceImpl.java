@@ -24,14 +24,18 @@ import com.axelor.apps.account.db.Move;
 import com.axelor.apps.account.db.MoveLine;
 import com.axelor.apps.account.db.repo.JournalTypeRepository;
 import com.axelor.apps.account.db.repo.MoveRepository;
+import com.axelor.apps.account.exception.AccountExceptionMessage;
 import com.axelor.apps.account.service.AccountManagementAccountService;
 import com.axelor.apps.account.service.accountingsituation.AccountingSituationService;
+import com.axelor.apps.account.service.app.AppAccountService;
 import com.axelor.apps.account.service.config.AccountConfigService;
 import com.axelor.apps.account.service.moveline.MoveLineCreateService;
 import com.axelor.apps.account.service.moveline.MoveLineToolService;
 import com.axelor.apps.account.service.payment.PaymentModeService;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.common.ObjectUtils;
+import com.axelor.i18n.I18n;
 import com.google.inject.Inject;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -46,6 +50,7 @@ public class MoveCounterPartServiceImpl implements MoveCounterPartService {
   protected AccountConfigService accountConfigService;
   protected PaymentModeService paymentModeService;
   protected AccountManagementAccountService accountManagementAccountService;
+  protected AppAccountService appAccountService;
 
   @Inject
   public MoveCounterPartServiceImpl(
@@ -56,7 +61,8 @@ public class MoveCounterPartServiceImpl implements MoveCounterPartService {
       AccountingSituationService accountingSituationService,
       AccountConfigService accountConfigService,
       AccountManagementAccountService accountManagementAccountService,
-      PaymentModeService paymentModeService) {
+      PaymentModeService paymentModeService,
+      AppAccountService appAccountService) {
     this.moveRepository = moveRepository;
     this.moveLineToolService = moveLineToolService;
     this.moveLineCreateService = moveLineCreateService;
@@ -65,6 +71,7 @@ public class MoveCounterPartServiceImpl implements MoveCounterPartService {
     this.accountConfigService = accountConfigService;
     this.accountManagementAccountService = accountManagementAccountService;
     this.paymentModeService = paymentModeService;
+    this.appAccountService = appAccountService;
   }
 
   @Override
@@ -81,12 +88,13 @@ public class MoveCounterPartServiceImpl implements MoveCounterPartService {
 
   @Override
   public MoveLine createCounterpartMoveLine(Move move) throws AxelorException {
-    Account accountingAccount = getAccountingAccountFromJournal(move);
     BigDecimal amount = getCounterpartAmount(move);
 
     if (amount.signum() == 0) {
       return null;
     }
+
+    Account accountingAccount = getAccountingAccountFromJournal(move);
 
     boolean isDebit = amount.compareTo(BigDecimal.ZERO) > 0;
     BigDecimal currencyAmount = this.getCounterpartCurrencyAmount(move);
@@ -151,8 +159,23 @@ public class MoveCounterPartServiceImpl implements MoveCounterPartService {
         && move.getPaymentMode() != null
         && move.getCompany() != null) {
       AccountManagement accountManagement =
-          accountManagementAccountService.getAccountManagement(
-              move.getPaymentMode().getAccountManagementList(), move.getCompany());
+          paymentModeService.getAccountManagement(
+              move.getPaymentMode(), move.getCompany(), move.getCompanyBankDetails());
+      if (accountManagement == null && appAccountService.getAppBase().getManageMultiBanks()) {
+        if (move.getCompanyBankDetails() == null) {
+          throw new AxelorException(
+              TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
+              I18n.get(
+                  AccountExceptionMessage.EXCEPTION_GENERATE_COUNTERPART_COMPANY_BANK_DETAILS));
+        }
+        throw new AxelorException(
+            TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
+            I18n.get(
+                AccountExceptionMessage
+                    .EXCEPTION_GENERATE_COUNTERPART_COMPANY_BANK_DETAILS_NOT_CONFIGURED),
+            move.getCompanyBankDetails().getFullName(),
+            move.getPaymentMode().getName());
+      }
       if (ObjectUtils.notEmpty(accountManagement)) {
         accountingAccount =
             accountManagementAccountService.getCashAccount(
