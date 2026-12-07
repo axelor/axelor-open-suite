@@ -46,6 +46,7 @@ import com.axelor.meta.db.MetaFile;
 import com.axelor.meta.db.MetaJsonField;
 import com.axelor.meta.db.MetaModel;
 import com.axelor.meta.db.MetaSelect;
+import com.axelor.meta.db.MetaTranslation;
 import com.axelor.meta.db.repo.MetaModelRepository;
 import com.axelor.meta.db.repo.MetaSelectRepository;
 import com.axelor.studio.db.App;
@@ -117,6 +118,8 @@ public class DataBackupCreateService {
           .put("com.axelor.auth.db.User", "self.code = :code")
           .put("com.axelor.auth.db.Permission", "self.name = :name")
           .put("com.axelor.auth.db.Group", "self.code = :code")
+          .put(
+              "com.axelor.meta.db.MetaTranslation", "self.key = :key AND self.language = :language")
           .build();
 
   protected DataBackupRepository dataBackupRepository;
@@ -324,6 +327,7 @@ public class DataBackupCreateService {
         metaModelRepo.all().filter(filter.toString()).order("fullName").fetch();
     metaModels.add(metaModelRepo.findByName(MetaFile.class.getSimpleName()));
     metaModels.add(metaModelRepo.findByName(MetaJsonField.class.getSimpleName()));
+    metaModels.add(metaModelRepo.findByName(MetaTranslation.class.getSimpleName()));
     return metaModels;
   }
 
@@ -389,6 +393,10 @@ public class DataBackupCreateService {
     }
     @SuppressWarnings("unchecked")
     Class<Model> klass = (Class<Model>) Class.forName(metaModel.getFullName());
+    if (MetaTranslation.class.equals(klass)) {
+      whereStr.append(whereStr.length() > 0 ? " AND " : "");
+      whereStr.append("self.key LIKE 'value:%'");
+    }
     JpaRepository<Model> model = null;
     Query<Model> query = null;
     try {
