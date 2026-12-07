@@ -1362,6 +1362,12 @@ public final class AccountExceptionMessage {
   public static final String EXCEPTION_GENERATE_COUNTERPART = /*$$(*/
       "Please select a payment mode to generate the counterpart" /*)*/;
 
+  public static final String EXCEPTION_GENERATE_COUNTERPART_COMPANY_BANK_DETAILS = /*$$(*/
+      "Please select a company bank details to generate the counterpart." /*)*/;
+
+  public static final String EXCEPTION_GENERATE_COUNTERPART_COMPANY_BANK_DETAILS_NOT_CONFIGURED =
+      /*$$(*/ "The company bank details %s is not configured in the payment mode %s." /*)*/;
+
   public static final String FIXED_ASSET_PARTIAL_TO_TOTAL_DISPOSAL = /*$$(*/
       "The quantity selected is the same as that of the fixed asset. The disposal will therefore be treated as a total disposal" /*)*/;
 
