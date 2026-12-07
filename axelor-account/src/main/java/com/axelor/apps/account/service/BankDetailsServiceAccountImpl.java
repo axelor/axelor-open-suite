@@ -63,7 +63,11 @@ public class BankDetailsServiceAccountImpl extends BankDetailsServiceImpl
           partner, company, paymentMode, operationTypeSelect);
     } else if (Boolean.TRUE.equals(appAccountService.getAppAccount().getManageFactors())
         && partner != null
-        && Boolean.TRUE.equals(partner.getFactorizedCustomer())) {
+        && Boolean.TRUE.equals(partner.getFactorizedCustomer())
+        && (Integer.valueOf(InvoiceRepository.OPERATION_TYPE_CLIENT_SALE)
+                .equals(operationTypeSelect)
+            || Integer.valueOf(InvoiceRepository.OPERATION_TYPE_CLIENT_REFUND)
+                .equals(operationTypeSelect))) {
       return "self.partner.isFactor = true AND self.active = true";
     } else {
       List<BankDetails> authorizedBankDetails;

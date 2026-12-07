@@ -48,6 +48,9 @@ public class CompanyBankDetailsController {
     if (request.getContext().get("_operationTypeSelect") != null) {
       operationTypeSelect =
           Integer.valueOf(request.getContext().get("_operationTypeSelect").toString());
+    } else if (request.getContext().get("operationTypeSelect") != null) {
+      operationTypeSelect =
+          Integer.valueOf(request.getContext().get("operationTypeSelect").toString());
     }
     response.setAttr(
         "companyBankDetails",

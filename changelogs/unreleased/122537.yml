@@ -1,0 +1,3 @@
+---
+title: "Invoice: fixed the company bank details selection that only offered the factors' bank accounts on supplier invoices and credit notes of a factorized customer."
+module: axelor-account
