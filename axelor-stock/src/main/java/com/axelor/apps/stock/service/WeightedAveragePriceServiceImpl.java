@@ -38,6 +38,7 @@ import jakarta.persistence.Query;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Set;
+import org.apache.commons.collections.CollectionUtils;
 
 @RequestScoped
 public class WeightedAveragePriceServiceImpl implements WeightedAveragePriceService {
@@ -92,6 +93,7 @@ public class WeightedAveragePriceServiceImpl implements WeightedAveragePriceServ
         product.setAvgPrice(globalAvgPrice);
       }
     } else {
+      updateProductCompaniesAvgPrice(product);
       BigDecimal productAvgPrice = this.computeAvgPriceForCompany(product, null);
       if (productAvgPrice.compareTo(BigDecimal.ZERO) == 0) {
         return;
@@ -192,5 +194,25 @@ public class WeightedAveragePriceServiceImpl implements WeightedAveragePriceServ
       }
     }
     JPA.save(product);
+  }
+
+  protected void updateProductCompaniesAvgPrice(Product product) {
+    if (!hasProductCompaniesAvgPrice(product)) {
+      return;
+    }
+    for (ProductCompany productCompany : product.getProductCompanyList()) {
+      BigDecimal companyAvgPrice = computeAvgPriceForCompany(product, productCompany.getCompany());
+      if (companyAvgPrice.compareTo(BigDecimal.ZERO) != 0) {
+        productCompany.setAvgPrice(companyAvgPrice);
+      }
+    }
+  }
+
+  protected boolean hasProductCompaniesAvgPrice(Product product) {
+    Set<MetaField> companySpecificFields =
+        appBaseService.getAppBase().getCompanySpecificProductFieldsSet();
+    return CollectionUtils.isNotEmpty(product.getProductCompanyList())
+        && CollectionUtils.isNotEmpty(companySpecificFields)
+        && companySpecificFields.stream().anyMatch(field -> "avgPrice".equals(field.getName()));
   }
 }

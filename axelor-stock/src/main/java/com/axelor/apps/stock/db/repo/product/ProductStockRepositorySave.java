@@ -30,6 +30,7 @@ import com.axelor.db.mapper.Mapper;
 import com.axelor.inject.Beans;
 import com.axelor.meta.db.MetaField;
 import jakarta.inject.Inject;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -46,7 +47,7 @@ public class ProductStockRepositorySave {
 
   public void addProductCompanies(Product product) {
     Set<MetaField> specificProductFieldSet =
-        appBaseService.getEnabledCompanySpecificProductFields();
+        appBaseService.getAppBase().getCompanySpecificProductFieldsSet();
     if (ObjectUtils.isEmpty(specificProductFieldSet)
         || !appBaseService.getAppBase().getEnableMultiCompany()) {
       return;
@@ -85,9 +86,12 @@ public class ProductStockRepositorySave {
           productCompany, specificField.getName(), mapper.get(product, specificField.getName()));
     }
 
-    // specific case for avgPrice per company
-    productCompany.setAvgPrice(
-        Beans.get(WeightedAveragePriceService.class).computeAvgPriceForCompany(product, company));
+    // specific case for avgPrice per company, keep the product value when there is no stock yet
+    BigDecimal companyAvgPrice =
+        Beans.get(WeightedAveragePriceService.class).computeAvgPriceForCompany(product, company);
+    if (companyAvgPrice.compareTo(BigDecimal.ZERO) != 0) {
+      productCompany.setAvgPrice(companyAvgPrice);
+    }
     productCompany.setCompany(company);
     productCompany.setProduct(product);
     return productCompany;
