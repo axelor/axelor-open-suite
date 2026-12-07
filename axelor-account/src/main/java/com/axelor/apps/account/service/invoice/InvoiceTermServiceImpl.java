@@ -1914,7 +1914,7 @@ public class InvoiceTermServiceImpl implements InvoiceTermService {
 
     invoice.getInvoiceTermList().stream()
         .filter(invoiceTermToolService::isNotReadonlyExceptPfp)
-        .filter(it -> it.getPaymentSession() == null)
+        .filter(it -> it.getPaymentSession() == null || !it.getIsSelectedOnPaymentSession())
         .forEach(it -> it.setBankDetails(invoice.getBankDetails()));
   }
 
