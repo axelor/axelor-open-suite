@@ -409,7 +409,11 @@
 
   <action-group name="action-group-fixed-asset-onsave">
     <action name="action-fixed-asset-category-record-compute-duration"/>
+    <action name="action-fixed-asset-validate-check-fiscal-first-depreciation-date"
+      if="depreciationPlanSelect != null &amp;&amp; (depreciationPlanSelect.contains(&quot;1&quot;) || depreciationPlanSelect.contains(&quot;3&quot;) || depreciationPlanSelect.contains(&quot;4&quot;))"/>
     <action name="action-fixed-asset-validate-check-first-depreciation-date"/>
+    <action name="action-fixed-asset-validate-check-ifrs-first-depreciation-date"
+      if="depreciationPlanSelect != null &amp;&amp; depreciationPlanSelect.contains(&quot;4&quot;)"/>
     <action name="action-group-account-fixed-asset-failover-control"/>
     <action name="action-validate-gross-value-residual-value"/>
   </action-group>
