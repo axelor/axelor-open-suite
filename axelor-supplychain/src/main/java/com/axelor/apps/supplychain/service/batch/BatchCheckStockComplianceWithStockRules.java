@@ -28,6 +28,7 @@ import com.axelor.apps.stock.db.repo.StockRulesRepository;
 import com.axelor.apps.stock.service.StockLocationService;
 import com.axelor.apps.stock.service.StockRulesService;
 import com.axelor.apps.stock.service.app.AppStockService;
+import com.axelor.apps.stock.utils.JpaModelHelper;
 import com.axelor.apps.supplychain.db.SupplychainBatch;
 import com.axelor.apps.supplychain.service.StockRulesSupplychainService;
 import com.axelor.common.ObjectUtils;
@@ -84,7 +85,9 @@ public class BatchCheckStockComplianceWithStockRules extends BatchStrategy {
         List<StockLocationLine> stockLocationLines = stockLocationsByStockRule.getValue();
         for (StockLocationLine stockLocationLine : stockLocationLines) {
           try {
-            processStockLocationLineNonCompliantToStockRules(stockRule, stockLocationLine);
+            processStockLocationLineNonCompliantToStockRules(
+                JpaModelHelper.ensureManaged(stockRule),
+                JpaModelHelper.ensureManaged(stockLocationLine));
             incrementDone();
           } catch (Exception e) {
             incrementAnomaly();

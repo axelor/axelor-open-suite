@@ -1,0 +1,3 @@
+---
+title: "Stock rules batch: fixed a stock rule in error preventing the purchase orders of the following stock rules from being generated."
+module: axelor-supplychain
