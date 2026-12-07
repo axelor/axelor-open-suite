@@ -76,6 +76,15 @@ public final class SupplychainExceptionMessage {
   public static final String SO_LINE_PURCHASE_AT_LEAST_ONE = /*$$(*/
       "At least one sale order line must be selected" /*)*/;
 
+  public static final String SO_LINE_PURCHASE_PRODUCT_NOT_PURCHASABLE = /*$$(*/
+      "The product %s is not purchasable: a purchase order cannot be generated for this line." /*)*/;
+
+  public static final String SO_LINE_PURCHASE_NO_PURCHASE_SUPPLY = /*$$(*/
+      "None of the selected lines has the supply method 'Purchase'." /*)*/;
+
+  public static final String SO_LINE_PURCHASE_SUPPLY_PRODUCT_NOT_PURCHASABLE = /*$$(*/
+      "The product %s is not purchasable: the supply method 'Purchase' cannot be used." /*)*/;
+
   /** Stock Move Invoice Service */
   public static final String STOCK_MOVE_INVOICE_1 = /*$$(*/
       "Incorrect product in the stock move %s" /*)*/;

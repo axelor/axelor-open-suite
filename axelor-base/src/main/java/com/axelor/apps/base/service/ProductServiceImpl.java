@@ -50,6 +50,7 @@ import jakarta.inject.Inject;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -77,7 +78,8 @@ public class ProductServiceImpl implements ProductService {
       ProductRepository productRepo,
       ProductCompanyService productCompanyService,
       ProductCompanyRepository productCompanyRepository,
-      ProductVariantConfigRepository productVariantConfigRepository) {
+      ProductVariantConfigRepository productVariantConfigRepository,
+      CompanyRepository companyRepo) {
     this.productVariantService = productVariantService;
     this.productVariantRepo = productVariantRepo;
     this.sequenceService = sequenceService;
@@ -86,6 +88,7 @@ public class ProductServiceImpl implements ProductService {
     this.productCompanyService = productCompanyService;
     this.productCompanyRepository = productCompanyRepository;
     this.productVariantConfigRepository = productVariantConfigRepository;
+    this.companyRepo = companyRepo;
   }
 
   @Inject private MetaFiles metaFiles;
@@ -653,6 +656,27 @@ public class ProductServiceImpl implements ProductService {
     for (ProductCompany productCompany : productCompanyList) {
       ProductCompany copyProductCompany = productCompanyRepository.copy(productCompany, false);
       copy.addProductCompanyListItem(copyProductCompany);
+    }
+  }
+
+  @Override
+  public void checkPurchasableSaleSupply(Product product) throws AxelorException {
+    if (!Objects.equals(product.getSaleSupplySelect(), ProductRepository.SALE_SUPPLY_PURCHASE)) {
+      return;
+    }
+    List<String> companyNames = new ArrayList<>();
+    for (Company company :
+        companyRepo.all().filter("self.archived IS NULL OR self.archived = false").fetch()) {
+      if ((Boolean) productCompanyService.get(product, "sellable", company)
+          && !((Boolean) productCompanyService.get(product, "purchasable", company))) {
+        companyNames.add(company.getName());
+      }
+    }
+    if (!companyNames.isEmpty()) {
+      throw new AxelorException(
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(BaseExceptionMessage.PRODUCT_NOT_PURCHASABLE_SALE_SUPPLY_PURCHASE),
+          String.join(", ", companyNames));
     }
   }
 }

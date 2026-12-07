@@ -879,6 +879,11 @@
       if="saleSupplySelect == 1 &amp;&amp; productTypeSelect == 'service'"/>
   </action-validate>
 
+  <action-method name="action-product-method-check-purchasable-sale-supply">
+    <call class="com.axelor.apps.base.web.ProductController"
+      method="checkPurchasableSaleSupply"/>
+  </action-method>
+
   <action-method name="action-print-product-catalog">
     <call class="com.axelor.apps.base.web.ProductController" method="printProductCatalog"/>
   </action-method>
@@ -1049,6 +1054,7 @@
   </action-attrs>
 
   <action-group name="action-group-product-onsave">
+    <action name="action-product-method-check-purchasable-sale-supply"/>
     <action name="action-product-method-check-anomaly"/>
     <action name="action-product-method-set-anomaly"/>
   </action-group>

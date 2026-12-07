@@ -30,4 +30,6 @@ public interface SaleOrderLineCheckSupplychainService {
   void checkLinkedPackagingLine(SaleOrderLine saleOrderLine) throws AxelorException;
 
   void detachCanceledStockMoveLines(SaleOrderLine saleOrderLine);
+
+  void checkPurchasableSaleSupply(SaleOrder saleOrder) throws AxelorException;
 }

@@ -23,9 +23,11 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.db.Unit;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
+import com.axelor.apps.base.service.ProductCompanyService;
 import com.axelor.apps.sale.db.SaleOrder;
 import com.axelor.apps.sale.db.SaleOrderLine;
 import com.axelor.apps.sale.db.repo.SaleOrderLineRepository;
+import com.axelor.apps.sale.db.repo.SaleOrderRepository;
 import com.axelor.apps.sale.service.app.AppSaleService;
 import com.axelor.apps.sale.service.saleorderline.SaleOrderLineCheckServiceImpl;
 import com.axelor.apps.stock.db.StockLocation;
@@ -51,6 +53,7 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
   protected TaxAccountService taxAccountService;
   protected PackagingLineRepository packagingLineRepository;
   protected StockMoveLineRepository stockMoveLineRepository;
+  protected ProductCompanyService productCompanyService;
 
   @Inject
   public SaleOrderLineCheckSupplychainServiceImpl(
@@ -59,13 +62,15 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
       AppSupplychainService appSupplychainService,
       TaxAccountService taxAccountService,
       PackagingLineRepository packagingLineRepository,
-      StockMoveLineRepository stockMoveLineRepository) {
+      StockMoveLineRepository stockMoveLineRepository,
+      ProductCompanyService productCompanyService) {
     super(appSaleService);
     this.stockLocationLineService = stockLocationLineService;
     this.appSupplychainService = appSupplychainService;
     this.taxAccountService = taxAccountService;
     this.packagingLineRepository = packagingLineRepository;
     this.stockMoveLineRepository = stockMoveLineRepository;
+    this.productCompanyService = productCompanyService;
   }
 
   @Override
@@ -74,6 +79,7 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
     super.productOnChangeCheck(saleOrderLine, saleOrder);
     checkStocks(saleOrderLine, saleOrder);
     checkTaxes(saleOrderLine);
+    checkPurchasableLine(saleOrderLine, saleOrder);
   }
 
   @Override
@@ -94,6 +100,21 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
   public void saleSupplySelectOnChangeCheck(SaleOrderLine saleOrderLine, SaleOrder saleOrder)
       throws AxelorException {
     checkStocks(saleOrderLine, saleOrder);
+    checkPurchasableLine(saleOrderLine, saleOrder);
+  }
+
+  protected void checkPurchasableLine(SaleOrderLine saleOrderLine, SaleOrder saleOrder)
+      throws AxelorException {
+    Product product = saleOrderLine.getProduct();
+    if (saleOrder != null
+        && product != null
+        && saleOrderLine.getSaleSupplySelect() == SaleOrderLineRepository.SALE_SUPPLY_PURCHASE
+        && !((Boolean) productCompanyService.get(product, "purchasable", saleOrder.getCompany()))) {
+      throw new AxelorException(
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(SupplychainExceptionMessage.SO_LINE_PURCHASE_SUPPLY_PRODUCT_NOT_PURCHASABLE),
+          product.getFullName());
+    }
   }
 
   protected void checkStocks(SaleOrderLine saleOrderLine, SaleOrder saleOrder)
@@ -159,6 +180,21 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
       for (StockMoveLine stockMoveLine : stockMoveLineList) {
         stockMoveLine.setSaleOrderLine(null);
       }
+    }
+  }
+
+  @Override
+  public void checkPurchasableSaleSupply(SaleOrder saleOrder) throws AxelorException {
+    if (saleOrder.getStatusSelect() != SaleOrderRepository.STATUS_DRAFT_QUOTATION
+        && !saleOrder.getOrderBeingEdited()) {
+      return;
+    }
+    List<SaleOrderLine> saleOrderLineList = saleOrder.getSaleOrderLineList();
+    if (CollectionUtils.isEmpty(saleOrderLineList)) {
+      return;
+    }
+    for (SaleOrderLine saleOrderLine : saleOrderLineList) {
+      checkPurchasableLine(saleOrderLine, saleOrder);
     }
   }
 }

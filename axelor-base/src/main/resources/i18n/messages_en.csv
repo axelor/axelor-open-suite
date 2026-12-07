@@ -108,6 +108,7 @@
 ">",,,
 "A contact cannot be associated with the same company more than once.",,,
 "A contact with the exact same full name already exists: %s (%s).",,,
+"A non-purchasable product cannot have 'Purchase' as default supply method on sale orders (not purchasable for: %s).",,,
 "A partner cannot be both a contact and a customer, supplier, or prospect.",,,
 "A partner cannot be both a customer and a prospect.",,,
 "A product of type service can't be procured from stock.",,,
