@@ -459,6 +459,14 @@ public class FixedAssetLineMoveServiceImpl implements FixedAssetLineMoveService 
       return null;
     }
 
+    BigDecimal amount =
+        currencyScaleService.getCompanyScaledValue(
+            fixedAsset,
+            isDisposal ? fixedAsset.getDisposalValue() : fixedAssetLine.getDepreciation());
+    if (amount.signum() == 0) {
+      return null;
+    }
+
     Journal journal = fixedAsset.getJournal();
     Company company = fixedAsset.getCompany();
     Partner partner = fixedAsset.getPartner();
@@ -537,10 +545,6 @@ public class FixedAssetLineMoveServiceImpl implements FixedAssetLineMoveService 
               I18n.get("Charge account") + " / " + I18n.get("Depreciation account"));
         }
       }
-      BigDecimal amount =
-          currencyScaleService.getCompanyScaledValue(
-              fixedAsset,
-              isDisposal ? fixedAsset.getDisposalValue() : fixedAssetLine.getDepreciation());
 
       MoveLine debitMoveLine =
           moveLineCreateService.createMoveLine(
