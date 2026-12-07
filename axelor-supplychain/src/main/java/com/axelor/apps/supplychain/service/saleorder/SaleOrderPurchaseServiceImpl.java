@@ -19,11 +19,14 @@
 package com.axelor.apps.supplychain.service.saleorder;
 
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Partner;
+import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.db.repo.PriceListRepository;
 import com.axelor.apps.base.db.repo.ProductRepository;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.apps.base.service.PartnerPriceListService;
+import com.axelor.apps.base.service.ProductCompanyService;
 import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.apps.purchase.db.PurchaseOrder;
 import com.axelor.apps.purchase.db.repo.PurchaseOrderRepository;
@@ -63,6 +66,7 @@ public class SaleOrderPurchaseServiceImpl implements SaleOrderPurchaseService {
   protected AppBaseService appBaseService;
   protected PartnerPriceListService partnerPriceListService;
   protected SupplierCatalogService supplierCatalogService;
+  protected ProductCompanyService productCompanyService;
 
   @Inject
   public SaleOrderPurchaseServiceImpl(
@@ -74,7 +78,8 @@ public class SaleOrderPurchaseServiceImpl implements SaleOrderPurchaseService {
       PurchaseOrderTaxService purchaseOrderTaxService,
       AppBaseService appBaseService,
       PartnerPriceListService partnerPriceListService,
-      SupplierCatalogService supplierCatalogService) {
+      SupplierCatalogService supplierCatalogService,
+      ProductCompanyService productCompanyService) {
     this.purchaseOrderSupplychainService = purchaseOrderSupplychainService;
     this.purchaseOrderCreateSupplychainService = purchaseOrderCreateSupplychainService;
     this.purchaseOrderLineServiceSupplychain = purchaseOrderLineServiceSupplychain;
@@ -84,6 +89,7 @@ public class SaleOrderPurchaseServiceImpl implements SaleOrderPurchaseService {
     this.appBaseService = appBaseService;
     this.partnerPriceListService = partnerPriceListService;
     this.supplierCatalogService = supplierCatalogService;
+    this.productCompanyService = productCompanyService;
   }
 
   @Override
@@ -108,6 +114,8 @@ public class SaleOrderPurchaseServiceImpl implements SaleOrderPurchaseService {
     for (SaleOrderLine saleOrderLine : saleOrderLineList) {
 
       if (saleOrderLine.getSaleSupplySelect() == ProductRepository.SALE_SUPPLY_PURCHASE) {
+
+        checkPurchasable(saleOrderLine, saleOrderLine.getSaleOrder().getCompany());
 
         Partner supplierPartner = saleOrderLine.getSupplierPartner();
 
@@ -143,6 +151,20 @@ public class SaleOrderPurchaseServiceImpl implements SaleOrderPurchaseService {
     purchaseOrderRepository.save(purchaseOrder);
 
     return purchaseOrder;
+  }
+
+  @Override
+  public void checkPurchasable(SaleOrderLine saleOrderLine, Company company)
+      throws AxelorException {
+    Product product = saleOrderLine.getProduct();
+    if (product != null
+        && !((Boolean) productCompanyService.get(product, "purchasable", company))) {
+      throw new AxelorException(
+          saleOrderLine,
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(SupplychainExceptionMessage.SO_LINE_PURCHASE_PRODUCT_NOT_PURCHASABLE),
+          product.getFullName());
+    }
   }
 
   protected PurchaseOrder createPurchaseOrderAndLines(

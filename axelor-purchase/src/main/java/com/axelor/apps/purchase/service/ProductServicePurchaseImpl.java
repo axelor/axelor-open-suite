@@ -19,6 +19,7 @@
 package com.axelor.apps.purchase.service;
 
 import com.axelor.apps.base.db.Product;
+import com.axelor.apps.base.db.repo.CompanyRepository;
 import com.axelor.apps.base.db.repo.ProductCompanyRepository;
 import com.axelor.apps.base.db.repo.ProductRepository;
 import com.axelor.apps.base.db.repo.ProductVariantConfigRepository;
@@ -41,7 +42,8 @@ public class ProductServicePurchaseImpl extends ProductServiceImpl {
       ProductRepository productRepo,
       ProductCompanyService productCompanyService,
       ProductCompanyRepository productCompanyRepository,
-      ProductVariantConfigRepository productVariantConfigRepository) {
+      ProductVariantConfigRepository productVariantConfigRepository,
+      CompanyRepository companyRepo) {
     super(
         productVariantService,
         productVariantRepo,
@@ -50,7 +52,8 @@ public class ProductServicePurchaseImpl extends ProductServiceImpl {
         productRepo,
         productCompanyService,
         productCompanyRepository,
-        productVariantConfigRepository);
+        productVariantConfigRepository,
+        companyRepo);
   }
 
   @Override
