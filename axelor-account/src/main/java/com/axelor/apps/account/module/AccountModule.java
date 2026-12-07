@@ -407,6 +407,7 @@ import com.axelor.apps.account.service.note.InvoiceNoteService;
 import com.axelor.apps.account.service.note.InvoiceNoteServiceImpl;
 import com.axelor.apps.account.service.notebills.NoteBillsCreateService;
 import com.axelor.apps.account.service.notebills.NoteBillsCreateServiceImpl;
+import com.axelor.apps.account.service.observer.DuplicateObjectsAccountObserver;
 import com.axelor.apps.account.service.payment.PaymentModeInitService;
 import com.axelor.apps.account.service.payment.PaymentModeInitServiceImpl;
 import com.axelor.apps.account.service.payment.PaymentModeInterestRateService;
@@ -1073,5 +1074,6 @@ public class AccountModule extends AxelorModule {
     bind(CompanyRepository.class).to(CompanyAccountRepository.class);
     bind(StatusMassUpdateService.class).to(StatusMassUpdateServiceImpl.class);
     bind(TaxRateServiceImpl.class).to(TaxRateServiceAccountImpl.class);
+    bind(DuplicateObjectsAccountObserver.class);
   }
 }
