@@ -37,8 +37,11 @@ import com.axelor.utils.service.ArchivingService;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.persist.Transactional;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.apache.commons.collections.CollectionUtils;
 
 public class MoveRemoveServiceImpl implements MoveRemoveService {
 
@@ -244,5 +247,30 @@ public class MoveRemoveServiceImpl implements MoveRemoveService {
   public void deleteMove(Move move) {
     moveRepo.remove(move);
     JPA.flush();
+  }
+
+  @Override
+  public void removeSimulatedMoveReconciles(Move move) throws AxelorException {
+    if (move.getStatusSelect() != MoveRepository.STATUS_SIMULATED
+        || CollectionUtils.isEmpty(move.getMoveLineList())) {
+      return;
+    }
+    Set<Reconcile> reconcileSet = new HashSet<>();
+    for (MoveLine moveLine : move.getMoveLineList()) {
+      if (CollectionUtils.isNotEmpty(moveLine.getDebitReconcileList())) {
+        reconcileSet.addAll(moveLine.getDebitReconcileList());
+      }
+      if (CollectionUtils.isNotEmpty(moveLine.getCreditReconcileList())) {
+        reconcileSet.addAll(moveLine.getCreditReconcileList());
+      }
+    }
+    for (Reconcile reconcile : reconcileSet) {
+      if (reconcile.getStatusSelect() != ReconcileRepository.STATUS_CANCELED) {
+        unReconcileService.unreconcile(reconcile);
+      }
+      reconcile.getDebitMoveLine().getDebitReconcileList().remove(reconcile);
+      reconcile.getCreditMoveLine().getCreditReconcileList().remove(reconcile);
+      JPA.remove(reconcile);
+    }
   }
 }

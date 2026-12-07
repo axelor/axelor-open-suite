@@ -283,6 +283,8 @@ public class MoveManagementRepository extends MoveRepository {
       try {
         if (entity.getStatusSelect().equals(MoveRepository.STATUS_NEW)) {
           Beans.get(MoveRemoveService.class).checkMoveBeforeRemove(entity);
+        } else {
+          Beans.get(MoveRemoveService.class).removeSimulatedMoveReconciles(entity);
         }
       } catch (Exception e) {
         TraceBackService.traceExceptionFromSaveMethod(e);
