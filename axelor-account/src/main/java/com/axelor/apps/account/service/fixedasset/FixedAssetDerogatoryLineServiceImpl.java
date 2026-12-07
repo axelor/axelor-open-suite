@@ -355,8 +355,8 @@ public class FixedAssetDerogatoryLineServiceImpl implements FixedAssetDerogatory
     Objects.requireNonNull(linesToRemove);
     linesToRemove.forEach(
         line -> {
-          fixedAssetDerogatoryLineList.remove(line);
           remove(line);
+          fixedAssetDerogatoryLineList.remove(line);
         });
     linesToRemove.clear();
   }
