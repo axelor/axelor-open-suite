@@ -1,0 +1,3 @@
+---
+title: "Accounting batch: fixed the close/open annual accounts batch failing without end date when the result is zero."
+module: axelor-account
