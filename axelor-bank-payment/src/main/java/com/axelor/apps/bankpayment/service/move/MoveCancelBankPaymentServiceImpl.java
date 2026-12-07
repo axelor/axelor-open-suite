@@ -21,6 +21,8 @@ package com.axelor.apps.bankpayment.service.move;
 import com.axelor.apps.account.db.Move;
 import com.axelor.apps.account.db.MoveLine;
 import com.axelor.apps.account.db.Reconcile;
+import com.axelor.apps.account.db.repo.InvoicePaymentRepository;
+import com.axelor.apps.account.db.repo.InvoiceTermPaymentRepository;
 import com.axelor.apps.account.db.repo.ReconcileRepository;
 import com.axelor.apps.account.service.move.MoveReverseService;
 import com.axelor.apps.account.service.move.MoveValidateService;
@@ -32,7 +34,13 @@ import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public class MoveCancelBankPaymentServiceImpl implements MoveCancelBankPaymentService {
   protected AppBaseService appBaseService;
@@ -40,6 +48,8 @@ public class MoveCancelBankPaymentServiceImpl implements MoveCancelBankPaymentSe
   protected MoveReverseService moveReverseService;
   protected MoveValidateService moveValidateService;
   protected UnreconcileService unReconcileService;
+  protected InvoicePaymentRepository invoicePaymentRepository;
+  protected InvoiceTermPaymentRepository invoiceTermPaymentRepository;
 
   @Inject
   public MoveCancelBankPaymentServiceImpl(
@@ -47,12 +57,16 @@ public class MoveCancelBankPaymentServiceImpl implements MoveCancelBankPaymentSe
       ReconcileService reconcileService,
       MoveReverseService moveReverseService,
       MoveValidateService moveValidateService,
-      UnreconcileService unReconcileService) {
+      UnreconcileService unReconcileService,
+      InvoicePaymentRepository invoicePaymentRepository,
+      InvoiceTermPaymentRepository invoiceTermPaymentRepository) {
     this.appBaseService = appBaseService;
     this.reconcileService = reconcileService;
     this.moveReverseService = moveReverseService;
     this.moveValidateService = moveValidateService;
     this.unReconcileService = unReconcileService;
+    this.invoicePaymentRepository = invoicePaymentRepository;
+    this.invoiceTermPaymentRepository = invoiceTermPaymentRepository;
   }
 
   @Override
@@ -71,7 +85,7 @@ public class MoveCancelBankPaymentServiceImpl implements MoveCancelBankPaymentSe
     moveValidateService.accounting(reverseMove);
 
     List<MoveLine> moveLineList = new ArrayList<>(move.getMoveLineList());
-    for (int i = 0; i < moveLineList.size(); i++) {
+    for (int i : this.getMoveLineIndexesInCancelOrder(moveLineList)) {
       MoveLine reverseMoveLine = i < reverseMoveLineList.size() ? reverseMoveLineList.get(i) : null;
       this.cancelMoveLine(moveLineList.get(i), reverseMoveLine);
     }
@@ -131,5 +145,29 @@ public class MoveCancelBankPaymentServiceImpl implements MoveCancelBankPaymentSe
       }
     }
     return amountPaid;
+  }
+
+  protected List<Integer> getMoveLineIndexesInCancelOrder(List<MoveLine> moveLineList) {
+    Set<MoveLine> moveLineWithReconcileWithoutPaymentSet =
+        moveLineList.stream().filter(this::hasReconcileWithoutPayment).collect(Collectors.toSet());
+
+    return IntStream.range(0, moveLineList.size())
+        .boxed()
+        .sorted(
+            Comparator.comparing(
+                index -> moveLineWithReconcileWithoutPaymentSet.contains(moveLineList.get(index))))
+        .collect(Collectors.toList());
+  }
+
+  protected boolean hasReconcileWithoutPayment(MoveLine moveLine) {
+    return Stream.of(moveLine.getDebitReconcileList(), moveLine.getCreditReconcileList())
+        .filter(Objects::nonNull)
+        .flatMap(List::stream)
+        .filter(reconcile -> reconcile.getStatusSelect() != ReconcileRepository.STATUS_CANCELED)
+        .anyMatch(
+            reconcile ->
+                invoicePaymentRepository.findByReconcile(reconcile).count() == 0
+                    && invoiceTermPaymentRepository.findByReconcileId(reconcile.getId()).count()
+                        == 0);
   }
 }
