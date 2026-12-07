@@ -1,0 +1,7 @@
+---
+title: "Purchase order line: fixed the concurrent modification error when saving the order after accepting a supplier request from the line."
+module: axelor-supplier-management
+developer: |
+  A supplier request accepted from the purchase order line popup is no longer saved right away: it is applied on screen and saved with the purchase order.
+  The `Accept` button of `purchase-order-supplier-line-form` now calls `action-purchase-order-supplier-line-group-accept` instead of
+  `save,action-purchase-order-supplier-line-method-accept,save`.
