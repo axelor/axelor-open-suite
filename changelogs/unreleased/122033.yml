@@ -1,0 +1,3 @@
+---
+title: "Invoice: fixed the deletion of an unmodified invoice term on a ventilated invoice, which was saved without error and left part of the total without any term."
+module: axelor-account
