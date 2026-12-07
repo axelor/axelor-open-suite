@@ -40,4 +40,12 @@ public interface BankReconciliationQueryService {
 
   Map<String, Object> getBindRequestMoveLine(BankReconciliation bankReconciliation)
       throws AxelorException;
+
+  /**
+   * Builds the filter of the move lines to reconcile dashlet, restricted to the direction opposite
+   * to the selected bank reconciliation lines. The direction is bound through the
+   * :selectedLinesBalanceSign parameter instead of being written in the filter, so that the dashlet
+   * can be refreshed with a new selection without being reloaded.
+   */
+  String getRequestMoveLinesForSelectedLinesBalance();
 }

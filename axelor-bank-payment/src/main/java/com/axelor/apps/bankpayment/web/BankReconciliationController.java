@@ -471,11 +471,9 @@ public class BankReconciliationController {
         BigDecimal selectedLinesBalance =
             Beans.get(BankReconciliationSelectedLineComputationService.class)
                 .computeBankReconciliationLinesSelection(bankReconciliation);
-        BigDecimal credit =
-            selectedLinesBalance.signum() > 0 ? selectedLinesBalance : BigDecimal.ZERO;
-        BigDecimal debit =
-            selectedLinesBalance.signum() < 0 ? selectedLinesBalance.abs() : BigDecimal.ZERO;
-        actionViewBuilder.domain(bankReconciliationQueryService.getRequestMoveLines(credit, debit));
+        actionViewBuilder.domain(
+            bankReconciliationQueryService.getRequestMoveLinesForSelectedLinesBalance());
+        actionViewBuilder.context("selectedLinesBalanceSign", selectedLinesBalance.signum());
       }
       if (bankReconciliation.getCompany() == null) {
         return;

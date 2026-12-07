@@ -1,0 +1,7 @@
+---
+title: "Bank reconciliation: fixed the move lines to reconcile list not refreshed after selecting or unselecting a bank reconciliation line."
+module: axelor-bank-payment
+developer: |
+  - Added `getRequestMoveLinesForSelectedLinesBalance()` to `BankReconciliationQueryService`.
+  - Added `action-bank-reconciliation-attrs-refresh-unreconciled-move-lines` at the end of the action group
+    `action-bank-reconciliation-onload-group`.

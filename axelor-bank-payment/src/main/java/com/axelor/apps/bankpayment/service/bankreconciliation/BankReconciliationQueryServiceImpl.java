@@ -117,4 +117,11 @@ public class BankReconciliationQueryServiceImpl implements BankReconciliationQue
     }
     return query;
   }
+
+  @Override
+  public String getRequestMoveLinesForSelectedLinesBalance() {
+    return getRequestMoveLines()
+        + " AND (:selectedLinesBalanceSign <= 0 OR self.debit > 0)"
+        + " AND (:selectedLinesBalanceSign >= 0 OR self.credit > 0)";
+  }
 }
