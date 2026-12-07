@@ -37,10 +37,21 @@ import com.axelor.inject.Beans;
 import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.apache.commons.collections.CollectionUtils;
 
 public class PurchaseOrderSupplierLineService {
+
+  /**
+   * Transient field of the supplier request form ($acceptedAt), set when the request is accepted on
+   * screen. The client sends it back, without the $ prefix, with the lines of the purchase order
+   * line.
+   */
+  public static final String ACCEPTED_AT_FIELD = "acceptedAt";
 
   @Inject PurchaseOrderSupplierLineRepository poSupplierLineRepo;
   @Inject PurchaseOrderLineService purchaseOrderLineService;
@@ -52,10 +63,19 @@ public class PurchaseOrderSupplierLineService {
 
     PurchaseOrderLine purchaseOrderLine = purchaseOrderSupplierLine.getPurchaseOrderLine();
 
-    purchaseOrderLine.setEstimatedReceiptDate(purchaseOrderSupplierLine.getEstimatedDelivDate());
+    checkSupplierBlocked(
+        purchaseOrderSupplierLine.getSupplierPartner(),
+        purchaseOrderLine.getPurchaseOrder().getCompany());
+    updatePurchaseOrderLine(
+        purchaseOrderLine, purchaseOrderLine.getPurchaseOrder(), purchaseOrderSupplierLine);
 
-    Partner supplierPartner = purchaseOrderSupplierLine.getSupplierPartner();
-    Company company = purchaseOrderLine.getPurchaseOrder().getCompany();
+    purchaseOrderSupplierLine.setStateSelect(PurchaseOrderSupplierLineRepository.STATE_ACCEPTED);
+
+    poSupplierLineRepo.save(purchaseOrderSupplierLine);
+  }
+
+  public void checkSupplierBlocked(Partner supplierPartner, Company company)
+      throws AxelorException {
     if (Beans.get(BlockingService.class)
             .getBlocking(supplierPartner, company, BlockingRepository.PURCHASE_BLOCKING)
         != null) {
@@ -64,16 +84,56 @@ public class PurchaseOrderSupplierLineService {
           I18n.get(PurchaseExceptionMessage.SUPPLIER_BLOCKED),
           supplierPartner);
     }
-    purchaseOrderLine.setSupplierPartner(supplierPartner);
+  }
 
-    applySupplierPrice(
-        purchaseOrderLine,
-        purchaseOrderLine.getPurchaseOrder(),
-        purchaseOrderSupplierLine.getPrice());
+  /**
+   * Applies the supplier request (receipt date, supplier, price) to the purchase order line and
+   * recomputes the line, exactly as the acceptance does in database.
+   *
+   * @return all the values of the line modified, to send them to the client when the acceptance is
+   *     only applied on screen.
+   */
+  public Map<String, Object> updatePurchaseOrderLine(
+      PurchaseOrderLine purchaseOrderLine,
+      PurchaseOrder purchaseOrder,
+      PurchaseOrderSupplierLine purchaseOrderSupplierLine)
+      throws AxelorException {
+    purchaseOrderLine.setEstimatedReceiptDate(purchaseOrderSupplierLine.getEstimatedDelivDate());
+    purchaseOrderLine.setSupplierPartner(purchaseOrderSupplierLine.getSupplierPartner());
 
-    purchaseOrderSupplierLine.setStateSelect(PurchaseOrderSupplierLineRepository.STATE_ACCEPTED);
+    setSupplierPrice(purchaseOrderLine, purchaseOrderSupplierLine.getPrice());
 
-    poSupplierLineRepo.save(purchaseOrderSupplierLine);
+    Map<String, Object> values = new HashMap<>();
+    values.put("price", purchaseOrderLine.getPrice());
+    values.put("inTaxPrice", purchaseOrderLine.getInTaxPrice());
+    values.putAll(purchaseOrderLineService.compute(purchaseOrderLine, purchaseOrder));
+    values.put("estimatedReceiptDate", purchaseOrderLine.getEstimatedReceiptDate());
+    values.put("supplierPartner", purchaseOrderLine.getSupplierPartner());
+    return values;
+  }
+
+  /**
+   * Returns the supplier line accepted on screen (from the purchase order line form) but not yet
+   * saved as accepted in database. When several lines were accepted in the same session, the last
+   * accepted wins, as when they are accepted one after the other from the menu.
+   *
+   * @param acceptedAtById the moment of the acceptance on screen of the lines, by id
+   */
+  public PurchaseOrderSupplierLine getNewlyAcceptedSupplierLine(
+      List<PurchaseOrderSupplierLine> purchaseOrderSupplierLineList,
+      Map<Long, Long> acceptedAtById) {
+    if (CollectionUtils.isEmpty(purchaseOrderSupplierLineList)) {
+      return null;
+    }
+    return purchaseOrderSupplierLineList.stream()
+        .filter(
+            line ->
+                line.getStateSelect() == PurchaseOrderSupplierLineRepository.STATE_ACCEPTED
+                    && (line.getId() == null
+                        || poSupplierLineRepo.find(line.getId()).getStateSelect()
+                            != PurchaseOrderSupplierLineRepository.STATE_ACCEPTED))
+        .max(Comparator.comparingLong(line -> acceptedAtById.getOrDefault(line.getId(), 0L)))
+        .orElse(null);
   }
 
   public PurchaseOrderSupplierLine create(Partner supplierPartner, BigDecimal price) {
@@ -85,6 +145,11 @@ public class PurchaseOrderSupplierLineService {
   public void applySupplierPrice(
       PurchaseOrderLine purchaseOrderLine, PurchaseOrder purchaseOrder, BigDecimal price)
       throws AxelorException {
+    setSupplierPrice(purchaseOrderLine, price);
+    purchaseOrderLineService.compute(purchaseOrderLine, purchaseOrder);
+  }
+
+  protected void setSupplierPrice(PurchaseOrderLine purchaseOrderLine, BigDecimal price) {
     purchaseOrderLine.setPrice(price);
     purchaseOrderLine.setInTaxPrice(
         taxService.convertUnitPrice(
@@ -92,7 +157,6 @@ public class PurchaseOrderSupplierLineService {
             purchaseOrderLine.getTaxLineSet(),
             price,
             appBaseService.getNbDecimalDigitForUnitPrice()));
-    purchaseOrderLineService.compute(purchaseOrderLine, purchaseOrder);
   }
 
   public PurchaseOrderSupplierLine getAcceptedSupplierLine(PurchaseOrderLine purchaseOrderLine) {
