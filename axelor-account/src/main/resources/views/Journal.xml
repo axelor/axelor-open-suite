@@ -33,18 +33,15 @@
         onClick="action-journal-group-on-click-active-status-actions" colSpan="2"/>
     </panel>
     <panel name="mainPanel">
-      <field name="name" readonlyIf="$isReadOnly"/>
-      <field name="code" x-bind="{{code|unaccent|uppercase}}" readonlyIf="$isReadOnly"/>
-      <field name="company" canEdit="false"
-        readonlyIf="statusSelect == 1 || statusSelect == 2 || $isReadOnly" form-view="company-form"
-        grid-view="company-grid"
+      <field name="name"/>
+      <field name="code" x-bind="{{code|unaccent|uppercase}}"/>
+      <field name="company" canEdit="false" form-view="company-form" grid-view="company-grid"
         onChange="action-journal-record-reset-values,action-journal-record-change-config-values"/>
       <field name="journalType" grid-view="journal-type-grid" form-view="journal-type-form"/>
       <field name="authorizedFunctionalOriginSelect" widget="MultiSelect"/>
       <field name="authorizedRoleSet" grid-view="role-grid" form-view="role-form"
         canNew="false" canEdit="false" widget="tag-select" placeholder="All"/>
       <field name="journalType.isDisplayBalances" hidden="true"/>
-      <field name="$isReadOnly" readonly="true" hidden="true"/>
       <field name="company.currency.symbol" hidden="true"/>
     </panel>
     <panel name="totalPanel" showIf="id &amp;&amp; journalType.isDisplayBalances">
@@ -208,13 +205,11 @@
     <action name="action-journal-method-set-totals" if="journalType.isDisplayBalances"/>
     <action name="action-method-account-journal-readonly-if-journal-in-move"/>
     <action name="action-attrs-account-journal-status-show-title"/>
-    <action name="action-attrs-account-journal-readonly-if-account-in-move-line"/>
   </action-group>
 
   <action-group name="action-journal-group-on-new-actions">
     <action name="account-journal-record-default"/>
     <action name="action-method-account-journal-readonly-if-journal-in-move"/>
-    <action name="action-attrs-account-journal-readonly-if-account-in-move-line"/>
   </action-group>
 
   <action-group name="action-journal-group-on-click-active-status-actions">
@@ -239,10 +234,5 @@
     <field name="allowAccountingDaybook"
       expr="eval: company?.accountConfig?.accountingDaybook"/>
   </action-record>
-
-  <action-attrs name="action-attrs-account-journal-readonly-if-account-in-move-line">
-    <attribute name="value" for="$isReadOnly"
-      expr="eval: __repo__(MoveLine).all().filter('self.move.journal = ?', __this__).count() > 0"/>
-  </action-attrs>
 
 </object-views>
