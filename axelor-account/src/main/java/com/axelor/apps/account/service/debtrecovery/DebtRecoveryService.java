@@ -482,6 +482,10 @@ public class DebtRecoveryService {
             debtRecovery.getInvoiceDebtRecoverySet() == null
                 ? new HashSet<>()
                 : new HashSet<>(debtRecovery.getInvoiceDebtRecoverySet());
+        Set<InvoiceTerm> previousInvoiceTermSet =
+            debtRecovery.getInvoiceTermDebtRecoverySet() == null
+                ? new HashSet<>()
+                : new HashSet<>(debtRecovery.getInvoiceTermDebtRecoverySet());
         this.updateInvoiceTermDebtRecovery(debtRecovery, invoiceTermList);
         this.updateInvoiceDebtRecovery(
             debtRecovery, this.getInvoiceListFromInvoiceTerm(invoiceTermList));
@@ -498,7 +502,9 @@ public class DebtRecoveryService {
                 debtRecovery.getReferenceDate(), this.getLastDateDebtRecovery(debtRecovery));
         LocalDate referenceDate = this.getReferenceDate(debtRecovery, invoiceTermList);
 
-        boolean isReset = this.isInvoiceSetNew(debtRecovery, oldReferenceDate, previousInvoiceSet);
+        boolean isReset =
+            this.isInvoiceSetNew(
+                debtRecovery, oldReferenceDate, previousInvoiceSet, previousInvoiceTermSet);
 
         if (referenceDate != null) {
           log.debug("reference date : {} ", referenceDate);
@@ -604,9 +610,20 @@ public class DebtRecoveryService {
   }
 
   protected boolean isInvoiceSetNew(
-      DebtRecovery debtRecovery, LocalDate oldReferenceDate, Set<Invoice> previousInvoiceSet) {
+      DebtRecovery debtRecovery,
+      LocalDate oldReferenceDate,
+      Set<Invoice> previousInvoiceSet,
+      Set<InvoiceTerm> previousInvoiceTermSet) {
 
     if (debtRecovery.getInvoiceDebtRecoverySet() != null && oldReferenceDate != null) {
+      if (debtRecovery.getInvoiceTermDebtRecoverySet().stream()
+          .anyMatch(
+              invoiceTerm ->
+                  invoiceTerm.getInvoice() == null
+                      && previousInvoiceTermSet.contains(invoiceTerm)
+                      && !invoiceTerm.getDueDate().isAfter(oldReferenceDate))) {
+        return false;
+      }
       return debtRecovery.getInvoiceDebtRecoverySet().stream()
           .allMatch(
               invoice ->

@@ -1,0 +1,6 @@
+---
+title: "Debt recovery: fixed debts coming from a move without invoice that never went past the first reminder level."
+module: axelor-account
+developer: |
+  `DebtRecoveryService.isInvoiceSetNew(DebtRecovery, LocalDate, Set<Invoice>)` now also takes the invoice term
+  set of the previous run: `isInvoiceSetNew(DebtRecovery, LocalDate, Set<Invoice>, Set<InvoiceTerm>)`.
