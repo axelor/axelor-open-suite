@@ -189,14 +189,11 @@ public class BatchBankPaymentServiceImpl implements BatchBankPaymentService {
       MoveLine creditMoveLine = paymentScheduleLine.getAdvanceMoveLine();
 
       for (Invoice invoice : paymentSchedule.getInvoiceSet()) {
-        MoveLine debitMoveLine = moveLineToolService.getDebitCustomerMoveLine(invoice);
-        Reconcile reconcile = reconcileRepo.findByMoveLines(debitMoveLine, creditMoveLine);
-
-        if (reconcile == null) {
-          continue;
+        for (Reconcile reconcile : creditMoveLine.getCreditReconcileList()) {
+          if (reconcile.getDebitMoveLine().getMove().equals(invoice.getMove())) {
+            createBankOrders(batch, reconcile);
+          }
         }
-
-        createBankOrders(batch, reconcile);
       }
     }
   }
