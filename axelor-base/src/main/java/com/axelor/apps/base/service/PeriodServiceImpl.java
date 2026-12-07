@@ -302,6 +302,11 @@ public class PeriodServiceImpl implements PeriodService {
     try {
       this.closureInProgress(period);
       this.close(period);
+      int newPeriodStatusSelect = periodRepo.find(period.getId()).getStatusSelect();
+      if (oldPeriodStatusSelect == PeriodRepository.STATUS_ADJUSTING
+          && newPeriodStatusSelect == PeriodRepository.STATUS_CLOSED) {
+        adjustHistoryService.setEndDate(period);
+      }
     } catch (Exception e) {
       resetStatus(period, oldPeriodStatusSelect);
       TraceBackService.trace(e);
