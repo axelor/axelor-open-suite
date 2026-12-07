@@ -1,0 +1,8 @@
+---
+title: "Payment voucher: fixed the confirmed customer and supplier payment filters showing canceled payments instead of confirmed ones, and removed the redundant 'Customer payments waiting for deposit slip' filter."
+module: axelor-account
+developer: |
+  - Removed the filter `payment-voucher-filters-customer-payments-waiting-for-deposit-slip` from the search filters
+    `payment-voucher-filters`.
+  - The filters `payment-voucher-filters-confirmed-customer-payments` and `payment-voucher-filters-confirmed-supplier-payments`
+    now target the confirmed status (`statusSelect = 2`) instead of the canceled one (`statusSelect = 3`).
