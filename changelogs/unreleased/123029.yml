@@ -1,0 +1,3 @@
+---
+title: "Fixed asset: fixed the disposal dated the first service date failing because of a zero-amount depreciation entry."
+module: axelor-account
