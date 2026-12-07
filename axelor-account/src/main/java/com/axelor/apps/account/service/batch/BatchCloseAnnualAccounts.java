@@ -238,7 +238,9 @@ public class BatchCloseAnnualAccounts extends BatchStrategy {
       generateMoves(map);
 
       try {
-        if (accountingBatch.getGenerateResultMove() && batch.getDone() > 0) {
+        if (accountingBatch.getGenerateResultMove()
+            && batch.getDone() > 0
+            && resultMoveAmount.signum() != 0) {
           Company company = companyRepo.find(accountingBatch.getCompany().getId());
           Move resultMove =
               accountingCloseAnnualService.generateResultMove(
