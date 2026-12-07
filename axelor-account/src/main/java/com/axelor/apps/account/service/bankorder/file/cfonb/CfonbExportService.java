@@ -33,12 +33,14 @@ import com.axelor.apps.account.exception.AccountExceptionMessage;
 import com.axelor.apps.account.service.PaymentScheduleService;
 import com.axelor.apps.account.service.config.CfonbConfigService;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.BankAddress;
 import com.axelor.apps.base.db.BankDetails;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.apps.base.exceptions.BaseExceptionMessage;
 import com.axelor.apps.base.service.PartnerService;
+import com.axelor.common.StringUtils;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
 import com.axelor.utils.helpers.StringHelper;
@@ -809,8 +811,8 @@ public class CfonbExportService {
           bankDetails.getIban(),
           bankDetails.getPartner().getName());
     }
-    String bankAddress = bankDetails.getBankAddress().getAddress();
-    if (bankAddress == null || bankAddress.isEmpty()) {
+    BankAddress bankAddress = bankDetails.getBankAddress();
+    if (bankAddress == null || StringUtils.isEmpty(bankAddress.getAddress())) {
       throw new AxelorException(
           TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
           I18n.get(AccountExceptionMessage.CFONB_EXPORT_6),
