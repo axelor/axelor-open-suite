@@ -1,0 +1,3 @@
+---
+title: "Cheque rejection: fixed the payment voucher list that never showed any voucher."
+module: axelor-account
