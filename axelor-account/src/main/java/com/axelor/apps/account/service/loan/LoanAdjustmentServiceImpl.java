@@ -265,6 +265,9 @@ public class LoanAdjustmentServiceImpl implements LoanAdjustmentService {
         plannedLine.setInstallmentDate(
             plannedLine.getInstallmentDate().plusMonths(installmentCount));
       }
+      if (capitalizeInterest) {
+        rebaseKeepingInstallmentTotals(loan, planned, rd, t);
+      }
     }
     deferralLines.forEach(loan::addLineListItem);
   }
@@ -509,5 +512,34 @@ public class LoanAdjustmentServiceImpl implements LoanAdjustmentService {
             plannedLines.size());
     removePlannedLines(loan);
     recomputedLines.forEach(loan::addLineListItem);
+  }
+
+  /**
+   * Chains the given installments from the remaining debt increased by the capitalized interest,
+   * keeping each installment total: the interest is computed on the new remaining debt, the capital
+   * takes the rest of the total and the last installment repays the remaining debt left.
+   */
+  protected void rebaseKeepingInstallmentTotals(
+      Loan loan, List<LoanLine> lines, BigDecimal remainingDebt, BigDecimal monthlyRate) {
+    BigDecimal remainingDebtBefore = remainingDebt;
+    for (int i = 0; i < lines.size(); i++) {
+      LoanLine line = lines.get(i);
+      BigDecimal interest = scale(loan, remainingDebtBefore.multiply(monthlyRate));
+      BigDecimal insurance = nz(line.getInsuranceAmount());
+      BigDecimal capital =
+          (i == lines.size() - 1)
+              ? remainingDebtBefore
+              : nz(line.getTotalAmount())
+                  .subtract(interest)
+                  .subtract(insurance)
+                  .max(BigDecimal.ZERO)
+                  .min(remainingDebtBefore);
+      line.setRemainingDebtBefore(remainingDebtBefore);
+      line.setInterestAmount(interest);
+      line.setCapitalAmount(capital);
+      line.setTotalAmount(scale(loan, interest.add(capital).add(insurance)));
+      line.setRemainingDebtAfter(scale(loan, remainingDebtBefore.subtract(capital)));
+      remainingDebtBefore = line.getRemainingDebtAfter();
+    }
   }
 }

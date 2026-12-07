@@ -278,4 +278,46 @@ class LoanAdjustmentServiceImplTest {
     assertTrue(isZero(lastLine(loan).getRemainingDebtAfter()));
     assertNull(loan.getScheduleSnapshot());
   }
+
+  @Test
+  void defer_capitalizeWithoutRecompute_followingInstallmentsRepayCapitalizedInterest()
+      throws AxelorException {
+    Loan loan = new Loan();
+    loan.setCurrency(new Currency());
+    loan.setAmount(new BigDecimal("12000"));
+    loan.setAnnualInterestRate(new BigDecimal("6"));
+    loan.setDurationInMonth(12);
+    loan.setFirstInstallmentDate(LocalDate.of(2026, 11, 15));
+    loan.setComputationModeSelect(LoanRepository.COMPUTATION_MODE_CONSTANT_PAYMENT);
+    List<LoanLine> initialLines = new LoanLineComputationServiceImpl(scale).computeLines(loan);
+    loan.setLineList(new ArrayList<>(initialLines));
+    BigDecimal installmentTotal = initialLines.get(0).getTotalAmount();
+
+    service.defer(loan, 1, true, false, false);
+
+    List<LoanLine> lines = sorted(loan);
+    assertEquals(13, lines.size());
+    assertEquals(0, new BigDecimal("12060.00").compareTo(lines.get(0).getRemainingDebtAfter()));
+    assertEquals(0, new BigDecimal("12060.00").compareTo(lines.get(1).getRemainingDebtBefore()));
+    assertEquals(0, new BigDecimal("60.30").compareTo(lines.get(1).getInterestAmount()));
+    for (int i = 1; i < lines.size(); i++) {
+      assertEquals(
+          0,
+          lines
+              .get(i - 1)
+              .getRemainingDebtAfter()
+              .compareTo(lines.get(i).getRemainingDebtBefore()));
+      if (i < lines.size() - 1) {
+        assertEquals(0, installmentTotal.compareTo(lines.get(i).getTotalAmount()));
+      }
+    }
+    assertEquals(
+        0,
+        new BigDecimal("12060.00")
+            .compareTo(
+                lines.stream()
+                    .map(LoanLine::getCapitalAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add)));
+    assertTrue(isZero(lastLine(loan).getRemainingDebtAfter()));
+  }
 }
