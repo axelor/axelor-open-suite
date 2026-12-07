@@ -20,6 +20,7 @@ package com.axelor.apps.base.service;
 
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Partner;
+import com.axelor.apps.base.db.PartnerContactLink;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.apps.base.exceptions.BaseExceptionMessage;
 import com.axelor.apps.base.service.event.DuplicateObjectsAfterRemove;
@@ -40,9 +41,13 @@ import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.persistence.Query;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
@@ -67,6 +72,7 @@ public class DuplicateObjectsService {
 
     managePartnerAccountingSituations(duplicateObjects, originalObjct);
     managePartnerAddresses(duplicateObjects, originalObjct);
+    managePartnerContactLinks(duplicateObjects, originalObjct);
 
     List<MetaField> allField =
         metaFieldRepo
@@ -360,6 +366,66 @@ public class DuplicateObjectsService {
                 + " WHERE self.partner IN (:duplicates)"
                 + " AND self.isDefaultAddr = true")
         .setParameter("duplicates", duplicateObjects)
+        .executeUpdate();
+  }
+
+  protected void managePartnerContactLinks(List<Object> duplicateObjects, Object originalObject) {
+    if (!(originalObject instanceof Partner) || CollectionUtils.isEmpty(duplicateObjects)) {
+      return;
+    }
+    Partner originalPartner = (Partner) originalObject;
+    removeDuplicatedPartnerContactLinks(duplicateObjects, originalPartner, true);
+    removeDuplicatedPartnerContactLinks(duplicateObjects, originalPartner, false);
+  }
+
+  protected void removeDuplicatedPartnerContactLinks(
+      List<Object> duplicateObjects, Partner originalPartner, boolean isCompanySide) {
+    String mergedField = isCompanySide ? "partner" : "contact";
+    List<PartnerContactLink> partnerContactLinkList =
+        JPA.em()
+            .createQuery(
+                "SELECT self FROM PartnerContactLink self"
+                    + " WHERE self."
+                    + mergedField
+                    + " = :originalPartner OR self."
+                    + mergedField
+                    + " IN (:duplicates)"
+                    + " ORDER BY self.id",
+                PartnerContactLink.class)
+            .setParameter("originalPartner", originalPartner)
+            .setParameter("duplicates", duplicateObjects)
+            .getResultList();
+    partnerContactLinkList.sort(
+        Comparator.comparing(
+            partnerContactLink ->
+                !originalPartner.equals(
+                    isCompanySide
+                        ? partnerContactLink.getPartner()
+                        : partnerContactLink.getContact())));
+
+    Map<Long, PartnerContactLink> keptLinkByLinkedPartnerId = new HashMap<>();
+    List<Long> linkIdsToRemove = new ArrayList<>();
+
+    for (PartnerContactLink partnerContactLink : partnerContactLinkList) {
+      Partner linkedPartner =
+          isCompanySide ? partnerContactLink.getContact() : partnerContactLink.getPartner();
+      PartnerContactLink keptPartnerContactLink =
+          keptLinkByLinkedPartnerId.putIfAbsent(linkedPartner.getId(), partnerContactLink);
+      if (keptPartnerContactLink == null) {
+        continue;
+      }
+      linkIdsToRemove.add(partnerContactLink.getId());
+      if (isCompanySide && partnerContactLink.getIsMainCompany()) {
+        keptPartnerContactLink.setIsMainCompany(true);
+      }
+    }
+
+    if (linkIdsToRemove.isEmpty()) {
+      return;
+    }
+    JPA.em()
+        .createQuery("DELETE FROM PartnerContactLink self WHERE self.id IN (:linkIds)")
+        .setParameter("linkIds", linkIdsToRemove)
         .executeUpdate();
   }
 }
