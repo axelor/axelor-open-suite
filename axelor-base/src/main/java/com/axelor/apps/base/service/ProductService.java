@@ -64,4 +64,6 @@ public interface ProductService {
   public void copyProduct(Product product, Product copy);
 
   public void copyProductCompanies(List<ProductCompany> productCompanyList, Product copy);
+
+  public void checkPurchasableSaleSupply(Product product) throws AxelorException;
 }

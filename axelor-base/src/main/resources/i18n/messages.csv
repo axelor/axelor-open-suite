@@ -100,6 +100,7 @@
 "<br>Mapping for the query :<br>First Name -> :firstName <br>Last Name -> :lastName <br>Email -> :email <br>Phone -> :phone <br>",,,
 "=",,,
 ">",,,
+"A non-purchasable product cannot have 'Purchase' as default supply method on sale orders (not purchasable for: %s).",,,
 "A partner cannot be both a contact and a customer, supplier, or prospect.",,,
 "A partner cannot be both a customer and a prospect.",,,
 "A product of type service can't be procured from stock.",,,

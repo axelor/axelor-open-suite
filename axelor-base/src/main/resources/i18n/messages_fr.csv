@@ -100,6 +100,7 @@
 "<br>Mapping for the query :<br>First Name -> :firstName <br>Last Name -> :lastName <br>Email -> :email <br>Phone -> :phone <br>",,,
 "=",,,
 ">",,,
+"A non-purchasable product cannot have 'Purchase' as default supply method on sale orders (not purchasable for: %s).","Un produit non achetable ne peut pas avoir « Acheter » comme méthode d'appro. par défaut sur les commandes clients (non achetable pour : %s).",,
 "A partner cannot be both a contact and a customer, supplier, or prospect.","Un tiers ne peut pas être à la fois un contact et un client, un fournisseur ou un prospect.",,
 "A partner cannot be both a customer and a prospect.","Un tiers ne peut pas être à la fois un client et un prospect.",,
 "A product of type service can't be procured from stock.","Un produit de type service ne peut être réapprovisionné du stock.",,
