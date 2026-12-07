@@ -156,6 +156,9 @@ public final class BaseExceptionMessage {
   public static final String PRODUCT_NO_SEQUENCE = /*$$(*/
       "There is no configured sequence for product" /*)*/;
 
+  public static final String PRODUCT_NOT_PURCHASABLE_SALE_SUPPLY_PURCHASE = /*$$(*/
+      "A non-purchasable product cannot have 'Purchase' as default supply method on sale orders (not purchasable for: %s)." /*)*/;
+
   public static final String CATEGORY_NO_SEQUENCE = /*$$(*/
       "There is no configured sequence for the category" /*)*/;
 

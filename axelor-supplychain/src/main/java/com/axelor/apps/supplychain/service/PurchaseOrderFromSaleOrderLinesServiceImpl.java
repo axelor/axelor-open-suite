@@ -19,6 +19,7 @@
 package com.axelor.apps.supplychain.service;
 
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.apps.purchase.db.PurchaseOrder;
@@ -87,6 +88,8 @@ public class PurchaseOrderFromSaleOrderLinesServiceImpl
           I18n.get(SupplychainExceptionMessage.SO_LINE_PURCHASE_AT_LEAST_ONE));
     }
 
+    saleOrderLines = filterPurchaseSupplyLines(saleOrderLines, saleOrder.getCompany());
+
     if (supplierPartner == null) {
       supplierPartner =
           saleOrderLines.stream()
@@ -102,6 +105,28 @@ public class PurchaseOrderFromSaleOrderLinesServiceImpl
               supplierPartner, saleOrderLines, saleOrderRepository.find(saleOrder.getId()));
       return showPurchaseOrderForm(purchaseOrder);
     }
+  }
+
+  protected List<SaleOrderLine> filterPurchaseSupplyLines(
+      List<SaleOrderLine> saleOrderLines, Company company) throws AxelorException {
+    List<SaleOrderLine> purchaseSupplyLines =
+        saleOrderLines.stream()
+            .filter(
+                saleOrderLine ->
+                    saleOrderLine.getSaleSupplySelect()
+                        == SaleOrderLineRepository.SALE_SUPPLY_PURCHASE)
+            .collect(Collectors.toList());
+
+    if (purchaseSupplyLines.isEmpty()) {
+      throw new AxelorException(
+          TraceBackRepository.CATEGORY_NO_VALUE,
+          I18n.get(SupplychainExceptionMessage.SO_LINE_PURCHASE_NO_PURCHASE_SUPPLY));
+    }
+
+    for (SaleOrderLine saleOrderLine : purchaseSupplyLines) {
+      saleOrderPurchaseService.checkPurchasable(saleOrderLine, company);
+    }
+    return purchaseSupplyLines;
   }
 
   @Override
