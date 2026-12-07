@@ -43,6 +43,7 @@
       <field name="purchaseOrderLine.unit" form-view="unit-form" grid-view="unit-grid"/>
       <field name="price"/>
       <field name="estimatedDelivDate"/>
+      <field name="$acceptedAt" type="long" hidden="true"/>
     </panel>
     <panel name="purchaseOrderDetailsPanel" title="Purchase order Details" readOnly="true">
       <field name="purchaseOrderLine"/>
@@ -56,7 +57,7 @@
     </panel>
     <panel sidebar="true" name="actionsPanel" title="Actions">
       <button name="acceptBtn" title="Accept" showIf="stateSelect == 1 || stateSelect == 2"
-        onClick="save,action-purchase-order-supplier-line-method-accept,save"/>
+        onClick="action-purchase-order-supplier-line-group-accept"/>
       <button name="notAcceptBtn" title="Not accept"
         showIf="stateSelect == 1 || stateSelect == 2"
         onClick="save,action-purchase-order-supplier-line-record-not-accept,save"/>
@@ -76,6 +77,12 @@
     model="com.axelor.apps.suppliermanagement.db.PurchaseOrderSupplierLine">
     <field name="stateSelect" expr="2"/>
   </action-record>
+
+  <action-group name="action-purchase-order-supplier-line-group-accept">
+    <action name="save" if="__parent__ == null"/>
+    <action name="action-purchase-order-supplier-line-method-accept"/>
+    <action name="save" if="__parent__ == null"/>
+  </action-group>
 
   <action-record name="action-purchase-order-supplier-line-record-not-accept"
     model="com.axelor.apps.suppliermanagement.db.PurchaseOrderSupplierLine">

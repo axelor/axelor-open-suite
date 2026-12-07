@@ -18,6 +18,7 @@
  */
 package com.axelor.apps.suppliermanagement.web;
 
+import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.db.Product;
@@ -27,7 +28,6 @@ import com.axelor.apps.base.service.exception.TraceBackService;
 import com.axelor.apps.purchase.db.PurchaseOrder;
 import com.axelor.apps.purchase.db.PurchaseOrderLine;
 import com.axelor.apps.purchase.db.SupplierCatalog;
-import com.axelor.apps.purchase.db.repo.PurchaseOrderLineRepository;
 import com.axelor.apps.purchase.service.app.AppPurchaseService;
 import com.axelor.apps.suppliermanagement.db.PurchaseOrderSupplierLine;
 import com.axelor.apps.suppliermanagement.db.repo.PurchaseOrderSupplierLineRepository;
@@ -46,25 +46,41 @@ import org.apache.commons.collections.CollectionUtils;
 @Singleton
 public class PurchaseOrderSupplierLineController {
 
+  /**
+   * When opened from the purchase order line form, the acceptance is only applied on screen: the
+   * purchase order line is updated by its onChange and everything is saved with the purchase order,
+   * to avoid a concurrent modification of the purchase order line.
+   */
   public void accept(ActionRequest request, ActionResponse response) {
-
-    PurchaseOrderSupplierLine purchaseOrderSupplierLine =
-        Beans.get(PurchaseOrderSupplierLineRepository.class)
-            .find(request.getContext().asType(PurchaseOrderSupplierLine.class).getId());
-
-    if (purchaseOrderSupplierLine.getPurchaseOrderLine() == null
-        && request.getContext().getParent() != null) {
-      purchaseOrderSupplierLine.setPurchaseOrderLine(
-          Beans.get(PurchaseOrderLineRepository.class)
-              .find(request.getContext().getParent().asType(PurchaseOrderLine.class).getId()));
-    }
-
     try {
+      if (request.getContext().getParent() != null) {
+        acceptOnScreen(request, response);
+        return;
+      }
+
+      PurchaseOrderSupplierLine purchaseOrderSupplierLine =
+          Beans.get(PurchaseOrderSupplierLineRepository.class)
+              .find(request.getContext().asType(PurchaseOrderSupplierLine.class).getId());
       Beans.get(PurchaseOrderSupplierLineService.class).accept(purchaseOrderSupplierLine);
       response.setReload(true);
     } catch (Exception e) {
       TraceBackService.trace(response, e);
     }
+  }
+
+  protected void acceptOnScreen(ActionRequest request, ActionResponse response)
+      throws AxelorException {
+    PurchaseOrderSupplierLine purchaseOrderSupplierLine =
+        request.getContext().asType(PurchaseOrderSupplierLine.class);
+    PurchaseOrder purchaseOrder = getPurchaseOrder(request, getPurchaseOrderLine(request));
+    if (purchaseOrder != null) {
+      Beans.get(PurchaseOrderSupplierLineService.class)
+          .checkSupplierBlocked(
+              purchaseOrderSupplierLine.getSupplierPartner(), purchaseOrder.getCompany());
+    }
+    response.setValue("stateSelect", PurchaseOrderSupplierLineRepository.STATE_ACCEPTED);
+    response.setValue(
+        "$" + PurchaseOrderSupplierLineService.ACCEPTED_AT_FIELD, System.currentTimeMillis());
   }
 
   /**
