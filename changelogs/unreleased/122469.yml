@@ -1,0 +1,3 @@
+---
+title: "Period: fixed the adjustment history end date left empty when an adjusted period was permanently closed or closed with its fiscal year."
+module: axelor-base
