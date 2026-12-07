@@ -29,8 +29,10 @@ import com.axelor.db.mapper.Mapper;
 import com.axelor.i18n.I18n;
 import com.axelor.meta.CallMethod;
 import com.axelor.meta.db.MetaField;
+import com.axelor.studio.db.AppBase;
 import jakarta.inject.Inject;
 import java.util.Set;
+import org.apache.commons.collections.CollectionUtils;
 
 public class ProductCompanyServiceImpl implements ProductCompanyService {
 
@@ -54,6 +56,7 @@ public class ProductCompanyServiceImpl implements ProductCompanyService {
     Product product = findAppropriateProductCompany(originalProduct, fieldName, company);
 
     mapper.set(product, fieldName, fieldValue);
+    setHiddenProductCompany(originalProduct, fieldName, fieldValue, company);
   }
 
   @Override
@@ -155,5 +158,28 @@ public class ProductCompanyServiceImpl implements ProductCompanyService {
 
     return companySpecificFields.stream()
         .anyMatch(metaField -> metaField.getName().equals(fieldName));
+  }
+
+  /**
+   * Keeps the company-specific value up to date while product companies are not shown, so it is
+   * still correct once they are shown.
+   */
+  protected void setHiddenProductCompany(
+      Product originalProduct, String fieldName, Object fieldValue, Company company) {
+    AppBase appBase = appBaseService.getAppBase();
+    Set<MetaField> companySpecificFields = appBase.getCompanySpecificProductFieldsSet();
+    if (appBase.getShowProductCompanies()
+        || company == null
+        || CollectionUtils.isEmpty(originalProduct.getProductCompanyList())
+        || CollectionUtils.isEmpty(companySpecificFields)
+        || companySpecificFields.stream()
+            .noneMatch(metaField -> metaField.getName().equals(fieldName))) {
+      return;
+    }
+
+    Mapper mapper = Mapper.of(Product.class);
+    originalProduct.getProductCompanyList().stream()
+        .filter(productCompany -> company.equals(productCompany.getCompany()))
+        .forEach(productCompany -> mapper.set(productCompany, fieldName, fieldValue));
   }
 }
