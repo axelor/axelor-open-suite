@@ -65,7 +65,7 @@
     <many-to-one name="companyCurrency" transient="true"
       ref="com.axelor.apps.base.db.Currency">
       <![CDATA[
-      return invoice != null ? invoice.getCompanyCurrency() : move.getCompanyCurrency();
+      return invoice != null ? invoice.getCompanyCurrency() : move != null ? move.getCompanyCurrency() : null;
 	    ]]>
     </many-to-one>
 
