@@ -1,0 +1,3 @@
+---
+title: "Configurator creator: fixed the export failing when an attribute targets a custom model."
+module: axelor-sale
