@@ -186,6 +186,10 @@
         <bind node="scale" to="scale"/>
         <bind node="regex" to="regex"/>
         <bind node="targetModel" to="targetModel"/>
+        <bind node="targetJsonModelCode" to="targetJsonModel"
+          search="self.name = :targetJsonModelCode" if="targetJsonModelCode" create="false">
+          <bind node="text()" to="name" alias="targetJsonModelCode"/>
+        </bind>
         <bind node="enumType" to="enumType"/>
         <bind node="formView" to="formView"/>
         <bind node="gridView" to="gridView"/>
