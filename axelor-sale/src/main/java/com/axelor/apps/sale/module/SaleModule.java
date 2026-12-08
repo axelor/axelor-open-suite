@@ -141,6 +141,8 @@ import com.axelor.apps.sale.service.saleorder.SaleOrderSequenceService;
 import com.axelor.apps.sale.service.saleorder.SaleOrderSequenceServiceImpl;
 import com.axelor.apps.sale.service.saleorder.SaleOrderService;
 import com.axelor.apps.sale.service.saleorder.SaleOrderServiceImpl;
+import com.axelor.apps.sale.service.saleorder.SaleOrderSplitComputeService;
+import com.axelor.apps.sale.service.saleorder.SaleOrderSplitComputeServiceImpl;
 import com.axelor.apps.sale.service.saleorder.SaleOrderSplitDummyService;
 import com.axelor.apps.sale.service.saleorder.SaleOrderSplitDummyServiceImpl;
 import com.axelor.apps.sale.service.saleorder.SaleOrderSplitService;
@@ -348,6 +350,7 @@ public class SaleModule extends AxelorModule {
     bind(SaleOrderOrderingStatusService.class).to(SaleOrderOrderingStatusServiceImpl.class);
     bind(SaleOrderSequenceService.class).to(SaleOrderSequenceServiceImpl.class);
     bind(SaleOrderSplitDummyService.class).to(SaleOrderSplitDummyServiceImpl.class);
+    bind(SaleOrderSplitComputeService.class).to(SaleOrderSplitComputeServiceImpl.class);
     bind(SaleOrderLineComputeQtyService.class).to(SaleOrderLineComputeQtyServiceImpl.class);
     bind(SalePricingLogsObserver.class);
   }
