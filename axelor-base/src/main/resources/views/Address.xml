@@ -128,6 +128,10 @@
       if="__user__?.activeCompany?.address"/>
     <field name="country" expr="eval: __user__?.localization?.country"
       if="!__user__?.activeCompany?.address"/>
+    <field name="isDeliveryAddr" expr="eval: true"
+      if="__parent__?._source == 'deliveryAddress'"/>
+    <field name="isInvoicingAddr" expr="eval: true"
+      if="__parent__?._source == 'mainInvoicingAddress'"/>
   </action-record>
 
   <action-record name="action-address-change-city"
