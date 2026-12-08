@@ -1798,4 +1798,7 @@ public final class AccountExceptionMessage {
 
   public static final String ACCOUNT_MANAGEMENT_TAX_NOT_AUTHORIZED_ON_ACCOUNT = /*$$(*/
       "The tax %s cannot be applied on the line because the accounting account %s does not allow tax on move lines. Please enable this option on the account or remove the tax from the product accounting configuration." /*)*/;
+
+  public static final String ACCOUNT_MANAGEMENT_PRODUCT_TAX_NOT_AUTHORIZED_ON_ACCOUNT = /*$$(*/
+      "The tax %s, coming from the accounting configuration of the product %s, cannot be applied because the accounting account %s does not allow tax on move lines. Please enable this option on the account or remove the tax from the product accounting configuration." /*)*/;
 }

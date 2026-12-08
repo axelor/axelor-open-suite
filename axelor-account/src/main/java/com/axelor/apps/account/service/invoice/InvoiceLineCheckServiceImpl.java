@@ -18,12 +18,14 @@
  */
 package com.axelor.apps.account.service.invoice;
 
+import com.axelor.apps.account.db.Account;
 import com.axelor.apps.account.db.InvoiceLine;
 import com.axelor.apps.account.db.TaxLine;
 import com.axelor.apps.account.db.repo.InvoiceLineRepository;
 import com.axelor.apps.account.exception.AccountExceptionMessage;
 import com.axelor.apps.account.service.TaxAccountService;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.common.ObjectUtils;
 import com.axelor.i18n.I18n;
@@ -84,5 +86,35 @@ public class InvoiceLineCheckServiceImpl implements InvoiceLineCheckService {
           I18n.get(
               AccountExceptionMessage.INVOICE_LINE_PRODUCT_WITH_NON_DEDUCTIBLE_TAX_NOT_AUTHORIZED));
     }
+  }
+
+  @Override
+  public String getTaxNotAuthorizedOnAccountMessage(
+      Set<TaxLine> taxLineSet, Product product, Account account, boolean isTaxLineSetFromProduct) {
+    if (account == null
+        || account.getIsTaxAuthorizedOnMoveLine()
+        || CollectionUtils.isEmpty(taxLineSet)) {
+      return null;
+    }
+
+    TaxLine taxLine =
+        taxLineSet.stream().filter(line -> line.getValue().signum() != 0).findFirst().orElse(null);
+    if (taxLine == null) {
+      return null;
+    }
+
+    if (isTaxLineSetFromProduct && product != null) {
+      return String.format(
+          I18n.get(
+              AccountExceptionMessage.ACCOUNT_MANAGEMENT_PRODUCT_TAX_NOT_AUTHORIZED_ON_ACCOUNT),
+          taxLine.getTax().getCode(),
+          product.getCode(),
+          account.getCode());
+    }
+
+    return String.format(
+        I18n.get(AccountExceptionMessage.ACCOUNT_MANAGEMENT_TAX_NOT_AUTHORIZED_ON_ACCOUNT),
+        taxLine.getTax().getCode(),
+        account.getCode());
   }
 }

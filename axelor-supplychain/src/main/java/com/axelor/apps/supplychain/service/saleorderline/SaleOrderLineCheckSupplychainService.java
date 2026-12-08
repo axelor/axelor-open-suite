@@ -32,4 +32,7 @@ public interface SaleOrderLineCheckSupplychainService {
   void detachCanceledStockMoveLines(SaleOrderLine saleOrderLine);
 
   void checkPurchasableSaleSupply(SaleOrder saleOrder) throws AxelorException;
+
+  String getTaxNotAuthorizedOnAccountMessage(SaleOrderLine saleOrderLine, SaleOrder saleOrder)
+      throws AxelorException;
 }

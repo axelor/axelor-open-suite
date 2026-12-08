@@ -111,7 +111,11 @@
 
     <extend target="//field[@name='product'][@grid-view='stock-move-line-product-grid']">
       <attribute name="onChange"
-        value="action-sale-order-line-method-get-product-information,action-sale-order-line-record-set-call-tender-config"/>
+        value="action-sale-order-line-method-get-product-information,action-sale-order-line-record-set-call-tender-config,action-supplychain-sale-order-line-method-check-tax-authorized-on-account"/>
+    </extend>
+    <extend target="//panel[@name='taxPanel']/field[@name='taxLineSet']">
+      <attribute name="onChange"
+        value="action-sale-order-line-method-tax-line-onchange,action-supplychain-sale-order-line-method-check-tax-authorized-on-account"/>
     </extend>
   </form>
 
@@ -194,6 +198,12 @@
     <extend target="//field[@name='taxLineSet']">
       <attribute name="domain"
         value="(self.endDate IS null or self.endDate &gt; :__date__) AND self.tax.isNonDeductibleTax = false"/>
+      <attribute name="onChange"
+        value="action-sale-order-line-method-tax-line-onchange,action-supplychain-sale-order-line-method-check-tax-authorized-on-account"/>
+    </extend>
+    <extend target="//field[@name='product'][@grid-view='stock-move-line-product-grid']">
+      <attribute name="onChange"
+        value="action-sale-order-line-method-get-product-information,action-supplychain-sale-order-line-method-check-tax-authorized-on-account"/>
     </extend>
     <extend target="//field[@name='qty']">
       <insert position="after">
@@ -387,6 +397,12 @@
     name="action-sale-order-line-supplychain-method-update-reservation-date">
     <call class="com.axelor.apps.supplychain.web.SaleOrderLineController"
       method="updateReservationDate"/>
+  </action-method>
+
+  <action-method
+    name="action-supplychain-sale-order-line-method-check-tax-authorized-on-account">
+    <call class="com.axelor.apps.supplychain.web.SaleOrderLineController"
+      method="checkTaxAuthorizedOnAccount"/>
   </action-method>
 
   <action-method name="action-sale-order-line-method-print-analytic-account">
