@@ -140,4 +140,12 @@ public class SaleOrderInitValueServiceImpl implements SaleOrderInitValueService 
     saleOrderMap.put("inAti", saleOrder.getInAti());
     return saleOrderMap;
   }
+
+  @Override
+  public Map<String, Object> setDraftStatus(SaleOrder saleOrder) {
+    Map<String, Object> initValues = new HashMap<>();
+    saleOrder.setStatusSelect(SaleOrderRepository.STATUS_DRAFT_QUOTATION);
+    initValues.put("statusSelect", saleOrder.getStatusSelect());
+    return initValues;
+  }
 }
