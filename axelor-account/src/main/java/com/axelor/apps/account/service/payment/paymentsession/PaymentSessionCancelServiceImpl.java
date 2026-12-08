@@ -35,7 +35,7 @@ import java.util.List;
 public class PaymentSessionCancelServiceImpl implements PaymentSessionCancelService {
   protected PaymentSessionRepository paymentSessionRepo;
   protected InvoiceTermRepository invoiceTermRepo;
-  protected int jpaLimit = 4;
+  protected int jpaLimit = 100;
 
   @Inject
   public PaymentSessionCancelServiceImpl(
@@ -69,9 +69,7 @@ public class PaymentSessionCancelServiceImpl implements PaymentSessionCancelServ
         invoiceTermRepo.all().filter("self.paymentSession = ?", paymentSession).order("id");
 
     while (!(invoiceTermList = invoiceTermQuery.fetch(jpaLimit)).isEmpty()) {
-      for (InvoiceTerm invoiceTerm : invoiceTermList) {
-        this.cancelInvoiceTerm(invoiceTerm);
-      }
+      this.cancelInvoiceTermList(invoiceTermList);
       JPA.clear();
       paymentSession = paymentSessionRepo.find(paymentSession.getId());
     }
@@ -109,5 +107,12 @@ public class PaymentSessionCancelServiceImpl implements PaymentSessionCancelServ
       }
     }
     return amountPaid;
+  }
+
+  @Transactional
+  protected void cancelInvoiceTermList(List<InvoiceTerm> invoiceTermList) {
+    for (InvoiceTerm invoiceTerm : invoiceTermList) {
+      this.cancelInvoiceTerm(invoiceTerm);
+    }
   }
 }
