@@ -25,7 +25,10 @@ import com.axelor.db.EntityHelper;
 import com.axelor.db.JpaRepository;
 import com.axelor.db.Model;
 import com.axelor.db.mapper.Mapper;
+import com.axelor.db.mapper.Property;
 import com.axelor.i18n.I18n;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -64,6 +67,96 @@ public class WorkflowStatusGuardServiceImpl implements WorkflowStatusGuardServic
     }
     throw new AxelorException(
         stored,
+        TraceBackRepository.CATEGORY_INCONSISTENCY,
+        I18n.get(BaseExceptionMessage.WORKFLOW_STATUS_CHANGE_NOT_ALLOWED));
+  }
+
+  @Override
+  public void checkNestedStatusUnchanged(
+      Class<? extends Model> rootModel,
+      Map<String, Object> values,
+      Class<? extends Model> guardedModel)
+      throws AxelorException {
+    if (rootModel == null || values == null || guardedModel == null) {
+      return;
+    }
+    checkNestedValues(rootModel, values, rootModel, findId(values), guardedModel);
+  }
+
+  @SuppressWarnings("unchecked")
+  protected void checkNestedValues(
+      Class<?> model,
+      Map<String, Object> values,
+      Class<?> rootModel,
+      Long rootId,
+      Class<? extends Model> guardedModel)
+      throws AxelorException {
+    Mapper mapper = Mapper.of(model);
+    for (Map.Entry<String, Object> entry : values.entrySet()) {
+      Property property = mapper.getProperty(entry.getKey());
+      if (property == null || property.getTarget() == null) {
+        continue;
+      }
+      Object value = entry.getValue();
+      if (property.isCollection() && value instanceof Collection<?> items) {
+        for (Object item : items) {
+          if (item instanceof Map<?, ?> itemValues) {
+            checkNestedRecord(
+                property.getTarget(),
+                (Map<String, Object>) itemValues,
+                property.getMappedBy(),
+                rootModel,
+                rootId,
+                guardedModel);
+          }
+        }
+      } else if (property.isReference() && value instanceof Map<?, ?> referenceValues) {
+        checkNestedRecord(
+            property.getTarget(),
+            (Map<String, Object>) referenceValues,
+            null,
+            rootModel,
+            rootId,
+            guardedModel);
+      }
+    }
+  }
+
+  protected void checkNestedRecord(
+      Class<?> model,
+      Map<String, Object> values,
+      String mappedBy,
+      Class<?> rootModel,
+      Long rootId,
+      Class<? extends Model> guardedModel)
+      throws AxelorException {
+    Long id = findId(values);
+    if (isNotEdited(model, id, values, rootModel, rootId)) {
+      return;
+    }
+    Map<String, Object> editedValues = values;
+    if (mappedBy != null && values.containsKey(mappedBy)) {
+      editedValues = new HashMap<>(values);
+      editedValues.remove(mappedBy);
+    }
+    if (guardedModel.isAssignableFrom(model)) {
+      checkStatusUnchanged(JpaRepository.of(guardedModel), editedValues);
+    }
+    checkNestedValues(model, editedValues, rootModel, rootId, guardedModel);
+  }
+
+  protected boolean isNotEdited(
+      Class<?> model, Long id, Map<String, Object> values, Class<?> rootModel, Long rootId) {
+    return id != null
+        && (values.get(VERSION) == null || (model.equals(rootModel) && id.equals(rootId)));
+  }
+
+  @Override
+  public void checkMassUpdateStatusUnchanged(Map<String, Object> values) throws AxelorException {
+    if (values == null || !values.containsKey(STATUS_SELECT)) {
+      return;
+    }
+    throw new AxelorException(
         TraceBackRepository.CATEGORY_INCONSISTENCY,
         I18n.get(BaseExceptionMessage.WORKFLOW_STATUS_CHANGE_NOT_ALLOWED));
   }

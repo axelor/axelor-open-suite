@@ -1,0 +1,12 @@
+---
+title: "Stock move, purchase request, timesheet: fixed the status that could still be changed through the generic REST API by saving a linked record or with a mass update."
+module: axelor-stock
+developer: |
+  - Added `checkNestedStatusUnchanged(Class, Map, Class)` to `WorkflowStatusGuardService`.
+  - Added `checkMassUpdateStatusUnchanged(Map)` to `WorkflowStatusGuardService`.
+  - Added the abstract `WorkflowStatusGuardObserver` (axelor-base), extended by
+    `StockMoveStatusGuardObserver`, `PurchaseRequestStatusGuardObserver` and
+    `TimesheetStatusGuardObserver`.
+  - A generic save (`/ws/rest`) that carries a stock move, purchase request or timesheet with its
+    version and a new `statusSelect` inside another record, and `updateMass` with `statusSelect` on
+    these models, are now refused.

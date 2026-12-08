@@ -37,4 +37,12 @@ public interface WorkflowStatusGuardService {
    */
   void checkStatusUnchanged(JpaRepository<? extends Model> repository, Map<String, Object> values)
       throws AxelorException;
+
+  void checkNestedStatusUnchanged(
+      Class<? extends Model> rootModel,
+      Map<String, Object> values,
+      Class<? extends Model> guardedModel)
+      throws AxelorException;
+
+  void checkMassUpdateStatusUnchanged(Map<String, Object> values) throws AxelorException;
 }
