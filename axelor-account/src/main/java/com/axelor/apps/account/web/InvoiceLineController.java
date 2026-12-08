@@ -41,6 +41,7 @@ import com.axelor.apps.account.service.analytic.AnalyticLineService;
 import com.axelor.apps.account.service.analytic.AnalyticMoveLineService;
 import com.axelor.apps.account.service.app.AppAccountService;
 import com.axelor.apps.account.service.invoice.InvoiceLineAnalyticService;
+import com.axelor.apps.account.service.invoice.InvoiceLineCheckService;
 import com.axelor.apps.account.service.invoice.InvoiceLineGroupService;
 import com.axelor.apps.account.service.invoice.InvoiceLineService;
 import com.axelor.apps.account.service.invoice.InvoiceToolService;
@@ -628,6 +629,24 @@ public class InvoiceLineController {
                   invoice.getTradingName(),
                   null,
                   InvoiceToolService.isPurchase(invoice)));
+    } catch (Exception e) {
+      TraceBackService.trace(response, e);
+    }
+  }
+
+  public void checkTaxAuthorizedOnAccount(ActionRequest request, ActionResponse response) {
+    try {
+      InvoiceLine invoiceLine = request.getContext().asType(InvoiceLine.class);
+      String message =
+          Beans.get(InvoiceLineCheckService.class)
+              .getTaxNotAuthorizedOnAccountMessage(
+                  invoiceLine.getTaxLineSet(),
+                  invoiceLine.getProduct(),
+                  invoiceLine.getAccount(),
+                  false);
+      if (message != null) {
+        response.setInfo(message);
+      }
     } catch (Exception e) {
       TraceBackService.trace(response, e);
     }

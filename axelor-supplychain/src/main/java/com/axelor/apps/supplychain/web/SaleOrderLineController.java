@@ -450,4 +450,20 @@ public class SaleOrderLineController {
         Beans.get(SaleOrderLineViewSupplychainService.class)
             .setDistributionLineReadonly(saleOrder));
   }
+
+  public void checkTaxAuthorizedOnAccount(ActionRequest request, ActionResponse response) {
+    try {
+      Context context = request.getContext();
+      SaleOrderLine saleOrderLine = context.asType(SaleOrderLine.class);
+      SaleOrder saleOrder = SaleOrderLineContextHelper.getSaleOrder(context, saleOrderLine);
+      String message =
+          Beans.get(SaleOrderLineCheckSupplychainService.class)
+              .getTaxNotAuthorizedOnAccountMessage(saleOrderLine, saleOrder);
+      if (message != null) {
+        response.setInfo(message);
+      }
+    } catch (Exception e) {
+      TraceBackService.trace(response, e);
+    }
+  }
 }

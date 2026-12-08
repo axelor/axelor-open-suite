@@ -18,8 +18,14 @@
  */
 package com.axelor.apps.supplychain.service.saleorderline;
 
+import com.axelor.apps.account.db.Account;
+import com.axelor.apps.account.db.FiscalPosition;
+import com.axelor.apps.account.db.TaxLine;
+import com.axelor.apps.account.service.AccountManagementAccountService;
 import com.axelor.apps.account.service.TaxAccountService;
+import com.axelor.apps.account.service.invoice.InvoiceLineCheckService;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.db.Unit;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
@@ -43,6 +49,7 @@ import com.axelor.common.ObjectUtils;
 import com.axelor.i18n.I18n;
 import com.google.inject.Inject;
 import java.util.List;
+import java.util.Set;
 import org.apache.commons.collections.CollectionUtils;
 
 public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheckServiceImpl
@@ -54,6 +61,8 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
   protected PackagingLineRepository packagingLineRepository;
   protected StockMoveLineRepository stockMoveLineRepository;
   protected ProductCompanyService productCompanyService;
+  protected AccountManagementAccountService accountManagementAccountService;
+  protected InvoiceLineCheckService invoiceLineCheckService;
 
   @Inject
   public SaleOrderLineCheckSupplychainServiceImpl(
@@ -63,7 +72,9 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
       TaxAccountService taxAccountService,
       PackagingLineRepository packagingLineRepository,
       StockMoveLineRepository stockMoveLineRepository,
-      ProductCompanyService productCompanyService) {
+      ProductCompanyService productCompanyService,
+      AccountManagementAccountService accountManagementAccountService,
+      InvoiceLineCheckService invoiceLineCheckService) {
     super(appSaleService);
     this.stockLocationLineService = stockLocationLineService;
     this.appSupplychainService = appSupplychainService;
@@ -71,6 +82,8 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
     this.packagingLineRepository = packagingLineRepository;
     this.stockMoveLineRepository = stockMoveLineRepository;
     this.productCompanyService = productCompanyService;
+    this.accountManagementAccountService = accountManagementAccountService;
+    this.invoiceLineCheckService = invoiceLineCheckService;
   }
 
   @Override
@@ -196,5 +209,44 @@ public class SaleOrderLineCheckSupplychainServiceImpl extends SaleOrderLineCheck
     for (SaleOrderLine saleOrderLine : saleOrderLineList) {
       checkPurchasableLine(saleOrderLine, saleOrder);
     }
+  }
+
+  @Override
+  public String getTaxNotAuthorizedOnAccountMessage(
+      SaleOrderLine saleOrderLine, SaleOrder saleOrder) throws AxelorException {
+    Product product = saleOrderLine.getProduct();
+    if (!appSaleService.isApp("account")
+        || saleOrder == null
+        || saleOrder.getCompany() == null
+        || product == null) {
+      return null;
+    }
+
+    Company company = saleOrder.getCompany();
+    FiscalPosition fiscalPosition = saleOrder.getFiscalPosition();
+    Set<TaxLine> taxLineSet = saleOrderLine.getTaxLineSet();
+    // An empty tax line set is replaced by the product taxes when invoicing
+    boolean isTaxLineSetFromProduct = CollectionUtils.isEmpty(taxLineSet);
+    if (isTaxLineSetFromProduct) {
+      taxLineSet =
+          accountManagementAccountService.getTaxLineSet(
+              appSaleService.getTodayDate(company), product, company, fiscalPosition, false);
+    }
+    if (CollectionUtils.isEmpty(taxLineSet)) {
+      return null;
+    }
+
+    Account account;
+    try {
+      account =
+          accountManagementAccountService.getProductAccount(
+              product, company, fiscalPosition, false, false);
+    } catch (AxelorException e) {
+      // No sale account on the product: invoicing raises its own configuration error
+      return null;
+    }
+
+    return invoiceLineCheckService.getTaxNotAuthorizedOnAccountMessage(
+        taxLineSet, product, account, isTaxLineSetFromProduct);
   }
 }

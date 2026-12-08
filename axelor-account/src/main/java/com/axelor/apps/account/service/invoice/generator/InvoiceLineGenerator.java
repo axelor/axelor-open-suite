@@ -26,6 +26,7 @@ import com.axelor.apps.account.db.InvoiceLine;
 import com.axelor.apps.account.db.TaxEquiv;
 import com.axelor.apps.account.db.TaxLine;
 import com.axelor.apps.account.db.repo.InvoiceLineRepository;
+import com.axelor.apps.account.db.repo.InvoiceRepository;
 import com.axelor.apps.account.exception.AccountExceptionMessage;
 import com.axelor.apps.account.service.AccountManagementAccountService;
 import com.axelor.apps.account.service.FiscalPositionAccountService;
@@ -310,6 +311,7 @@ public abstract class InvoiceLineGenerator extends InvoiceLineManagement {
 
     if (CollectionUtils.isEmpty(taxLineSet)) {
       this.determineTaxLine();
+      this.checkProductTaxLineSetAuthorizedOnAccount(invoiceLine);
     }
 
     setTaxEquiv(invoiceLine);
@@ -536,6 +538,30 @@ public abstract class InvoiceLineGenerator extends InvoiceLineManagement {
       return unitConversion.getCoef();
     } else {
       return BigDecimal.ONE;
+    }
+  }
+
+  protected void checkProductTaxLineSetAuthorizedOnAccount(InvoiceLine invoiceLine)
+      throws AxelorException {
+    Account account = invoiceLine.getAccount();
+    if (product == null
+        || account == null
+        || account.getIsTaxAuthorizedOnMoveLine()
+        || CollectionUtils.isEmpty(taxLineSet)
+        || invoice.getOperationSubTypeSelect() == InvoiceRepository.OPERATION_SUB_TYPE_ADVANCE) {
+      return;
+    }
+
+    for (TaxLine taxLine : taxLineSet) {
+      if (taxLine.getValue().signum() != 0) {
+        throw new AxelorException(
+            TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
+            I18n.get(
+                AccountExceptionMessage.ACCOUNT_MANAGEMENT_PRODUCT_TAX_NOT_AUTHORIZED_ON_ACCOUNT),
+            taxLine.getTax().getCode(),
+            product.getCode(),
+            account.getCode());
+      }
     }
   }
 }
