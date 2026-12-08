@@ -23,14 +23,59 @@ import com.axelor.apps.account.db.repo.AccountingSituationRepository;
 import com.axelor.apps.account.service.AccountCustomerService;
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Partner;
+import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.apps.base.service.event.DuplicateObjectsAfterRemove;
+import com.axelor.apps.base.service.event.DuplicateObjectsBeforeRemove;
 import com.axelor.db.JPA;
 import com.axelor.event.Observes;
 import com.axelor.inject.Beans;
 import jakarta.annotation.Priority;
 import java.util.List;
+import org.apache.commons.collections.CollectionUtils;
 
 public class DuplicateObjectsAccountObserver {
+
+  void onDuplicateObjectsBeforeRemove(
+      @Observes @Priority(value = 10) DuplicateObjectsBeforeRemove event) {
+    if (!Beans.get(AppBaseService.class).isApp("account")) {
+      return;
+    }
+    managePartnerThirdPartyPayer(event.getDuplicateObjects(), event.getOriginalObject());
+  }
+
+  /**
+   * The original partner keeps the third-party payer role as soon as one of the merged partners has
+   * it, provided that the partner is a customer or a supplier once merged (the form only shows the
+   * property then). It is never given to an employee or a factor, which cannot hold another role.
+   * The condition is computed from the merged partners, not from the state left by the other
+   * observers, whose order is not guaranteed.
+   */
+  protected void managePartnerThirdPartyPayer(
+      List<Object> duplicateObjects, Object originalObject) {
+    if (!(originalObject instanceof Partner) || CollectionUtils.isEmpty(duplicateObjects)) {
+      return;
+    }
+    Partner original = (Partner) originalObject;
+    if (Boolean.TRUE.equals(original.getIsEmployee())
+        || Boolean.TRUE.equals(original.getIsFactor())) {
+      return;
+    }
+    boolean isCustomerOrSupplier =
+        isCustomerOrSupplier(original)
+            || duplicateObjects.stream()
+                .map(Partner.class::cast)
+                .anyMatch(this::isCustomerOrSupplier);
+    if (!isCustomerOrSupplier) {
+      return;
+    }
+    boolean hasThirdPartyPayer =
+        duplicateObjects.stream()
+            .map(Partner.class::cast)
+            .anyMatch(duplicate -> Boolean.TRUE.equals(duplicate.getIsThirdPartyPayer()));
+    if (hasThirdPartyPayer) {
+      original.setIsThirdPartyPayer(true);
+    }
+  }
 
   void onDuplicateObjectsAfterRemove(
       @Observes @Priority(value = 10) DuplicateObjectsAfterRemove event) throws AxelorException {
@@ -49,5 +94,10 @@ public class DuplicateObjectsAccountObserver {
       accountCustomerService.updateAccountingSituationCustomerAccount(
           accountingSituation, true, true, false);
     }
+  }
+
+  private boolean isCustomerOrSupplier(Partner partner) {
+    return Boolean.TRUE.equals(partner.getIsCustomer())
+        || Boolean.TRUE.equals(partner.getIsSupplier());
   }
 }

@@ -305,6 +305,7 @@ import com.axelor.apps.base.service.message.MessageServiceBaseImpl;
 import com.axelor.apps.base.service.message.TemplateMessageServiceBaseImpl;
 import com.axelor.apps.base.service.meta.MetaViewService;
 import com.axelor.apps.base.service.meta.MetaViewServiceImpl;
+import com.axelor.apps.base.service.observer.DuplicateObjectsBaseObserver;
 import com.axelor.apps.base.service.observer.PricingLogsObserver;
 import com.axelor.apps.base.service.observer.ProductFireService;
 import com.axelor.apps.base.service.observer.ProductFireServiceImpl;
@@ -649,6 +650,7 @@ public class BaseModule extends AxelorModule {
     bind(MapGoogleService.class).to(MapGoogleServiceImpl.class);
     bind(MapToolService.class).to(MapToolServiceImpl.class);
     bind(PricingLogsObserver.class);
+    bind(DuplicateObjectsBaseObserver.class);
     bind(PriceListLineRepository.class).to(PriceListLineManagementRepository.class);
     bind(TaxArchiveService.class).to(TaxArchiveServiceImpl.class);
     bind(TaxRateService.class).to(TaxRateServiceImpl.class);

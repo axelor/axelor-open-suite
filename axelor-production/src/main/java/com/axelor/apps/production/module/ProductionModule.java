@@ -277,6 +277,7 @@ import com.axelor.apps.production.service.manuforder.ManufOrderUpdateStockMoveSe
 import com.axelor.apps.production.service.manuforder.ManufOrderUpdateStockMoveServiceImpl;
 import com.axelor.apps.production.service.manuforder.ManufOrderWorkflowService;
 import com.axelor.apps.production.service.manuforder.ManufOrderWorkflowServiceImpl;
+import com.axelor.apps.production.service.observer.DuplicateObjectsProductionObserver;
 import com.axelor.apps.production.service.observer.SaleOrderLineProductionObserver;
 import com.axelor.apps.production.service.observer.SaleOrderProductionObserver;
 import com.axelor.apps.production.service.operationorder.OperationOrderChartService;
@@ -476,6 +477,7 @@ public class ProductionModule extends AxelorModule {
     bind(SaleOrderLineProductionOnLoadService.class)
         .to(SaleOrderLineProductionOnLoadServiceImpl.class);
     bind(SaleOrderLineProductionObserver.class);
+    bind(DuplicateObjectsProductionObserver.class);
     bind(SaleOrderProductionObserver.class);
     bind(SaleOrderConfirmProductionService.class).to(SaleOrderConfirmProductionServiceImpl.class);
     bind(ProdProcessWorkflowService.class).to(ProdProcessWorkflowServiceImpl.class);
