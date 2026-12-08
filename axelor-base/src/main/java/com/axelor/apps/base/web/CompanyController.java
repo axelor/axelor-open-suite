@@ -19,11 +19,16 @@
 package com.axelor.apps.base.web;
 
 import com.axelor.apps.base.db.Company;
+import com.axelor.apps.base.exceptions.BaseExceptionMessage;
+import com.axelor.apps.base.service.BankDetailsService;
 import com.axelor.apps.base.service.CompanyService;
+import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
 import com.axelor.rpc.ActionRequest;
 import com.axelor.rpc.ActionResponse;
+import com.axelor.utils.helpers.StringHtmlListBuilder;
 import jakarta.inject.Singleton;
+import java.util.List;
 
 @Singleton
 public class CompanyController {
@@ -36,5 +41,17 @@ public class CompanyController {
   public void checkMultiBanks(ActionRequest request, ActionResponse response) {
     Company company = request.getContext().asType(Company.class);
     Beans.get(CompanyService.class).checkMultiBanks(company);
+  }
+
+  public void checkIbanValidity(ActionRequest request, ActionResponse response) {
+    Company company = request.getContext().asType(Company.class);
+    List<String> invalidIbanList =
+        Beans.get(BankDetailsService.class).getInvalidIbanList(company.getBankDetailsList());
+    if (!invalidIbanList.isEmpty()) {
+      response.setError(
+          String.format(
+              I18n.get(BaseExceptionMessage.COMPANY_INVALID_IBAN),
+              StringHtmlListBuilder.formatMessage(invalidIbanList)));
+    }
   }
 }
