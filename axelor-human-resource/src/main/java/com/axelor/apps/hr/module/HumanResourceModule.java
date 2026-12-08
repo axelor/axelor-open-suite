@@ -63,6 +63,7 @@ import com.axelor.apps.hr.db.repo.TimesheetRepository;
 import com.axelor.apps.hr.db.repo.TimesheetTimerHRRepository;
 import com.axelor.apps.hr.db.repo.UserHRRepository;
 import com.axelor.apps.hr.event.ICalendarEventObserver;
+import com.axelor.apps.hr.event.TimesheetStatusGuardObserver;
 import com.axelor.apps.hr.rest.LeaveRequestCreateRestService;
 import com.axelor.apps.hr.rest.LeaveRequestCreateRestServiceImpl;
 import com.axelor.apps.hr.service.BankCardService;
@@ -458,6 +459,7 @@ public class HumanResourceModule extends AxelorModule {
     bind(ExpenseLineUpdateService.class).to(ExpenseLineUpdateServiceImpl.class);
     bind(BankOrderValidationServiceImpl.class).to(BankOrderValidationServiceHRImpl.class);
     bind(ICalendarEventObserver.class);
+    bind(TimesheetStatusGuardObserver.class);
     bind(BankCardService.class).to(BankCardServiceImpl.class);
     bind(TimesheetLeaveService.class).to(TimesheetLeaveServiceImpl.class);
     bind(PlannedTimeValueService.class).to(PlannedTimeValueServiceImpl.class);
