@@ -546,22 +546,6 @@ public class PartnerController {
         String.format("self.id IN (%s)", StringHelper.getIdListString(companyList)));
   }
 
-  public void prefillMainPartnerFromParent(ActionRequest request, ActionResponse response) {
-    try {
-      Partner parent = getParentPartner(request).orElse(null);
-      if (parent == null || parent.getId() == null || parent.getIsContact()) {
-        return;
-      }
-      Partner company = Beans.get(PartnerRepository.class).find(parent.getId());
-      response.setValue("mainPartner", company);
-      response.setValue(
-          "partnerContactLinkList",
-          List.of(Beans.get(PartnerContactLinkService.class).createMainPartnerLink(company)));
-    } catch (Exception e) {
-      TraceBackService.trace(response, e);
-    }
-  }
-
   protected Optional<Partner> getParentPartner(ActionRequest request) {
     Context parentContext = request.getContext().getParent();
     if (parentContext == null || !Partner.class.isAssignableFrom(parentContext.getContextClass())) {

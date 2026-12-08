@@ -1,0 +1,13 @@
+---
+title: "Partner: fixed the error when saving a company after creating a contact from its contact list."
+module: axelor-base
+developer: |
+  - The button `Convert into an individual partner` of `partner-contact-form` is hidden while the contact is
+    opened from the contact list of a company, as the contact is not linked to it until the company is saved.
+  - Removed `PartnerController.prefillMainPartnerFromParent`.
+  - Removed the action `action-partner-method-prefill-main-partner-from-parent` from the `onNew` of
+    `partner-contact-form` and from the action group `action-group-partner-contact-onNew`.
+
+  ```sql
+  DELETE FROM meta_action WHERE name = 'action-partner-method-prefill-main-partner-from-parent';
+  ```

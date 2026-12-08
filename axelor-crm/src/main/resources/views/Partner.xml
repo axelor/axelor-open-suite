@@ -684,7 +684,6 @@
     <action name="action-partner-contact-record-default"/>
     <action name="action-partner-attrs-partner-seq-editable"/>
     <action name="action-partner-attrs-set-default"/>
-    <action name="action-partner-method-prefill-main-partner-from-parent"/>
   </action-group>
 
   <action-record name="action-partner-record-set-is-prospect"

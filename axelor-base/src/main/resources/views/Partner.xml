@@ -646,13 +646,13 @@
   </form>
 
   <form name="partner-contact-form" title="Contact" model="com.axelor.apps.base.db.Partner"
-    onNew="action-partner-contact-record-default,action-partner-attrs-partner-seq-editable,action-partner-method-prefill-main-partner-from-parent"
+    onNew="action-partner-contact-record-default,action-partner-attrs-partner-seq-editable"
     onLoad="action-group-partner-contact-onload"
     onSave="save,action-partner-method-set-user-partner">
     <toolbar>
       <button name="convertToIndividualPartnerBtn" title="Convert into an individual partner"
         icon="person-fill" onClick="save,action-convert-into-individual-partner,close"
-        showIf="id != null &amp;&amp; isContact == true &amp;&amp; mainPartner == null"/>
+        showIf="id != null &amp;&amp; isContact == true &amp;&amp; mainPartner == null &amp;&amp; _parent?._model != 'com.axelor.apps.base.db.Partner'"/>
     </toolbar>
     <menubar>
       <menu name="partnerReportsMenu" title="Reports" icon="files" showTitle="true">
@@ -1339,11 +1339,6 @@
 
   <action-method name="action-partner-method-set-contact-partner-domain">
     <call class="com.axelor.apps.base.web.PartnerController" method="setContactPartnerDomain"/>
-  </action-method>
-
-  <action-method name="action-partner-method-prefill-main-partner-from-parent">
-    <call class="com.axelor.apps.base.web.PartnerController"
-      method="prefillMainPartnerFromParent"/>
   </action-method>
 
   <action-method name="action-partner-method-update-main-partner-link">
