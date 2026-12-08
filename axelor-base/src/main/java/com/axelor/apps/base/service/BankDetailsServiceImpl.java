@@ -25,12 +25,14 @@ import com.axelor.apps.base.db.BankDetails;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Currency;
 import com.axelor.apps.base.db.Partner;
+import com.axelor.apps.base.db.repo.BankRepository;
 import com.axelor.utils.helpers.StringHelper;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.apache.commons.collections.CollectionUtils;
 import org.iban4j.CountryCode;
 import org.iban4j.IbanFormatException;
 import org.iban4j.IbanUtil;
@@ -185,5 +187,26 @@ public class BankDetailsServiceImpl implements BankDetailsService {
     if (IbanUtil.isSupportedCountry(countryCode)) {
       IbanUtil.validate(iban);
     }
+  }
+
+  @Override
+  public List<String> getInvalidIbanList(List<BankDetails> bankDetailsList) {
+    List<String> invalidIbanList = new ArrayList<>();
+    if (CollectionUtils.isEmpty(bankDetailsList)) {
+      return invalidIbanList;
+    }
+    for (BankDetails bankDetails : bankDetailsList) {
+      Bank bank = bankDetails.getBank();
+      if (bankDetails.getIban() != null
+          && bank != null
+          && bank.getBankDetailsTypeSelect() == BankRepository.BANK_IDENTIFIER_TYPE_IBAN) {
+        try {
+          validateIban(bankDetails.getIban());
+        } catch (IbanFormatException | InvalidCheckDigitException | UnsupportedCountryException e) {
+          invalidIbanList.add(bankDetails.getIban());
+        }
+      }
+    }
+    return invalidIbanList;
   }
 }
