@@ -1,0 +1,5 @@
+---
+title: "Contract: fixed supplier contract lines proposing the sale price and sales unit of the product instead of the purchase price (or supplier catalog price) and purchase unit."
+module: axelor-contract
+developer: |
+  - Added `SupplierCatalogService` as a constructor parameter of `ContractLineServiceImpl`.
