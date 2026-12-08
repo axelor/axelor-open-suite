@@ -1,0 +1,10 @@
+---
+title: "Sale order: fixed the currently ordered amount of the order confirmation pop-up ignoring line discounts and differing from the generated order."
+module: axelor-sale
+developer: |
+  - `SaleOrderConfirmController.computeCurrentlyTotalOrdered(SaleOrder, List<Map<String, Object>>)` now
+    throws `AxelorException`.
+  - Added the `SaleOrderSplitComputeService` service and its `SaleOrderSplitComputeServiceImpl`
+    implementation (`computeAmountToOrder(SaleOrder, Map<Long, BigDecimal>)`), bound in `SaleModule`. The
+    implementation constructor takes `SaleOrderRepository`, `SaleOrderLineRepository`,
+    `SaleOrderLineOnChangeService` and `SaleOrderComputeService`.
