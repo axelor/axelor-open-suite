@@ -83,6 +83,7 @@ public class SaleOrderSplitServiceImpl implements SaleOrderSplitService {
     saleOrderComputeService.computeSaleOrder(confirmedSaleOrder);
     saleOrderFinalizeService.finalizeQuotation(confirmedSaleOrder);
     saleOrderConfirmService.confirmSaleOrder(confirmedSaleOrder);
+    saleOrder = saleOrderRepository.find(saleOrder.getId());
     saleOrderOrderingStatusService.updateOrderingStatus(saleOrder);
     saleOrderComputeService.computeSaleOrder(saleOrder);
     return confirmedSaleOrder;

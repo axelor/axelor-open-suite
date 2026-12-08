@@ -1,0 +1,3 @@
+---
+title: "Sale order: fixed an error when generating the order from a quotation containing a stock-managed product while quotations and orders are split."
+module: axelor-sale
