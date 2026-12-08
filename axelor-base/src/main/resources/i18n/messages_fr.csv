@@ -317,6 +317,7 @@
 "Ascending","Croissant",,
 "Assigned to","Assigné à",,
 "Assigned to user","Assigné à l’utilisateur",,
+"At least one iban code you have entered for this company is not valid. Here is the list of invalid codes : %s","Au moins un iban entré pour cette société n'est pas valide. Voici la liste des codes non valides : %s",,
 "At least one iban code you have entered for this partner is not valid. Here is the list of invalid codes : %s","Au moins un iban entré pour ce tiers n'est pas valide. Voici la liste des codes non valides : %s",,
 "At least one of isContact, isCustomer, isSupplier or isProspect must be true.","Au moins un des éléments isContact, isCustomer, isSupplier ou isProspect doit être vrai.",,
 "Attach","Attacher",,
