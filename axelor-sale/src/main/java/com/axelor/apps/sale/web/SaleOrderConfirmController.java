@@ -22,9 +22,9 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.ResponseMessageType;
 import com.axelor.apps.base.service.exception.TraceBackService;
 import com.axelor.apps.sale.db.SaleOrder;
-import com.axelor.apps.sale.db.SaleOrderLine;
 import com.axelor.apps.sale.db.repo.SaleOrderLineRepository;
 import com.axelor.apps.sale.db.repo.SaleOrderRepository;
+import com.axelor.apps.sale.service.saleorder.SaleOrderSplitComputeService;
 import com.axelor.apps.sale.service.saleorder.SaleOrderSplitDummyService;
 import com.axelor.apps.sale.service.saleorder.SaleOrderSplitService;
 import com.axelor.apps.sale.service.saleorder.status.SaleOrderConfirmService;
@@ -125,20 +125,22 @@ public class SaleOrderConfirmController {
   public void orderAll(ActionRequest request, ActionResponse response) throws AxelorException {
     Context context = request.getContext();
     SaleOrder saleOrder = context.asType(SaleOrder.class);
+    saleOrder = Beans.get(SaleOrderRepository.class).find(saleOrder.getId());
     List<Map<String, Object>> saleOrderLineListContext =
         Beans.get(SaleOrderSplitDummyService.class).getSaleOrderLineMapList(saleOrder);
-    BigDecimal currentlyTotalOrdered = BigDecimal.ZERO;
+    Map<Long, BigDecimal> qtyToOrderMap = new HashMap<>();
     for (Map<String, Object> map : saleOrderLineListContext) {
       BigDecimal qtyToOrder =
           Objects.equals(SaleOrderLineRepository.TYPE_NORMAL, map.get("typeSelect"))
               ? (BigDecimal) map.get("$qtyToOrderLeft")
               : BigDecimal.ZERO;
       map.put("$qtyToOrder", qtyToOrder);
-      BigDecimal price =
-          (BigDecimal) (saleOrder.getInAti() ? map.get("inTaxPrice") : map.get("price"));
-      currentlyTotalOrdered = currentlyTotalOrdered.add(qtyToOrder.multiply(price));
+      qtyToOrderMap.put((Long) map.get("$solId"), qtyToOrder);
     }
-    response.setValue("$currentlyTotalOrdered", currentlyTotalOrdered);
+    response.setValue(
+        "$currentlyTotalOrdered",
+        Beans.get(SaleOrderSplitComputeService.class)
+            .computeAmountToOrder(saleOrder, qtyToOrderMap));
     response.setValue("$saleOrderLineList", saleOrderLineListContext);
   }
 
@@ -157,24 +159,14 @@ public class SaleOrderConfirmController {
   }
 
   protected BigDecimal computeCurrentlyTotalOrdered(
-      SaleOrder saleOrder, List<Map<String, Object>> saleOrderLineListContext) {
-    BigDecimal currentlyTotalOrdered = BigDecimal.ZERO;
+      SaleOrder saleOrder, List<Map<String, Object>> saleOrderLineListContext)
+      throws AxelorException {
     if (CollectionUtils.isEmpty(saleOrderLineListContext)) {
-      return currentlyTotalOrdered;
+      return BigDecimal.ZERO;
     }
-    for (Map<String, Object> lineContext : saleOrderLineListContext) {
-      if (lineContext.get("qtyToOrder") == null) {
-        continue;
-      }
-      SaleOrderLine saleOrderLine =
-          Beans.get(SaleOrderLineRepository.class)
-              .find(Long.parseLong(lineContext.get("solId").toString()));
-      BigDecimal price =
-          saleOrder.getInAti() ? saleOrderLine.getInTaxPrice() : saleOrderLine.getPrice();
-      BigDecimal qtyToOrder =
-          BigDecimal.valueOf(Double.parseDouble(lineContext.get("qtyToOrder").toString()));
-      currentlyTotalOrdered = currentlyTotalOrdered.add(qtyToOrder.multiply(price));
-    }
-    return currentlyTotalOrdered;
+    Map<Long, BigDecimal> qtyToOrderMap = new HashMap<>();
+    fillMaps(saleOrderLineListContext, qtyToOrderMap);
+    return Beans.get(SaleOrderSplitComputeService.class)
+        .computeAmountToOrder(saleOrder, qtyToOrderMap);
   }
 }
