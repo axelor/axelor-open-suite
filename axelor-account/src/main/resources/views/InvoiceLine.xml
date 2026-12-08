@@ -359,6 +359,7 @@
     <action name="action-invoice-line-attrs-set-hidden-analytic-distribution-panel"/>
     <action name="action-invoice-line-method-set-scale"/>
     <action name="action-invoice-line-method-set-required-analytic-account"/>
+    <action name="action-invoice-line-method-check-tax-authorized-on-account"/>
     <action name="action-record-account-invoice-line-set-default-eco-tax"/>
   </action-group>
 
@@ -388,6 +389,7 @@
     <action name="action-invoice-line-attrs-set-hidden-analytic-distribution-panel"/>
     <action name="action-invoice-line-record-set-tax"/>
     <action name="action-invoice-line-method-set-required-analytic-account"/>
+    <action name="action-invoice-line-method-check-tax-authorized-on-account"/>
   </action-group>
 
   <action-group
@@ -411,6 +413,7 @@
     <action name="action-invoice-line-method-convert-tax"/>
     <action name="action-invoice-line-method-compute"/>
     <action name="action-invoice-line-method-compute-analytic-distribution"/>
+    <action name="action-invoice-line-method-check-tax-authorized-on-account"/>
   </action-group>
 
   <!-- ACTION RECORDS -->
@@ -585,6 +588,11 @@
   <action-method name="action-invoice-line-method-set-required-analytic-account">
     <call class="com.axelor.apps.account.web.InvoiceLineController"
       method="setRequiredAnalyticAccount"/>
+  </action-method>
+
+  <action-method name="action-invoice-line-method-check-tax-authorized-on-account">
+    <call class="com.axelor.apps.account.web.InvoiceLineController"
+      method="checkTaxAuthorizedOnAccount"/>
   </action-method>
 
   <!-- ACTION ATTRS -->
