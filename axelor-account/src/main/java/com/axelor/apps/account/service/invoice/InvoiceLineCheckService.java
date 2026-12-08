@@ -18,9 +18,11 @@
  */
 package com.axelor.apps.account.service.invoice;
 
+import com.axelor.apps.account.db.Account;
 import com.axelor.apps.account.db.InvoiceLine;
 import com.axelor.apps.account.db.TaxLine;
 import com.axelor.apps.base.AxelorException;
+import com.axelor.apps.base.db.Product;
 import java.util.List;
 import java.util.Set;
 
@@ -32,4 +34,7 @@ public interface InvoiceLineCheckService {
   void checkSumOfNonDeductibleTaxes(List<InvoiceLine> invoiceLineList) throws AxelorException;
 
   void checkInvoiceLineTaxes(Set<TaxLine> taxLineSet) throws AxelorException;
+
+  String getTaxNotAuthorizedOnAccountMessage(
+      Set<TaxLine> taxLineSet, Product product, Account account, boolean isTaxLineSetFromProduct);
 }
