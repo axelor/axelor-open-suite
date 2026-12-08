@@ -249,11 +249,11 @@ public class MoveRecordSetServiceImpl implements MoveRecordSetService {
     if (move.getJournal() != null && move.getJournal().getJournalType() != null) {
       JournalType journalType = move.getJournal().getJournalType();
       if (pfpService.isManagePassedForPayment(move.getCompany())
-          && pfpService.isManagePFPInRefund(move.getCompany())
           && (journalType.getTechnicalTypeSelect()
                   == JournalTypeRepository.TECHNICAL_TYPE_SELECT_EXPENSE
-              || journalType.getTechnicalTypeSelect()
-                  == JournalTypeRepository.TECHNICAL_TYPE_SELECT_CREDIT_NOTE)) {
+              || (pfpService.isManagePFPInRefund(move.getCompany())
+                  && journalType.getTechnicalTypeSelect()
+                      == JournalTypeRepository.TECHNICAL_TYPE_SELECT_CREDIT_NOTE))) {
         move.setPfpValidateStatusSelect(MoveRepository.PFP_STATUS_AWAITING);
       }
     }
