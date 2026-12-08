@@ -1,0 +1,3 @@
+---
+title: "Partner general ledger: fixed the running balance that was not reset for each partner or account."
+module: axelor-account

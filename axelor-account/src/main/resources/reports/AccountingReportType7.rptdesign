@@ -3479,6 +3479,7 @@ else {
                                             <expression name="valueExpr" type="javascript">!row._outer["global_by_partner"]</expression>
                                         </structure>
                                     </list-property>
+                                    <method name="onCreate"><![CDATA[vars["PreviousBalance"]=0]]></method>
                                     <cell id="4266">
                                         <property name="colSpan">1</property>
                                         <property name="rowSpan">1</property>
