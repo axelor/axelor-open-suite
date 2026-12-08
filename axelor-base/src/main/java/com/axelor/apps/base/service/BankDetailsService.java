@@ -25,6 +25,7 @@ import com.axelor.apps.base.db.BankDetails;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Currency;
 import com.axelor.apps.base.db.Partner;
+import java.util.List;
 import org.iban4j.IbanFormatException;
 import org.iban4j.InvalidCheckDigitException;
 import org.iban4j.UnsupportedCountryException;
@@ -118,4 +119,12 @@ public interface BankDetailsService {
    */
   void validateIban(String iban)
       throws IbanFormatException, InvalidCheckDigitException, UnsupportedCountryException;
+
+  /**
+   * Get the iban codes of the given bank details whose bank is of type IBAN and that are not valid.
+   *
+   * @param bankDetailsList
+   * @return the list of invalid iban codes
+   */
+  List<String> getInvalidIbanList(List<BankDetails> bankDetailsList);
 }

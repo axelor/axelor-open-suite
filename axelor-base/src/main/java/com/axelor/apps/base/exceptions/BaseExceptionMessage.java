@@ -769,4 +769,7 @@ public final class BaseExceptionMessage {
 
   public static final String WORKFLOW_STATUS_CHANGE_NOT_ALLOWED = /*$$(*/
       "The status of this record can only be changed through its actions (buttons or dedicated API)." /*)*/;
+
+  public static final String COMPANY_INVALID_IBAN = /*$$(*/
+      "At least one iban code you have entered for this company is not valid. Here is the list of invalid codes : %s" /*)*/;
 }
