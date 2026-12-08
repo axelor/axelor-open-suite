@@ -89,6 +89,7 @@ import com.axelor.apps.purchase.service.app.AppPurchaseService;
 import com.axelor.apps.purchase.service.app.AppPurchaseServiceImpl;
 import com.axelor.apps.purchase.service.attributes.PurchaseOrderAttrsService;
 import com.axelor.apps.purchase.service.attributes.PurchaseOrderAttrsServiceImpl;
+import com.axelor.apps.purchase.service.observer.PurchaseRequestStatusGuardObserver;
 import com.axelor.apps.purchase.service.print.PurchaseOrderPrintService;
 import com.axelor.apps.purchase.service.print.PurchaseOrderPrintServiceImpl;
 import com.axelor.apps.purchase.service.purchaseorderline.view.PurchaseOrderLineViewService;
@@ -138,5 +139,6 @@ public class PurchaseModule extends AxelorModule {
     bind(CallTenderNeedService.class).to(CallTenderNeedServiceImpl.class);
     bind(CallTenderPurchaseOrderService.class).to(CallTenderPurchaseOrderServiceImpl.class);
     bind(PurchaseOrderTaxService.class).to(PurchaseOrderTaxServiceImpl.class);
+    bind(PurchaseRequestStatusGuardObserver.class);
   }
 }

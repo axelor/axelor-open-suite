@@ -157,6 +157,7 @@ import com.axelor.apps.stock.service.massstockmove.StoredProductAttrsServiceImpl
 import com.axelor.apps.stock.service.massstockmove.StoredProductService;
 import com.axelor.apps.stock.service.massstockmove.StoredProductServiceImpl;
 import com.axelor.apps.stock.service.observer.ProductPopulateStockObserver;
+import com.axelor.apps.stock.service.observer.StockMoveStatusGuardObserver;
 import com.axelor.apps.stock.service.stockmove.print.ConformityCertificatePrintService;
 import com.axelor.apps.stock.service.stockmove.print.ConformityCertificatePrintServiceImpl;
 import com.axelor.apps.stock.service.stockmove.print.PickingStockMovePrintService;
@@ -234,6 +235,7 @@ public class StockModule extends AxelorModule {
         .to(MassStockMovableProductCancelServiceImpl.class);
     bind(MassStockMoveRepository.class).to(MassStockMoveManagementRepository.class);
     bind(ProductPopulateStockObserver.class);
+    bind(StockMoveStatusGuardObserver.class);
     bind(PickedProductAttrsService.class).to(PickedProductAttrsServiceImpl.class);
     bind(StockLocationDomainService.class).to(StockLocationDomainServiceImpl.class);
     bind(MassStockMoveNeedService.class).to(MassStockMoveNeedServiceImpl.class);
