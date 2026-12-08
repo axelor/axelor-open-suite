@@ -24,6 +24,7 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Currency;
 import com.axelor.apps.base.db.Duration;
+import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.db.PriceList;
 import com.axelor.apps.base.db.PriceListLine;
 import com.axelor.apps.base.db.Product;
@@ -44,6 +45,8 @@ import com.axelor.apps.contract.db.ContractVersion;
 import com.axelor.apps.contract.db.repo.ContractRepository;
 import com.axelor.apps.contract.db.repo.ContractVersionRepository;
 import com.axelor.apps.contract.model.AnalyticLineContractModel;
+import com.axelor.apps.purchase.db.SupplierCatalog;
+import com.axelor.apps.purchase.service.SupplierCatalogService;
 import com.axelor.apps.sale.service.app.AppSaleService;
 import com.axelor.apps.supplychain.model.AnalyticLineModel;
 import com.axelor.apps.supplychain.service.AnalyticLineModelService;
@@ -74,6 +77,7 @@ public class ContractLineServiceImpl implements ContractLineService {
   protected CurrencyScaleService currencyScaleService;
   protected TaxService taxService;
   protected AppSaleService appSaleService;
+  protected SupplierCatalogService supplierCatalogService;
 
   @Inject
   public ContractLineServiceImpl(
@@ -88,7 +92,8 @@ public class ContractLineServiceImpl implements ContractLineService {
       AppAccountService appAccountService,
       CurrencyScaleService currencyScaleService,
       TaxService taxService,
-      AppSaleService appSaleService) {
+      AppSaleService appSaleService,
+      SupplierCatalogService supplierCatalogService) {
     this.appBaseService = appBaseService;
     this.accountManagementService = accountManagementService;
     this.currencyService = currencyService;
@@ -101,6 +106,7 @@ public class ContractLineServiceImpl implements ContractLineService {
     this.currencyScaleService = currencyScaleService;
     this.taxService = taxService;
     this.appSaleService = appSaleService;
+    this.supplierCatalogService = supplierCatalogService;
   }
 
   @Override
@@ -124,11 +130,16 @@ public class ContractLineServiceImpl implements ContractLineService {
       throws AxelorException {
     Company company = contract != null ? contract.getCompany() : null;
     contractLine.setProductName((String) productCompanyService.get(product, "name", company));
-    Unit unit = (Unit) productCompanyService.get(product, "salesUnit", company);
-    if (unit != null) {
-      contractLine.setUnit(unit);
+    if (contract != null
+        && contract.getTargetTypeSelect() == ContractRepository.SUPPLIER_CONTRACT) {
+      contractLine.setUnit(supplierCatalogService.getUnit(product, contract.getPartner(), company));
     } else {
-      contractLine.setUnit((Unit) productCompanyService.get(product, "unit", company));
+      Unit unit = (Unit) productCompanyService.get(product, "salesUnit", company);
+      if (unit != null) {
+        contractLine.setUnit(unit);
+      } else {
+        contractLine.setUnit((Unit) productCompanyService.get(product, "unit", company));
+      }
     }
 
     Map<String, Object> discounts =
@@ -138,7 +149,12 @@ public class ContractLineServiceImpl implements ContractLineService {
       contractLine.setDiscountAmount((BigDecimal) discounts.get("discountAmount"));
       contractLine.setDiscountTypeSelect((Integer) discounts.get("discountTypeSelect"));
     }
-    contractLine.setPrice((BigDecimal) productCompanyService.get(product, "salePrice", company));
+    if (contract != null
+        && contract.getTargetTypeSelect() == ContractRepository.SUPPLIER_CONTRACT) {
+      contractLine.setPrice(getPurchasePrice(product, contract.getPartner(), company));
+    } else {
+      contractLine.setPrice((BigDecimal) productCompanyService.get(product, "salePrice", company));
+    }
     contractLine.setDescription(
         (String) productCompanyService.get(product, "description", company));
 
@@ -192,7 +208,7 @@ public class ContractLineServiceImpl implements ContractLineService {
     if (product != null) {
       BigDecimal convert =
           currencyService.getCurrencyConversionRate(
-              (Currency) productCompanyService.get(product, "saleCurrency", contract.getCompany()),
+              getPriceCurrency(contract, product),
               contract.getCurrency(),
               appBaseService.getTodayDate(contract.getCompany()));
       contractLine.setPrice(
@@ -443,13 +459,18 @@ public class ContractLineServiceImpl implements ContractLineService {
       throws AxelorException {
     Company company = contractTemplate.getCompany();
     contractLine.setProductName((String) productCompanyService.get(product, "name", company));
-    Unit unit = (Unit) productCompanyService.get(product, "salesUnit", company);
-    if (unit != null) {
-      contractLine.setUnit(unit);
+    if (contractTemplate.getTargetTypeSelect() == ContractRepository.SUPPLIER_CONTRACT) {
+      contractLine.setUnit(supplierCatalogService.getUnit(product, null, company));
+      contractLine.setPrice(getPurchasePrice(product, null, company));
     } else {
-      contractLine.setUnit((Unit) productCompanyService.get(product, "unit", company));
+      Unit unit = (Unit) productCompanyService.get(product, "salesUnit", company);
+      if (unit != null) {
+        contractLine.setUnit(unit);
+      } else {
+        contractLine.setUnit((Unit) productCompanyService.get(product, "unit", company));
+      }
+      contractLine.setPrice((BigDecimal) productCompanyService.get(product, "salePrice", company));
     }
-    contractLine.setPrice((BigDecimal) productCompanyService.get(product, "salePrice", company));
     contractLine.setDescription(
         (String) productCompanyService.get(product, "description", company));
 
@@ -458,5 +479,28 @@ public class ContractLineServiceImpl implements ContractLineService {
     contractLine.setTaxLineSet(taxLineSet);
 
     return contractLine;
+  }
+
+  protected BigDecimal getPurchasePrice(Product product, Partner supplierPartner, Company company)
+      throws AxelorException {
+    SupplierCatalog supplierCatalog =
+        supplierCatalogService.getSupplierCatalog(product, supplierPartner, company);
+    if (supplierCatalog != null) {
+      return supplierCatalogService.getPurchasePrice(supplierCatalog, company);
+    }
+    return (BigDecimal) productCompanyService.get(product, "purchasePrice", company);
+  }
+
+  protected Currency getPriceCurrency(Contract contract, Product product) throws AxelorException {
+    Company company = contract.getCompany();
+    if (contract.getTargetTypeSelect() != ContractRepository.SUPPLIER_CONTRACT) {
+      return (Currency) productCompanyService.get(product, "saleCurrency", company);
+    }
+    SupplierCatalog supplierCatalog =
+        supplierCatalogService.getSupplierCatalog(product, contract.getPartner(), company);
+    if (supplierCatalog != null) {
+      return supplierCatalog.getSupplierPartner().getCurrency();
+    }
+    return (Currency) productCompanyService.get(product, "purchaseCurrency", company);
   }
 }
