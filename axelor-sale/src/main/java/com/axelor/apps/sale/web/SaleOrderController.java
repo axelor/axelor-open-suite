@@ -125,12 +125,17 @@ public class SaleOrderController {
         Beans.get(SaleOrderInitValueService.class);
     Map<String, Object> saleOrderMap = new HashMap<>();
     saleOrderMap.putAll(saleOrderInitValueService.setIsTemplate(saleOrder, isTemplate));
-    saleOrderMap.putAll(saleOrderInitValueService.getOnNewInitValues(saleOrder));
-    saleOrderMap.putAll(Beans.get(SaleOrderDummyService.class).getOnNewDummies(saleOrder));
+    saleOrderMap.putAll(saleOrderInitValueService.setDraftStatus(saleOrder));
+    try {
+      saleOrderMap.putAll(saleOrderInitValueService.getOnNewInitValues(saleOrder));
+      saleOrderMap.putAll(Beans.get(SaleOrderDummyService.class).getOnNewDummies(saleOrder));
+      Map<String, Map<String, Object>> attrsMap =
+          Beans.get(SaleOrderViewService.class).getOnNewAttrs(saleOrder);
+      response.setAttrs(attrsMap);
+    } catch (AxelorException e) {
+      TraceBackService.trace(response, e);
+    }
     response.setValues(saleOrderMap);
-    Map<String, Map<String, Object>> attrsMap =
-        Beans.get(SaleOrderViewService.class).getOnNewAttrs(saleOrder);
-    response.setAttrs(attrsMap);
   }
 
   public void onLoad(ActionRequest request, ActionResponse response) throws AxelorException {

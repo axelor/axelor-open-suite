@@ -1,0 +1,5 @@
+---
+title: "Sale order: fixed new quotations saved without status or number when the company has an incomplete stock or sales configuration."
+module: axelor-sale
+developer: |
+  Added `setDraftStatus(SaleOrder)` to `SaleOrderInitValueService`.
