@@ -26,10 +26,12 @@ import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.apps.base.service.event.DuplicateObjectsAfterRemove;
 import com.axelor.apps.base.service.event.DuplicateObjectsBeforeRemove;
+import com.axelor.common.StringUtils;
 import com.axelor.db.JPA;
 import com.axelor.event.Observes;
 import com.axelor.inject.Beans;
 import jakarta.annotation.Priority;
+import jakarta.persistence.Query;
 import java.util.List;
 import org.apache.commons.collections.CollectionUtils;
 
@@ -41,6 +43,7 @@ public class DuplicateObjectsAccountObserver {
       return;
     }
     managePartnerThirdPartyPayer(event.getDuplicateObjects(), event.getOriginalObject());
+    manageMoveLinePartnerFields(event.getDuplicateObjects(), event.getOriginalObject());
   }
 
   /**
@@ -75,6 +78,29 @@ public class DuplicateObjectsAccountObserver {
     if (hasThirdPartyPayer) {
       original.setIsThirdPartyPayer(true);
     }
+  }
+
+  protected void manageMoveLinePartnerFields(List<Object> duplicateObjects, Object originalObject) {
+    if (!(originalObject instanceof Partner) || CollectionUtils.isEmpty(duplicateObjects)) {
+      return;
+    }
+    Partner originalPartner = (Partner) originalObject;
+    boolean updatePartnerSeq = StringUtils.notEmpty(originalPartner.getPartnerSeq());
+    Query query =
+        JPA.em()
+            .createQuery(
+                "UPDATE com.axelor.apps.account.db.MoveLine self"
+                    + " SET self.partnerId = :partnerId, self.partnerFullName = :partnerFullName"
+                    + (updatePartnerSeq ? ", self.partnerSeq = :partnerSeq" : "")
+                    + " WHERE self.partner IN (:duplicates)"
+                    + " AND (self.partnerSeq IS NOT NULL OR self.partnerFullName IS NOT NULL)");
+    query.setParameter("partnerId", originalPartner.getId());
+    query.setParameter("partnerFullName", originalPartner.getSimpleFullName());
+    if (updatePartnerSeq) {
+      query.setParameter("partnerSeq", originalPartner.getPartnerSeq());
+    }
+    query.setParameter("duplicates", duplicateObjects);
+    query.executeUpdate();
   }
 
   void onDuplicateObjectsAfterRemove(
