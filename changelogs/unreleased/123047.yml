@@ -1,3 +1,0 @@
----
-title: "Invoice: fixed the bank details modified on the invoice not being applied to the invoice terms that are in a payment session but not selected in it."
-module: axelor-account
