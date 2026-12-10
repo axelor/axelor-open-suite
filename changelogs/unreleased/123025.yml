@@ -1,6 +1,0 @@
----
-title: "Company: fixed bank details with an invalid IBAN being saved from the company form."
-module: axelor-base
-developer: |
-  - Added `getInvalidIbanList(List<BankDetails>)` to `BankDetailsService`.
-  - Added `action-company-iban-check-on-save` at the start of the `onSave` of `company-form`.

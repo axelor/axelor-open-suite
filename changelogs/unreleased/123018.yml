@@ -1,3 +1,0 @@
----
-title: "Bank details: fixed the IBAN field being editable when no bank is selected."
-module: axelor-base

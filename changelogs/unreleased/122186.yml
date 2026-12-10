@@ -1,3 +1,0 @@
----
-title: "Move: fixed the empty PFP validator and missing PFP buttons on manual purchase moves when PFP on supplier refunds is disabled."
-module: axelor-account

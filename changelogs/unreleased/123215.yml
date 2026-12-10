@@ -1,3 +1,0 @@
----
-title: "Reimbursement: fixed the CFONB export failing with a technical error instead of asking to configure the bank address when the beneficiary's bank details have no domiciliation."
-module: axelor-account
