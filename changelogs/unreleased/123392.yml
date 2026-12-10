@@ -1,6 +1,0 @@
----
-title: "Bank order: fixed the cancellation of a payment session bank order that sometimes restored the offset credit note amount twice on the invoice term."
-module: axelor-bank-payment
-developer: |
-  - Added `InvoicePaymentRepository` and `InvoiceTermPaymentRepository` as constructor parameters of
-    `MoveCancelBankPaymentServiceImpl`.

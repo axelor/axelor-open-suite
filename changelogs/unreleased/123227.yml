@@ -1,3 +1,0 @@
----
-title: "Payment voucher: fixed the duplicated payment keeping the bank order of the original, so its confirmation created no bank order and generated the accounting move at once."
-module: axelor-bank-payment

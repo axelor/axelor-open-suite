@@ -1,6 +1,0 @@
----
-title: "Loans: fixed the interest added to the remaining debt by a deferral being lost when the installments are not recomputed: the following installments now start from the increased remaining debt and the last installment repays it."
-module: axelor-account
-developer: |
-  - Added the protected method `rebaseKeepingInstallmentTotals(Loan, List<LoanLine>, BigDecimal, BigDecimal)` to
-    `LoanAdjustmentServiceImpl`, called when the interest is capitalized by a deferral without recomputing the installments.

@@ -1,5 +1,0 @@
----
-title: "Move: fixed the 'Generate counterpart' button hidden on treasury journals with the payment functional origin, and the counterpart using the bank account of another company bank details in multi-bank."
-module: axelor-account
-developer: |
-  Added `AppAccountService` as a constructor parameter of `MoveCounterPartServiceImpl`.

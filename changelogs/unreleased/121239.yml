@@ -1,3 +1,0 @@
----
-title: "Invoice payment: fixed an error written in the server logs when registering a payment from an invoice."
-module: axelor-account

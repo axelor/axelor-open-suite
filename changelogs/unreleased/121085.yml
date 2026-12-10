@@ -1,3 +1,0 @@
----
-title: "Data backup: fixed translations of translatable fields not being saved in the backup and restored."
-module: axelor-base
