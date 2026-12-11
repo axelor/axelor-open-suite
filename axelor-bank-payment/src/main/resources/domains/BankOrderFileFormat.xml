@@ -89,6 +89,7 @@
 		public static final String FILE_FORMAT_PAIN_001_001_03_SCI = "pain.001.001.03.sci";
 		public static final String FILE_FORMAT_PAIN_001_001_03_SCI_VOI = "pain.001.001.03.sci.voi";
 		public static final String FILE_FORMAT_PAIN_001_001_03_SCT_VOI = "pain.001.001.03.sct.voi";
+		public static final String FILE_FORMAT_PAIN_001_001_09_ICT = "pain.001.001.09.ict";
 		public static final String FILE_FORMAT_PAIN_001_001_09_SCT = "pain.001.001.09.sct";
 		public static final String FILE_FORMAT_PAIN_001_001_09_SCT_INT = "pain.001.001.09.sct.int";
 		public static final String FILE_FORMAT_PAIN_001_001_09_SCI = "pain.001.001.09.sci";

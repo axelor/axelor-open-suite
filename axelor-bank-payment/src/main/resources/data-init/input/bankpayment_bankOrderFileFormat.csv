@@ -10,6 +10,7 @@
 47;"pain.001.001.03.sci.voi";"1";"EUR";"pain.001.001.03.sci.voi - Virement SEPA instantané avec vérification du bénéficiaire";"Remise de virement SEPA instantané avec vérification du bénéficiaire - Version 3";"true";"1";;;;;"none";"false"
 44;"pain.001.001.03.sct.int";"1";"EUR";"pain.001.001.03.sct.int - Virement SEPA instantané";"Remise de virement SEPA instantané - Version 3";"true";"1";;;;;"none";"false"
 41;"pain.001.001.03.sct.voi";"1";"EUR";"pain.001.001.03.sct.voi - Virement SEPA avec vérification du bénéficiaire";"Remise de virement SEPA avec vérification du bénéficiaire - Version 3";"true";"1";;;;;"none";"false"
+49;"pain.001.001.09.ict";"5";"EUR";"pain.001.001.09.ict - Virement de trésorerie (intra groupe)";"Remise de virement de trésorerie (intra groupe) - Version 9";"true";"1";;;;;"structured";"false"
 36;"pain.001.001.09.sct";"1";"EUR";"pain.001.001.09.sct - Virement SEPA";"Remise de virement SEPA - Version 9";"true";"1";;;;;"structured";"false"
 45;"pain.001.001.09.sci";"1";"EUR";"pain.001.001.09.sci - Virement SEPA instantané";"Remise de virement SEPA instantané - Version 9";"true";"1";;;;;"structured";"false"
 48;"pain.001.001.09.sci.voi";"1";"EUR";"pain.001.001.09.sci.voi - Virement SEPA instantané avec vérification du bénéficiaire";"Remise de virement SEPA instantané avec vérification du bénéficiaire - Version 9";"true";"1";;;;;"structured";"false"
