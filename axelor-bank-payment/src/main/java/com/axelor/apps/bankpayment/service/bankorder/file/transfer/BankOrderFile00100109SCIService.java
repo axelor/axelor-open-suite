@@ -28,8 +28,8 @@ import com.google.common.base.Strings;
 import jakarta.inject.Inject;
 
 /**
- * Generates the pain.001.001.09 file of a SEPA instant credit transfer (.sci and .sct.int file
- * formats).
+ * Generates the pain.001.001.09 file of a SEPA instant credit transfer (.sci, .sct.int and .sci.voi
+ * file formats).
  */
 public class BankOrderFile00100109SCIService extends BankOrderFile00100109Service {
 
