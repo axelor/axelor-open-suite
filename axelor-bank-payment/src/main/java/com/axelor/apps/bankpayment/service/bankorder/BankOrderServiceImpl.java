@@ -164,10 +164,12 @@ public class BankOrderServiceImpl implements BankOrderService {
 
     switch (bankOrderFileFormat.getOrderFileFormatSelect()) {
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_02_SCT:
+      case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_02_SCT_VOI:
         file = new BankOrderFile00100102Service(bankOrder).generateFile();
         break;
 
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT:
+      case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT_VOI:
         file = new BankOrderFile00100103Service(bankOrder).generateFile();
         break;
 
@@ -178,6 +180,7 @@ public class BankOrderServiceImpl implements BankOrderService {
         break;
 
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT:
+      case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT_VOI:
         file = new BankOrderFile00100109Service(bankOrder).generateFile();
         break;
 
