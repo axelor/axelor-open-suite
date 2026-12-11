@@ -312,7 +312,6 @@ public class PurchaseOrderStockServiceImpl implements PurchaseOrderStockService 
                   stockMove, qualityStockMove, purchaseOrderLine, qty, startLocation, endLocation);
           if (stockMoveLine != null) {
             stockMove.addStockMoveLineListItem(stockMoveLine);
-            stockMoveLine.setSequence(stockMove.getStockMoveLineList().size());
           }
         }
       } else if (purchaseOrderLine.getIsTitleLine()) {

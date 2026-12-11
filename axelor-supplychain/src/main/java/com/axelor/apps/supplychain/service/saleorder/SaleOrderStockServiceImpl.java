@@ -332,7 +332,6 @@ public class SaleOrderStockServiceImpl implements SaleOrderStockService {
       return;
     }
     stockMove.addStockMoveLineListItem(stockMoveLine);
-    stockMoveLine.setSequence(stockMove.getStockMoveLineList().size());
     saleOrderLineToStockMoveLine.put(saleOrderLine.getId(), stockMoveLine);
   }
 
@@ -370,7 +369,6 @@ public class SaleOrderStockServiceImpl implements SaleOrderStockService {
                   stockMove, saleOrderLine, qty, fromStockLocation, toStockLocation);
           if (stockMoveLine != null) {
             stockMove.addStockMoveLineListItem(stockMoveLine);
-            stockMoveLine.setSequence(stockMove.getStockMoveLineList().size());
           }
         }
       } else if (saleOrderLine.getTypeSelect() == SaleOrderLineRepository.TYPE_TITLE) {
