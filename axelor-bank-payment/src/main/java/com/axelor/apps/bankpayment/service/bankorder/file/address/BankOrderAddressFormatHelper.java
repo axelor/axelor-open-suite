@@ -39,6 +39,7 @@ public final class BankOrderAddressFormatHelper {
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT_VOI,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_02_SBB,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_02_SDD,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_ICT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI_VOI,
