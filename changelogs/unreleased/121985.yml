@@ -1,0 +1,32 @@
+---
+title: "Bank order file format: added the pain.001.001.03.sci.voi and pain.001.001.09.sci.voi file formats (SEPA instant credit transfer with verification of payee)."
+module: axelor-bank-payment
+developer: |
+  New bank order file formats for the SEPA instant credit transfer with verification of payee:
+  pain.001.001.03.sci.voi and pain.001.001.09.sci.voi (CFONB file format codes). They generate the
+  same file as the pain.001.001.03.sci and pain.001.001.09.sci file formats, with the INST local
+  instrument. The file is sent through EBICS with the code of the file format.
+
+  Existing installations must run the following migration script, which creates the two file
+  formats when missing:
+
+  ```sql
+  INSERT INTO bankpayment_bank_order_file_format
+      (id, version, created_on, import_id, order_file_format_select, order_type_select, currency,
+       name, description, file_generation_supported, bank_details_type_select,
+       allow_order_curr_diff_from_bank_details, address_format_select)
+  SELECT nextval('bankpayment_bank_order_file_format_seq'), 0, now(), v.import_id, v.code,
+         1, (SELECT id FROM base_currency WHERE code = 'EUR'),
+         v.code || ' - Virement SEPA instantané avec vérification du bénéficiaire',
+         'Remise de virement SEPA instantané avec vérification du bénéficiaire - Version '
+           || v.file_version,
+         true, '1', false, v.address_format
+  FROM (VALUES ('47', 'pain.001.001.03.sci.voi', '3', 'none'),
+               ('48', 'pain.001.001.09.sci.voi', '9', 'structured'))
+       AS v(import_id, code, file_version, address_format)
+  WHERE NOT EXISTS (SELECT 1 FROM bankpayment_bank_order_file_format f
+                    WHERE f.order_file_format_select = v.code);
+  ```
+
+  With the EBICS module, when the EBICS partner has bank order services configured, a service
+  must be added for each new file format, otherwise the sending fails.
