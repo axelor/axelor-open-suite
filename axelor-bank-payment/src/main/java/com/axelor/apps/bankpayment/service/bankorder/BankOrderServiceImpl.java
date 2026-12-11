@@ -36,6 +36,7 @@ import com.axelor.apps.bankpayment.service.bankorder.file.directdebit.BankOrderF
 import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100102Service;
 import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100103SCIService;
 import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100103Service;
+import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100109ICTService;
 import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100109SCIService;
 import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100109Service;
 import com.axelor.apps.bankpayment.service.bankorder.file.transfer.BankOrderFile00100109XCTService;
@@ -188,6 +189,10 @@ public class BankOrderServiceImpl implements BankOrderService {
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT_INT:
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI_VOI:
         file = new BankOrderFile00100109SCIService(bankOrder).generateFile();
+        break;
+
+      case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_ICT:
+        file = new BankOrderFile00100109ICTService(bankOrder).generateFile();
         break;
 
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_XCT:
