@@ -176,6 +176,7 @@ public class BankOrderServiceImpl implements BankOrderService {
 
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCI:
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT_INT:
+      case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCI_VOI:
         file = new BankOrderFile00100103SCIService(bankOrder).generateFile();
         break;
 
@@ -185,6 +186,7 @@ public class BankOrderServiceImpl implements BankOrderService {
 
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI:
       case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT_INT:
+      case BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI_VOI:
         file = new BankOrderFile00100109SCIService(bankOrder).generateFile();
         break;
 

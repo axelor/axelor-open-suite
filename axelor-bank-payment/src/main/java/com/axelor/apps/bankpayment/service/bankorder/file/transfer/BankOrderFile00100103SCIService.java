@@ -25,8 +25,8 @@ import com.axelor.apps.bankpayment.xsd.sepa.pain_001_001_03.PaymentTypeInformati
 import com.google.inject.Inject;
 
 /**
- * Generates the pain.001.001.03 file of a SEPA instant credit transfer (.sci and .sct.int file
- * formats).
+ * Generates the pain.001.001.03 file of a SEPA instant credit transfer (.sci, .sct.int and .sci.voi
+ * file formats).
  */
 public class BankOrderFile00100103SCIService extends BankOrderFile00100103Service {
 
