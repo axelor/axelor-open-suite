@@ -59,6 +59,7 @@ import javax.xml.datatype.DatatypeFactory;
 public class BankOrderFile00100103Service extends BankOrderFileService {
 
   protected static final String BIC_NOT_PROVIDED = "NOTPROVIDED";
+  protected static final String SERVICE_LEVEL_SEPA = "SEPA";
 
   protected BankOrderAddressService bankOrderAddressService;
 
@@ -88,11 +89,7 @@ public class BankOrderFile00100103Service extends BankOrderFileService {
 
     ObjectFactory factory = new ObjectFactory();
 
-    ServiceLevel8Choice svcLvl = factory.createServiceLevel8Choice();
-    svcLvl.setCd("SEPA");
-
-    PaymentTypeInformation19 pmtTpInf = factory.createPaymentTypeInformation19();
-    pmtTpInf.setSvcLvl(svcLvl);
+    PaymentTypeInformation19 pmtTpInf = createPaymentTypeInformation(factory);
 
     // Payer
     PartyIdentification32 dbtr = factory.createPartyIdentification32();
@@ -262,6 +259,23 @@ public class BankOrderFile00100103Service extends BankOrderFileService {
     fileToCreate = factory.createDocument(xml);
 
     return super.generateFile();
+  }
+
+  /**
+   * Creates the payment type information of the payment instruction. For a SEPA credit transfer,
+   * the service level is SEPA.
+   *
+   * @param factory the pain.001.001.03 object factory
+   * @return the payment type information
+   */
+  protected PaymentTypeInformation19 createPaymentTypeInformation(ObjectFactory factory) {
+
+    ServiceLevel8Choice svcLvl = factory.createServiceLevel8Choice();
+    svcLvl.setCd(SERVICE_LEVEL_SEPA);
+
+    PaymentTypeInformation19 pmtTpInf = factory.createPaymentTypeInformation19();
+    pmtTpInf.setSvcLvl(svcLvl);
+    return pmtTpInf;
   }
 
   /**

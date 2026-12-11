@@ -25,6 +25,7 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.common.StringUtils;
 import com.axelor.i18n.I18n;
+import java.util.Map;
 import java.util.Set;
 
 public final class BankOrderAddressFormatHelper {
@@ -32,16 +33,27 @@ public final class BankOrderAddressFormatHelper {
   protected static final Set<String> STRUCTURED_FILE_FORMAT_SET =
       Set.of(
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCI,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT_INT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_02_SBB,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_02_SDD,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT_INT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_XCT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_08_SBB,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_08_SDD);
 
+  protected static final Map<String, String> ADDRESS_FORMAT_TITLE_MAP =
+      Map.of(
+          BankOrderFileFormatRepository.ADDRESS_FORMAT_STRUCTURED, /*$$(*/ "Structured" /*)*/,
+          BankOrderFileFormatRepository.ADDRESS_FORMAT_HYBRID, /*$$(*/ "Hybrid" /*)*/);
+
   protected static final Set<String> HYBRID_FILE_FORMAT_SET =
       Set.of(
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT_INT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_08_SBB,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_08_SDD);
 
@@ -49,7 +61,11 @@ public final class BankOrderAddressFormatHelper {
       Set.of(
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_02_SCT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCI,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_03_SCT_INT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCI,
+          BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_SCT_INT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_001_001_09_XCT,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_01_SDD,
           BankOrderFileFormatRepository.FILE_FORMAT_PAIN_008_001_01_SBB,
@@ -92,7 +108,7 @@ public final class BankOrderAddressFormatHelper {
           bankOrderFileFormat,
           TraceBackRepository.CATEGORY_INCONSISTENCY,
           I18n.get(BankPaymentExceptionMessage.BANK_ORDER_FILE_FORMAT_ADDRESS_FORMAT_NOT_SUPPORTED),
-          addressFormat,
+          I18n.get(ADDRESS_FORMAT_TITLE_MAP.getOrDefault(addressFormat, addressFormat)),
           orderFileFormat);
     }
   }

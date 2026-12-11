@@ -173,12 +173,7 @@ public class BankOrderFile00100109Service extends BankOrderFileService {
       cbtrAcct.setId(createCreditorAccountIdentification(factory, receiverBankDetails));
 
       // BIC
-      finInstnId = factory.createFinancialInstitutionIdentification18();
-
-      fillBic(finInstnId, receiverBankDetails.getBank());
-
-      cbtrAgt = factory.createBranchAndFinancialInstitutionIdentification6();
-      cbtrAgt.setFinInstnId(finInstnId);
+      cbtrAgt = createCreditorAgent(factory, receiverBankDetails.getBank());
 
       rmtInf = factory.createRemittanceInformation16();
 
@@ -303,6 +298,27 @@ public class BankOrderFile00100109Service extends BankOrderFileService {
     AccountIdentification4Choice accountId = factory.createAccountIdentification4Choice();
     accountId.setIBAN(receiverBankDetails.getIban());
     return accountId;
+  }
+
+  /**
+   * Creates the creditor agent of a transaction. For a SEPA credit transfer, the agent is always
+   * sent, with NOTPROVIDED when the BIC is unknown.
+   *
+   * @param factory the pain.001.001.09 object factory
+   * @param bank the bank of the receiver bank details
+   * @return the creditor agent, or null to omit it
+   */
+  protected BranchAndFinancialInstitutionIdentification6 createCreditorAgent(
+      ObjectFactory factory, Bank bank) {
+
+    FinancialInstitutionIdentification18 finInstnId =
+        factory.createFinancialInstitutionIdentification18();
+    fillBic(finInstnId, bank);
+
+    BranchAndFinancialInstitutionIdentification6 cdtrAgt =
+        factory.createBranchAndFinancialInstitutionIdentification6();
+    cdtrAgt.setFinInstnId(finInstnId);
+    return cdtrAgt;
   }
 
   /**
