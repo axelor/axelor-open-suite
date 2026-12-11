@@ -442,7 +442,9 @@ public class StockMoveLineServiceImpl implements StockMoveLineService {
               stockMove.getOrigin(),
               supplier));
       fillOriginTrackingNumber(stockMoveLine);
-      stockMoveLine.setSequence(maxSequence + 1);
+      if (generateTrakingNumberCounter > 0) {
+        stockMoveLine.setSequence(maxSequence + 1);
+      }
     }
   }
 
@@ -523,7 +525,10 @@ public class StockMoveLineServiceImpl implements StockMoveLineService {
       stockMoveLine.setStockMove(stockMove);
       stockMoveLine.setNetMass(
           this.computeNetMass(stockMove, stockMoveLine, stockMove.getCompany()));
-      stockMoveLine.setSequence((int) getStockMoveLinesCount(stockMove));
+      stockMoveLine.setSequence(
+          stockMove.getId() == null
+              ? Optional.ofNullable(stockMove.getStockMoveLineList()).map(List::size).orElse(0) + 1
+              : (int) getStockMoveLinesCount(stockMove) + 1);
     } else {
       stockMoveLine.setNetMass(this.computeNetMass(stockMove, stockMoveLine, null));
     }
@@ -559,6 +564,8 @@ public class StockMoveLineServiceImpl implements StockMoveLineService {
         this.getStockLocationLines(
             product, stockMoveLine.getFromStockLocation(), trackingNumberIdsToExclude);
 
+    Integer firstSplitSequence = null;
+    Integer lastSplitSequence = null;
     if (stockLocationLineList != null) {
       for (StockLocationLine stockLocationLine : stockLocationLineList) {
         TrackingNumber trackingNumber = stockLocationLine.getTrackingNumber();
@@ -576,7 +583,11 @@ public class StockMoveLineServiceImpl implements StockMoveLineService {
                 appBaseService.getNbDecimalDigitForQty(),
                 product);
         if (stockMoveLine.getQty().compareTo(qty) > 0) {
-          this.splitStockMoveLine(stockMoveLine, qty, trackingNumber);
+          lastSplitSequence =
+              this.splitStockMoveLine(stockMoveLine, qty, trackingNumber).getSequence();
+          if (firstSplitSequence == null) {
+            firstSplitSequence = lastSplitSequence;
+          }
         } else {
           stockMoveLine.setTrackingNumber(trackingNumber);
         }
@@ -585,6 +596,11 @@ public class StockMoveLineServiceImpl implements StockMoveLineService {
           break;
         }
       }
+    }
+    if (firstSplitSequence != null
+        && stockMoveLine.getSequence() != null
+        && firstSplitSequence <= stockMoveLine.getSequence()) {
+      stockMoveLine.setSequence(lastSplitSequence + 1);
     }
   }
 
