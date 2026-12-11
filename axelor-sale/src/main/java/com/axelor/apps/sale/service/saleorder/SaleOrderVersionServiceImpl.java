@@ -30,7 +30,10 @@ import com.google.inject.Inject;
 import com.google.inject.persist.Transactional;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import org.apache.commons.collections.CollectionUtils;
 
 public class SaleOrderVersionServiceImpl implements SaleOrderVersionService {
 
@@ -76,7 +79,34 @@ public class SaleOrderVersionServiceImpl implements SaleOrderVersionService {
     oldVersionSaleOrderLine.setArchived(true);
     historizeMainSaleOrderLine(
         saleOrder, saleOrderLine.getMainSaleOrderLine(), oldVersionSaleOrderLine);
+    copySubSaleOrderLines(saleOrderLine, oldVersionSaleOrderLine, true);
     saleOrderLineRepository.save(oldVersionSaleOrderLine);
+  }
+
+  protected void copySubSaleOrderLines(
+      SaleOrderLine saleOrderLine, SaleOrderLine saleOrderLineCopy, boolean archived) {
+    List<SaleOrderLine> subSaleOrderLineList = saleOrderLine.getSubSaleOrderLineList();
+    if (CollectionUtils.isEmpty(subSaleOrderLineList)) {
+      return;
+    }
+    Map<SaleOrderLine, SaleOrderLine> subSaleOrderLineCopyMap = new HashMap<>();
+    for (SaleOrderLine subSaleOrderLine : subSaleOrderLineList) {
+      SaleOrderLine subSaleOrderLineCopy = saleOrderLineRepository.copy(subSaleOrderLine, false);
+      subSaleOrderLineCopy.setSaleOrder(null);
+      subSaleOrderLineCopy.setOldVersionSaleOrder(null);
+      subSaleOrderLineCopy.setVersionNumber(saleOrderLineCopy.getVersionNumber());
+      subSaleOrderLineCopy.setVersionDateT(saleOrderLineCopy.getVersionDateT());
+      subSaleOrderLineCopy.setArchived(archived ? true : null);
+      saleOrderLineCopy.addSubSaleOrderLineListItem(subSaleOrderLineCopy);
+      subSaleOrderLineCopyMap.put(subSaleOrderLine, subSaleOrderLineCopy);
+      copySubSaleOrderLines(subSaleOrderLine, subSaleOrderLineCopy, archived);
+    }
+    for (SaleOrderLine subSaleOrderLineCopy : subSaleOrderLineCopyMap.values()) {
+      SaleOrderLine mainSaleOrderLine = subSaleOrderLineCopy.getMainSaleOrderLine();
+      if (mainSaleOrderLine != null && subSaleOrderLineCopyMap.containsKey(mainSaleOrderLine)) {
+        subSaleOrderLineCopy.setMainSaleOrderLine(subSaleOrderLineCopyMap.get(mainSaleOrderLine));
+      }
+    }
   }
 
   protected void historizeMainSaleOrderLine(
@@ -157,9 +187,10 @@ public class SaleOrderVersionServiceImpl implements SaleOrderVersionService {
     SaleOrderLine saleOrderLine = saleOrderLineRepository.copy(oldVersionSaleOrderLine, false);
     saleOrderLine.setOldVersionSaleOrder(null);
     saleOrderLine.setSaleOrder(saleOrder);
-    saleOrder.setArchived(null);
+    saleOrderLine.setArchived(null);
     recoverMainSaleOrderLine(
         saleOrder, oldVersionSaleOrderLine.getMainSaleOrderLine(), saleOrderLine);
+    copySubSaleOrderLines(oldVersionSaleOrderLine, saleOrderLine, false);
     saleOrder.addSaleOrderLineListItem(saleOrderLine);
   }
 
