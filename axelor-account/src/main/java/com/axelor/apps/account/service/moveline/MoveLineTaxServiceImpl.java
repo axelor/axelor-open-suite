@@ -105,8 +105,7 @@ public class MoveLineTaxServiceImpl implements MoveLineTaxService {
       throws AxelorException {
     Move invoiceMove = invoiceCustomerMoveLine.getMove();
     BigDecimal paymentAmount = reconcile.getAmount();
-    BigDecimal invoiceTotalAmount =
-        invoiceCustomerMoveLine.getCredit().add(invoiceCustomerMoveLine.getDebit());
+    BigDecimal invoiceTotalAmount = this.getInvoiceTotalAmount(invoiceCustomerMoveLine);
     for (MoveLine invoiceMoveLine : invoiceMove.getMoveLineList()) {
       if (moveLineToolService.isMoveLineTaxAccount(invoiceMoveLine)) {
         List<TaxPaymentMoveLine> taxPaymentMoveLineList =
@@ -583,5 +582,31 @@ public class MoveLineTaxServiceImpl implements MoveLineTaxService {
         && Lists.newArrayList(
                 MoveRepository.FUNCTIONAL_ORIGIN_PURCHASE, MoveRepository.FUNCTIONAL_ORIGIN_SALE)
             .contains(functionalOriginSelect);
+  }
+
+  /**
+   * Sum of the partner move lines of the invoice move on the same side as the reconciled one, so
+   * that a holdback move line is included in the payment ratio denominator.
+   */
+  protected BigDecimal getInvoiceTotalAmount(MoveLine invoiceCustomerMoveLine) {
+    BigDecimal invoiceTotalAmount =
+        invoiceCustomerMoveLine.getCredit().add(invoiceCustomerMoveLine.getDebit());
+    Move invoiceMove = invoiceCustomerMoveLine.getMove();
+
+    if (invoiceMove == null || CollectionUtils.isEmpty(invoiceMove.getMoveLineList())) {
+      return invoiceTotalAmount;
+    }
+
+    for (MoveLine moveLine : invoiceMove.getMoveLineList()) {
+      if (!moveLine.equals(invoiceCustomerMoveLine)
+          && moveLine.getAccount() != null
+          && moveLine.getAccount().getUseForPartnerBalance()
+          && Objects.equals(moveLine.getPartner(), invoiceCustomerMoveLine.getPartner())
+          && moveLine.getCredit().signum() == invoiceCustomerMoveLine.getCredit().signum()) {
+        invoiceTotalAmount = invoiceTotalAmount.add(moveLine.getCredit().add(moveLine.getDebit()));
+      }
+    }
+
+    return invoiceTotalAmount;
   }
 }
