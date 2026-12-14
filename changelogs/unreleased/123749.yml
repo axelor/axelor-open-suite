@@ -1,0 +1,3 @@
+---
+title: "Account: fixed the VAT of works (704) and of commissions, rentals and staff provision (7082 to 7084) being due at invoicing instead of at payment in the French chart of accounts and demo data."
+module: axelor-account
