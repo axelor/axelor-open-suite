@@ -85,7 +85,8 @@ public class BatchContractFactoryInvoicing extends BatchContractFactory {
         "self.isInvoicingManagement = TRUE "
             + "AND self.currentContractVersion.automaticInvoicing = TRUE "
             + "AND self.invoicingDate <= :date "
-            + "AND self.statusSelect != :statusSelect ");
+            + "AND self.statusSelect != :statusSelect "
+            + "AND (self.archived IS NULL OR self.archived = false) ");
 
     if (targetTypeSelect != null && targetTypeSelect != 0) {
       filter.append("AND self.targetTypeSelect = :targetTypeSelect ");

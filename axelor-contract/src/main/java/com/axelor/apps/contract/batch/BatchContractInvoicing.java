@@ -69,7 +69,8 @@ public class BatchContractInvoicing extends BatchStrategy {
                 + "WHERE self.is_invoicing_management IS TRUE "
                 + "AND self.invoicing_date <= :invoicingDate "
                 + "AND self.status_select != :closedContract "
-                + "AND (SELECT automatic_invoicing FROM contract_contract_version WHERE contract_contract_version.id = self.current_contract_version) IS TRUE ");
+                + "AND (SELECT automatic_invoicing FROM contract_contract_version WHERE contract_contract_version.id = self.current_contract_version) IS TRUE "
+                + "AND (self.archived IS NULL OR self.archived = false) ");
 
     if (filterOnTargetType) {
       filter.append("AND self.target_type_select = :targetTypeSelect ");
