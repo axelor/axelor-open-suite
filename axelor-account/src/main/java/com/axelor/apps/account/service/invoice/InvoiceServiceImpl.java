@@ -420,6 +420,10 @@ public class InvoiceServiceImpl extends InvoiceRepository implements InvoiceServ
       throw new AxelorException(
           invoice, TraceBackRepository.CATEGORY_INCONSISTENCY, I18n.get(message));
     }
+
+    if (this.checkEnablePDFGenerationOnVentilation(invoice)) {
+      invoicePrintService.checkPrintingSettings(invoice);
+    }
   }
 
   /**
