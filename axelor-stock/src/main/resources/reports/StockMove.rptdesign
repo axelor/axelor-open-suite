@@ -3921,6 +3921,21 @@ row["first_name"]
                                 <property name="allowExport">true</property>
                             </structure>
                             <structure>
+                                <property name="name">total_weight_per_product</property>
+                                <property name="dataType">decimal</property>
+                                <simple-property-list name="aggregateOn">
+                                    <value>ProductGroup</value>
+                                </simple-property-list>
+                                <property name="aggregateFunction">SUM</property>
+                                <list-property name="arguments">
+                                    <structure>
+                                        <property name="name">Expression</property>
+                                        <expression name="value" type="javascript">row["weight"]</expression>
+                                    </structure>
+                                </list-property>
+                                <property name="allowExport">true</property>
+                            </structure>
+                            <structure>
                                 <property name="name">description_list</property>
                                 <property name="dataType">string</property>
                                 <simple-property-list name="aggregateOn">
@@ -5280,7 +5295,7 @@ if (outSmGenerationSelect == 4) {
     }
 }]]></method>
                                             <property name="contentType">html</property>
-                                            <text-property name="content"><![CDATA[<VALUE-OF>row["weight"]</VALUE-OF>]]></text-property>
+                                            <text-property name="content"><![CDATA[<VALUE-OF>row["total_weight_per_product"]</VALUE-OF>]]></text-property>
                                         </text>
                                     </cell>
                                     <cell id="5355">
