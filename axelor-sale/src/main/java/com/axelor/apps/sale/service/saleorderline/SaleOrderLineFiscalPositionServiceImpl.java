@@ -71,14 +71,41 @@ public class SaleOrderLineFiscalPositionServiceImpl implements SaleOrderLineFisc
 
     for (SaleOrderLine saleOrderLine : saleOrderLineList) {
 
-      // Skip line update if product is not filled
       if (saleOrderLine.getProduct() == null) {
+        updateLineWithoutProduct(saleOrder, saleOrderLine);
         continue;
       }
 
       updateLinePrice(saleOrder, saleOrderLine);
     }
     return saleOrderLineList;
+  }
+
+  protected void updateLineWithoutProduct(SaleOrder saleOrder, SaleOrderLine saleOrderLine)
+      throws AxelorException {
+    if (CollectionUtils.isEmpty(saleOrderLine.getTaxLineSet())) {
+      return;
+    }
+    saleOrderLineTaxService.setTaxEquiv(saleOrder, saleOrderLine);
+    Set<TaxLine> taxLineSet = saleOrderLine.getTaxLineSet();
+    saleOrderLine.setInTaxTotal(
+        taxService.convertUnitPrice(
+            false,
+            taxLineSet,
+            saleOrderLine.getExTaxTotal(),
+            appBaseService.getNbDecimalDigitForUnitPrice()));
+    saleOrderLine.setCompanyInTaxTotal(
+        taxService.convertUnitPrice(
+            false,
+            taxLineSet,
+            saleOrderLine.getCompanyExTaxTotal(),
+            appBaseService.getNbDecimalDigitForUnitPrice()));
+    saleOrderLine.setInTaxPrice(
+        taxService.convertUnitPrice(
+            false,
+            taxLineSet,
+            saleOrderLine.getPrice(),
+            appBaseService.getNbDecimalDigitForUnitPrice()));
   }
 
   protected void updateLinePrice(SaleOrder saleOrder, SaleOrderLine saleOrderLine)

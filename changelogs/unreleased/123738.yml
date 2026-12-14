@@ -1,0 +1,6 @@
+---
+title: "Sale order: fixed the fiscal position tax equivalence not applied to the tax of a line without product."
+module: axelor-sale
+developer: |
+  - `SaleOrderLineTaxService.setTaxEquiv(SaleOrder, SaleOrderLine)` now throws `AxelorException`.
+  - Added `TaxService` as a constructor parameter of `SaleOrderLineTaxServiceImpl`.

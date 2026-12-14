@@ -25,6 +25,7 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.service.tax.AccountManagementService;
 import com.axelor.apps.base.service.tax.FiscalPositionService;
 import com.axelor.apps.base.service.tax.OrderLineTaxService;
+import com.axelor.apps.base.service.tax.TaxService;
 import com.axelor.apps.sale.db.SaleOrder;
 import com.axelor.apps.sale.db.SaleOrderLine;
 import com.google.inject.Inject;
@@ -38,15 +39,18 @@ public class SaleOrderLineTaxServiceImpl implements SaleOrderLineTaxService {
   protected AccountManagementService accountManagementService;
   protected FiscalPositionService fiscalPositionService;
   protected OrderLineTaxService orderLineTaxService;
+  protected TaxService taxService;
 
   @Inject
   public SaleOrderLineTaxServiceImpl(
       AccountManagementService accountManagementService,
       FiscalPositionService fiscalPositionService,
-      OrderLineTaxService orderLineTaxService) {
+      OrderLineTaxService orderLineTaxService,
+      TaxService taxService) {
     this.accountManagementService = accountManagementService;
     this.fiscalPositionService = fiscalPositionService;
     this.orderLineTaxService = orderLineTaxService;
+    this.taxService = taxService;
   }
 
   @Override
@@ -62,8 +66,10 @@ public class SaleOrderLineTaxServiceImpl implements SaleOrderLineTaxService {
   }
 
   @Override
-  public Map<String, Object> setTaxEquiv(SaleOrder saleOrder, SaleOrderLine saleOrderLine) {
+  public Map<String, Object> setTaxEquiv(SaleOrder saleOrder, SaleOrderLine saleOrderLine)
+      throws AxelorException {
     Map<String, Object> saleOrderLineMap = new HashMap<>();
+    TaxEquiv previousTaxEquiv = saleOrderLine.getTaxEquiv();
     saleOrderLineMap.put("taxEquiv", null);
     saleOrderLineMap.put("vatExemptionReason", null);
     saleOrderLine.setTaxEquiv(null);
@@ -74,15 +80,31 @@ public class SaleOrderLineTaxServiceImpl implements SaleOrderLineTaxService {
       return saleOrderLineMap;
     }
     FiscalPosition fiscalPosition = saleOrder.getFiscalPosition();
-    TaxEquiv taxEquiv =
-        fiscalPositionService.getTaxEquivFromTaxLines(
-            fiscalPosition, saleOrderLine.getTaxLineSet());
+    Set<TaxLine> taxLineSet =
+        getTaxLineSetBeforeTaxEquiv(saleOrder, saleOrderLine, previousTaxEquiv);
+    TaxEquiv taxEquiv = fiscalPositionService.getTaxEquivFromOrToTaxSet(fiscalPosition, taxLineSet);
+    if (taxEquiv != null) {
+      taxLineSet = taxService.getTaxLineSet(taxEquiv.getToTaxSet(), saleOrder.getCreationDate());
+    }
+    saleOrderLine.setTaxLineSet(taxLineSet);
     saleOrderLine.setTaxEquiv(taxEquiv);
     saleOrderLine.setVatExemptionReason(
         orderLineTaxService.resolveVatExemptionReason(
             fiscalPosition, taxEquiv, saleOrder.getClientPartner()));
+    saleOrderLineMap.put("taxLineSet", taxLineSet);
     saleOrderLineMap.put("taxEquiv", taxEquiv);
     saleOrderLineMap.put("vatExemptionReason", saleOrderLine.getVatExemptionReason());
     return saleOrderLineMap;
+  }
+
+  protected Set<TaxLine> getTaxLineSetBeforeTaxEquiv(
+      SaleOrder saleOrder, SaleOrderLine saleOrderLine, TaxEquiv taxEquiv) throws AxelorException {
+    Set<TaxLine> taxLineSet = saleOrderLine.getTaxLineSet();
+    if (taxEquiv == null
+        || CollectionUtils.isEmpty(taxEquiv.getFromTaxSet())
+        || !taxService.getTaxSet(taxLineSet).equals(taxEquiv.getToTaxSet())) {
+      return taxLineSet;
+    }
+    return taxService.getTaxLineSet(taxEquiv.getFromTaxSet(), saleOrder.getCreationDate());
   }
 }
