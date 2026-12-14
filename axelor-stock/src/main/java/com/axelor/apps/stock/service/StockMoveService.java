@@ -248,7 +248,7 @@ public interface StockMoveService {
 
   public Optional<StockMove> generateNewStockMove(StockMove stockMove) throws AxelorException;
 
-  void setMergedStatus(StockMove stockMove);
+  void setMergedStatus(StockMove stockMove) throws AxelorException;
 
   StockLocation getToStockLocationOutsource(StockMove stockMove) throws AxelorException;
 

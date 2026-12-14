@@ -1865,8 +1865,20 @@ public class StockMoveServiceImpl implements StockMoveService {
   }
 
   @Override
-  public void setMergedStatus(StockMove stockMove) {
+  public void setMergedStatus(StockMove stockMove) throws AxelorException {
+    int initialStatus = stockMove.getStatusSelect();
     stockMove.setStatusSelect(StockMoveRepository.STATUS_MERGED);
+    if (initialStatus == StockMoveRepository.STATUS_PLANNED) {
+      stockMoveRepo.save(stockMove);
+      stockMoveLineService.updateLocations(
+          initialStatus,
+          StockMoveRepository.STATUS_CANCELED,
+          getPlannedStockMoveLineIds(stockMove, false),
+          stockMove.getEstimatedDate(),
+          false,
+          false);
+      clearPlannedStockMoveLine(stockMove, false);
+    }
   }
 
   @Override
