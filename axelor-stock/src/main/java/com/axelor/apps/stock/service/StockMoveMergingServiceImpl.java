@@ -164,7 +164,9 @@ public class StockMoveMergingServiceImpl implements StockMoveMergingService {
 
     mergeStockMoveLines(mergedStockMove, stockMoveList);
     mergedStockMove.setExTaxTotal(stockMoveToolService.compute(mergedStockMove));
-    stockMoveList.forEach(stockMoveService::setMergedStatus);
+    for (StockMove stockMoveToMerge : stockMoveList) {
+      stockMoveService.setMergedStatus(stockMoveToMerge);
+    }
 
     return stockMoveRepository.save(mergedStockMove);
   }
