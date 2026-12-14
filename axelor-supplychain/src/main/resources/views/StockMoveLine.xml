@@ -212,7 +212,8 @@
 
   <action-record name="action-stock-move-line-record-set-qty-remaining-to-package"
     model="com.axelor.apps.stock.db.StockMoveLine">
-    <field name="qtyRemainingToPackage" expr="eval: realQty"/>
+    <field name="qtyRemainingToPackage"
+      expr="call:com.axelor.apps.supplychain.service.packaging.PackagingStockMoveLineService:computeQtyRemainingToPackage(id, realQty)"/>
   </action-record>
 
   <action-view name="action-stock-move-line-product-reserved-planned"

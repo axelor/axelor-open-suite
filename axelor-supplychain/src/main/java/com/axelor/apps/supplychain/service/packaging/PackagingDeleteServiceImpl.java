@@ -42,6 +42,10 @@ public class PackagingDeleteServiceImpl implements PackagingDeleteService {
   @Transactional
   @Override
   public void deletePackaging(Packaging packaging) {
+    Packaging parentPackaging = packaging.getParentPackaging();
+    if (parentPackaging != null) {
+      parentPackaging.removeChildrenPackagingListItem(packaging);
+    }
     List<PackagingLine> packagingLineList = packaging.getPackagingLineList();
     if (CollectionUtils.isNotEmpty(packagingLineList)) {
       for (PackagingLine packagingLine : packagingLineList) {

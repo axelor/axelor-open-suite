@@ -29,6 +29,7 @@ import com.axelor.apps.supplychain.db.Packaging;
 import com.axelor.apps.supplychain.db.PackagingLine;
 import com.axelor.apps.supplychain.exception.SupplychainExceptionMessage;
 import com.axelor.apps.supplychain.service.saleorder.packaging.SaleOrderPackagingDimensionService;
+import com.axelor.db.JPA;
 import com.axelor.i18n.I18n;
 import com.google.inject.Inject;
 import com.google.inject.persist.Transactional;
@@ -38,6 +39,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.collections.CollectionUtils;
@@ -55,14 +58,56 @@ public class PackagingStockMoveLineServiceImpl implements PackagingStockMoveLine
   @Override
   public void updateQtyRemainingToPackage(LogisticalForm logisticalForm) throws AxelorException {
     List<Packaging> packagingList = logisticalForm.getPackagingList();
-    if (CollectionUtils.isEmpty(packagingList)) {
-      return;
-    }
     List<PackagingLine> allPackagingLines = new ArrayList<>();
-    for (Packaging packaging : packagingList) {
-      getPackagingLineList(packaging, allPackagingLines);
+    if (CollectionUtils.isNotEmpty(packagingList)) {
+      for (Packaging packaging : packagingList) {
+        getPackagingLineList(packaging, allPackagingLines);
+      }
     }
     updateQtyRemainingToPackage(allPackagingLines);
+    updateQtyRemainingToPackageOfUnpackedLines(logisticalForm, allPackagingLines);
+  }
+
+  protected void updateQtyRemainingToPackageOfUnpackedLines(
+      LogisticalForm logisticalForm, List<PackagingLine> packagingLineList) {
+    if (CollectionUtils.isEmpty(logisticalForm.getStockMoveList())) {
+      return;
+    }
+    Set<StockMoveLine> packedStockMoveLineSet =
+        packagingLineList.stream()
+            .map(PackagingLine::getStockMoveLine)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+    for (StockMove stockMove : logisticalForm.getStockMoveList()) {
+      if (CollectionUtils.isEmpty(stockMove.getStockMoveLineList())) {
+        continue;
+      }
+      for (StockMoveLine stockMoveLine : stockMove.getStockMoveLineList()) {
+        if (packedStockMoveLineSet.contains(stockMoveLine)) {
+          continue;
+        }
+        stockMoveLine.setQtyRemainingToPackage(
+            computeQtyRemainingToPackage(stockMoveLine.getId(), stockMoveLine.getRealQty()));
+      }
+    }
+  }
+
+  @Override
+  public BigDecimal computeQtyRemainingToPackage(Long stockMoveLineId, BigDecimal realQty) {
+    BigDecimal qty = Optional.ofNullable(realQty).orElse(BigDecimal.ZERO);
+    if (stockMoveLineId == null) {
+      return qty.setScale(3, RoundingMode.HALF_UP);
+    }
+    BigDecimal qtyPacked =
+        JPA
+            .all(PackagingLine.class)
+            .filter("self.stockMoveLine.id = :stockMoveLineId")
+            .bind("stockMoveLineId", stockMoveLineId)
+            .fetch()
+            .stream()
+            .map(PackagingLine::getQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    return qty.subtract(qtyPacked).setScale(3, RoundingMode.HALF_UP);
   }
 
   protected void getPackagingLineList(Packaging packaging, List<PackagingLine> packagingLineList) {
