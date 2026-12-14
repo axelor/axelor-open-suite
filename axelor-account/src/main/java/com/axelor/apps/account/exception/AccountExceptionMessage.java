@@ -1010,6 +1010,8 @@ public final class AccountExceptionMessage {
       "You can only cancel a drafted or validated invoice." /*)*/;
   public static final String INVOICE_DRAFT_WRONG_STATUS = /*$$(*/
       "You can only return to the draft status from a cancelled invoice." /*)*/;
+  public static final String INVOICE_CATEGORY_MISSING = /*$$(*/
+      "Please select an invoice category before ventilating." /*)*/;
   public static final String INVOICE_CREATE_REFUND_WRONG_STATUS = /*$$(*/
       "You can only generate a credit note from a ventilated invoice." /*)*/;
 

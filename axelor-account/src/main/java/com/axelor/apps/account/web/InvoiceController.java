@@ -84,6 +84,7 @@ import com.axelor.apps.base.service.exception.ErrorException;
 import com.axelor.apps.base.service.exception.TraceBackService;
 import com.axelor.auth.db.User;
 import com.axelor.common.ObjectUtils;
+import com.axelor.common.StringUtils;
 import com.axelor.db.JPA;
 import com.axelor.db.mapper.Mapper;
 import com.axelor.i18n.I18n;
@@ -235,8 +236,8 @@ public class InvoiceController {
   }
 
   /**
-   * Called from invoice form view before validation, to fill the invoice category. This ensures the
-   * pre-ventilation category check passes even when the ventilation step is skipped.
+   * Called from invoice form view before validation, to fill the invoice category when it is empty.
+   * A filled invoice category is never replaced.
    *
    * @param request
    * @param response
@@ -244,6 +245,9 @@ public class InvoiceController {
   public void computeInvoiceCategory(ActionRequest request, ActionResponse response) {
 
     Invoice invoice = request.getContext().asType(Invoice.class);
+    if (StringUtils.notBlank(invoice.getInvoiceCategorySelect())) {
+      return;
+    }
     invoice = Beans.get(InvoiceRepository.class).find(invoice.getId());
 
     try {
