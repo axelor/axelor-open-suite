@@ -344,8 +344,9 @@
                 <field name="statement" colSpan="8" height="1"/>
               </editor>
             </field>
-            <field name="defaultInvoiceCategorySelect"/>
           </panel>
+          <field name="defaultInvoiceCategorySelect"
+            help="Nature used when the invoice category cannot be deduced from the invoice lines (line without product, product without type, storable products and services on the same invoice)."/>
           <field name="invoiceWatermark" widget="Image"/>
           <field name="invoiceClientBox" widget="html" x-lite="true" colSpan="12"/>
           <field name="saleInvoiceLegalNote" widget="html" x-lite="true" colSpan="12"/>

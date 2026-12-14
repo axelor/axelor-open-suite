@@ -49,6 +49,10 @@ public class InvoiceCategoryServiceImpl implements InvoiceCategoryService {
   @Override
   @Transactional
   public void setInvoiceCategory(Invoice invoice) throws AxelorException {
+    if (!Strings.isNullOrEmpty(invoice.getInvoiceCategorySelect())) {
+      return;
+    }
+
     String invoiceCategory = computeInvoiceCategorySelect(invoice);
     invoice.setInvoiceCategorySelect(invoiceCategory);
     invoiceRepository.save(invoice);
@@ -56,10 +60,6 @@ public class InvoiceCategoryServiceImpl implements InvoiceCategoryService {
 
   @Override
   public String computeInvoiceCategorySelect(Invoice invoice) throws AxelorException {
-    if (!isInvoiceCategoryApplicable(invoice)) {
-      return null;
-    }
-
     List<InvoiceLine> invoiceLineList = invoice.getInvoiceLineList();
 
     if (CollectionUtils.isEmpty(invoiceLineList)) {
@@ -91,23 +91,6 @@ public class InvoiceCategoryServiceImpl implements InvoiceCategoryService {
     }
 
     return getDefaultInvoiceCategorySelect(invoice);
-  }
-
-  protected boolean isInvoiceCategoryApplicable(Invoice invoice) {
-    boolean isEligibleOperationType =
-        List.of(
-                InvoiceRepository.OPERATION_TYPE_SUPPLIER_PURCHASE,
-                InvoiceRepository.OPERATION_TYPE_CLIENT_SALE,
-                InvoiceRepository.OPERATION_TYPE_CLIENT_REFUND)
-            .contains(invoice.getOperationTypeSelect());
-    boolean isEligibleOperationSubType =
-        List.of(
-                InvoiceRepository.OPERATION_SUB_TYPE_DEFAULT,
-                InvoiceRepository.OPERATION_SUB_TYPE_ADVANCE,
-                InvoiceRepository.OPERATION_SUB_TYPE_BALANCE)
-            .contains(invoice.getOperationSubTypeSelect());
-
-    return isEligibleOperationType && isEligibleOperationSubType;
   }
 
   protected String getDefaultInvoiceCategorySelect(Invoice invoice) throws AxelorException {

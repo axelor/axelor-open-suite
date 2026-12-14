@@ -291,6 +291,8 @@ public class InvoiceServiceImpl extends InvoiceRepository implements InvoiceServ
    */
   @Override
   public void ventilate(Invoice invoice) throws AxelorException {
+    invoiceCategoryService.setInvoiceCategory(invoice);
+    checkInvoiceCategory(invoice);
     ventilateProcess(invoice);
     int operationTypeSelect = invoice.getOperationTypeSelect();
     if (invoice.getInvoiceAutomaticMail()
@@ -301,6 +303,17 @@ public class InvoiceServiceImpl extends InvoiceRepository implements InvoiceServ
     if (operationTypeSelect == InvoiceRepository.OPERATION_TYPE_CLIENT_SALE
         || operationTypeSelect == InvoiceRepository.OPERATION_TYPE_CLIENT_REFUND) {
       invoiceNoteService.generateInvoiceNote(invoice);
+    }
+  }
+
+  protected void checkInvoiceCategory(Invoice invoice) throws AxelorException {
+    AccountConfig accountConfig = accountConfigService.getAccountConfig(invoice.getCompany());
+    if (accountConfig.getDisplayItemsCategoriesOnPrinting()
+        && StringUtils.isBlank(invoice.getInvoiceCategorySelect())) {
+      throw new AxelorException(
+          invoice,
+          TraceBackRepository.CATEGORY_MISSING_FIELD,
+          I18n.get(AccountExceptionMessage.INVOICE_CATEGORY_MISSING));
     }
   }
 
