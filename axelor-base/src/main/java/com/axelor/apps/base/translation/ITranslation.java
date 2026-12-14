@@ -22,6 +22,23 @@ public interface ITranslation {
 
   public static final String BASE_APP_NAME = /*$$(*/ "value:Base"; /*)*/
 
+  /** Address template line titles from data-init, translated on the address form */
+  public static final String ADDRESS_TEMPLATE_LINE_APARTMENT_NUMBER = /*$$(*/
+      "value:Apartment number"; /*)*/
+
+  public static final String ADDRESS_TEMPLATE_LINE_CITY_TOWN = /*$$(*/ "value:City/Town"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_STREET_NAME = /*$$(*/
+      "value:N° and Street name"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_STREET_NAME_LOWER_CASE = /*$$(*/
+      "value:N° and street name"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_PO_BOX = /*$$(*/ "value:PO box"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_POSTAL_BOX = /*$$(*/ "value:Postal box"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_POSTAL_CODE = /*$$(*/ "value:Postal code"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_POSTCODE = /*$$(*/ "value:Postcode"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_PROVINCE_OR_TERRITORY = /*$$(*/
+      "value:Province or territory"; /*)*/
+  public static final String ADDRESS_TEMPLATE_LINE_STATE = /*$$(*/ "value:State"; /*)*/
+
   public static final String BASE_DURATION_MONTH = /*$$(*/ "month"; /*)*/
   public static final String BASE_DURATION_MONTHS = /*$$(*/ "months"; /*)*/
   public static final String BASE_DURATION_DAY = /*$$(*/ "day"; /*)*/
