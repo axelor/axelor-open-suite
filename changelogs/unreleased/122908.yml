@@ -1,0 +1,3 @@
+---
+title: "Supplier request: fixed the purchase order total not updated after accepting a request from the menu, and the generated purchase orders not using the request's available quantity, estimated receipt date and the supplier's product name."
+module: axelor-supplier-management
