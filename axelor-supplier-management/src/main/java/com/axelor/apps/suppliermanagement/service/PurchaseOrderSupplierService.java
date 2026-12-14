@@ -49,6 +49,7 @@ import com.axelor.inject.Beans;
 import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import java.lang.invoke.MethodHandles;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -309,22 +310,36 @@ public class PurchaseOrderSupplierService {
         "Creation of a purchase order line for the product : {}",
         purchaseOrderLine.getProductName());
 
+    PurchaseOrderSupplierLine acceptedSupplierLine =
+        purchaseOrderSupplierLineService.getAcceptedSupplierLine(purchaseOrderLine);
+
     PurchaseOrderLine supplierPurchaseOrderLine =
         purchaseOrderLineService.createPurchaseOrderLine(
             purchaseOrder,
             purchaseOrderLine.getProduct(),
-            purchaseOrderLine.getProductName(),
+            acceptedSupplierLine != null ? null : purchaseOrderLine.getProductName(),
             purchaseOrderLine.getDescription(),
-            purchaseOrderLine.getQty(),
+            computeSupplierPurchaseOrderLineQty(purchaseOrderLine, acceptedSupplierLine),
             purchaseOrderLine.getUnit());
 
-    PurchaseOrderSupplierLine acceptedSupplierLine =
-        purchaseOrderSupplierLineService.getAcceptedSupplierLine(purchaseOrderLine);
     if (acceptedSupplierLine != null) {
+      if (acceptedSupplierLine.getEstimatedDelivDate() != null) {
+        supplierPurchaseOrderLine.setEstimatedReceiptDate(
+            acceptedSupplierLine.getEstimatedDelivDate());
+      }
       purchaseOrderSupplierLineService.applySupplierPrice(
           supplierPurchaseOrderLine, purchaseOrder, acceptedSupplierLine.getPrice());
     }
 
     return supplierPurchaseOrderLine;
+  }
+
+  protected BigDecimal computeSupplierPurchaseOrderLineQty(
+      PurchaseOrderLine purchaseOrderLine, PurchaseOrderSupplierLine acceptedSupplierLine) {
+    BigDecimal qty = purchaseOrderLine.getQty();
+    if (acceptedSupplierLine != null && acceptedSupplierLine.getAvailableQty().signum() > 0) {
+      return qty.min(acceptedSupplierLine.getAvailableQty());
+    }
+    return qty;
   }
 }

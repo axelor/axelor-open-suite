@@ -30,6 +30,7 @@ import com.axelor.apps.purchase.db.PurchaseOrder;
 import com.axelor.apps.purchase.db.PurchaseOrderLine;
 import com.axelor.apps.purchase.exception.PurchaseExceptionMessage;
 import com.axelor.apps.purchase.service.PurchaseOrderLineService;
+import com.axelor.apps.purchase.service.PurchaseOrderService;
 import com.axelor.apps.suppliermanagement.db.PurchaseOrderSupplierLine;
 import com.axelor.apps.suppliermanagement.db.repo.PurchaseOrderSupplierLineRepository;
 import com.axelor.i18n.I18n;
@@ -57,6 +58,7 @@ public class PurchaseOrderSupplierLineService {
   @Inject PurchaseOrderLineService purchaseOrderLineService;
   @Inject TaxService taxService;
   @Inject AppBaseService appBaseService;
+  @Inject PurchaseOrderService purchaseOrderService;
 
   @Transactional(rollbackOn = {Exception.class})
   public void accept(PurchaseOrderSupplierLine purchaseOrderSupplierLine) throws AxelorException {
@@ -70,6 +72,7 @@ public class PurchaseOrderSupplierLineService {
         purchaseOrderLine, purchaseOrderLine.getPurchaseOrder(), purchaseOrderSupplierLine);
 
     purchaseOrderSupplierLine.setStateSelect(PurchaseOrderSupplierLineRepository.STATE_ACCEPTED);
+    purchaseOrderService.computePurchaseOrder(purchaseOrderLine.getPurchaseOrder());
 
     poSupplierLineRepo.save(purchaseOrderSupplierLine);
   }
