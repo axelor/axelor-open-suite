@@ -39,6 +39,7 @@ import com.axelor.apps.purchase.service.PurchaseOrderService;
 import com.axelor.apps.purchase.service.SupplierCatalogService;
 import com.axelor.apps.purchase.service.app.AppPurchaseService;
 import com.axelor.apps.suppliermanagement.db.PurchaseOrderSupplierLine;
+import com.axelor.apps.suppliermanagement.exceptions.SupplierManagementExceptionMessage;
 import com.axelor.apps.supplychain.exception.SupplychainExceptionMessage;
 import com.axelor.apps.supplychain.service.PurchaseOrderCreateSupplychainService;
 import com.axelor.apps.supplychain.service.PurchaseOrderSupplychainService;
@@ -49,9 +50,11 @@ import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -155,8 +158,18 @@ public class PurchaseOrderSupplierService {
       return;
     }
 
+    List<PurchaseOrderLine> purchaseOrderLineList =
+        this.getPurchaseOrderLinesToOrder(purchaseOrder);
+
+    if (purchaseOrderLineList.isEmpty()) {
+      throw new AxelorException(
+          purchaseOrder,
+          TraceBackRepository.CATEGORY_INCONSISTENCY,
+          I18n.get(SupplierManagementExceptionMessage.PURCHASE_ORDER_NO_LINE_TO_ORDER));
+    }
+
     Map<Partner, List<PurchaseOrderLine>> purchaseOrderLinesBySupplierPartner =
-        this.splitBySupplierPartner(purchaseOrder.getPurchaseOrderLineList());
+        this.splitBySupplierPartner(purchaseOrderLineList);
 
     for (Partner supplierPartner : purchaseOrderLinesBySupplierPartner.keySet()) {
 
@@ -165,6 +178,55 @@ public class PurchaseOrderSupplierService {
     }
 
     poRepo.save(purchaseOrder);
+  }
+
+  /**
+   * Returns the lines with an accepted supplier request that are not ordered yet. A line is ordered
+   * when a supplier purchase order generated from this order (and not canceled) holds a line of the
+   * same product (or product name) for its supplier; each generated line covers one initial line.
+   */
+  protected List<PurchaseOrderLine> getPurchaseOrderLinesToOrder(PurchaseOrder purchaseOrder) {
+    Map<List<Object>, Long> orderedCountByKey =
+        getGeneratedPurchaseOrderLines(purchaseOrder).stream()
+            .collect(
+                Collectors.groupingBy(
+                    line -> getOrderedLineKey(line.getPurchaseOrder().getSupplierPartner(), line),
+                    Collectors.counting()));
+
+    List<PurchaseOrderLine> purchaseOrderLinesToOrder = new ArrayList<>();
+    for (PurchaseOrderLine purchaseOrderLine : purchaseOrder.getPurchaseOrderLineList()) {
+      if (purchaseOrderSupplierLineService.getAcceptedSupplierLine(purchaseOrderLine) == null) {
+        continue;
+      }
+      List<Object> key =
+          getOrderedLineKey(purchaseOrderLine.getSupplierPartner(), purchaseOrderLine);
+      if (orderedCountByKey.getOrDefault(key, 0L) > 0) {
+        orderedCountByKey.merge(key, -1L, Long::sum);
+      } else {
+        purchaseOrderLinesToOrder.add(purchaseOrderLine);
+      }
+    }
+    return purchaseOrderLinesToOrder;
+  }
+
+  protected List<PurchaseOrderLine> getGeneratedPurchaseOrderLines(PurchaseOrder purchaseOrder) {
+    return Beans.get(PurchaseOrderLineRepository.class)
+        .all()
+        .filter(
+            "self.purchaseOrder.parentPurchaseOrder = :parentPurchaseOrder"
+                + " AND self.purchaseOrder.statusSelect != :canceledStatus")
+        .bind("parentPurchaseOrder", purchaseOrder)
+        .bind("canceledStatus", PurchaseOrderRepository.STATUS_CANCELED)
+        .fetch();
+  }
+
+  /** Supplier and product of a line, or its product name when the line has no product. */
+  protected List<Object> getOrderedLineKey(
+      Partner supplierPartner, PurchaseOrderLine purchaseOrderLine) {
+    Product product = purchaseOrderLine.getProduct();
+    return Arrays.asList(
+        supplierPartner != null ? supplierPartner.getId() : null,
+        product != null ? product.getId() : purchaseOrderLine.getProductName());
   }
 
   public Map<Partner, List<PurchaseOrderLine>> splitBySupplierPartner(

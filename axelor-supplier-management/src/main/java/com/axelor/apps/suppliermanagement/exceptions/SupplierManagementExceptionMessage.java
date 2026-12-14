@@ -31,4 +31,7 @@ public final class SupplierManagementExceptionMessage {
       "Supplier's consulting's request created" /*)*/;
 
   public static final String PURCHASE_ORDER_2 = /*$$(*/ "Suppliers orders' generation over" /*)*/;
+
+  public static final String PURCHASE_ORDER_NO_LINE_TO_ORDER = /*$$(*/
+      "No line with an accepted supplier request to order." /*)*/;
 }
