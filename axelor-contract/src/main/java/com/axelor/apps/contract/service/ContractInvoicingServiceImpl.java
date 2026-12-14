@@ -66,6 +66,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -141,7 +142,10 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
     invoiceRepository.save(invoice);
 
     for (Contract contract : contractList) {
+      int previousInvoiceLineCount =
+          invoice.getInvoiceLineList() == null ? 0 : invoice.getInvoiceLineList().size();
       computeContractLines(contract, invoice);
+      renumberContractInvoiceLines(invoice, previousInvoiceLineCount);
       // Increase invoice period date
       increaseInvoiceDates(contract);
       setRevaluationFormulaDescription(contract, invoice);
@@ -684,6 +688,25 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
         default:
           contract.setInvoicingDate(appBaseService.getTodayDate(contract.getCompany()));
       }
+    }
+  }
+
+  /**
+   * Renumbers the invoice lines generated for one contract so that they come after the lines of the
+   * previously invoiced contracts, while keeping their order on the contract.
+   */
+  protected void renumberContractInvoiceLines(Invoice invoice, int previousInvoiceLineCount) {
+    List<InvoiceLine> invoiceLineList = invoice.getInvoiceLineList();
+    if (CollectionUtils.isEmpty(invoiceLineList)) {
+      return;
+    }
+    List<InvoiceLine> contractInvoiceLineList =
+        invoiceLineList.subList(previousInvoiceLineCount, invoiceLineList.size()).stream()
+            .sorted(Comparator.comparing(InvoiceLine::getSequence))
+            .collect(Collectors.toList());
+    int sequence = previousInvoiceLineCount + 1;
+    for (InvoiceLine invoiceLine : contractInvoiceLineList) {
+      invoiceLine.setSequence(sequence++);
     }
   }
 }
