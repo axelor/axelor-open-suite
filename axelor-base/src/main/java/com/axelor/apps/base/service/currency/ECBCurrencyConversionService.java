@@ -110,15 +110,20 @@ public class ECBCurrencyConversionService extends CurrencyConversionService {
           currentRate = pair.getRight();
           rateRetrieveDate = pair.getLeft();
         } catch (Exception e) {
-          throw new AxelorException(
-              e.getCause(),
-              TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
+          LOG.warn(
+              "Currency conversion rate not updated from {} to {}: {}",
+              ccl.getStartCurrency().getCodeISO(),
+              ccl.getEndCurrency().getCodeISO(),
               e.getLocalizedMessage());
+          continue;
         }
         if (currentRate.compareTo(new BigDecimal(-1)) == 0) {
-          throw new AxelorException(
-              TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
+          LOG.warn(
+              "Currency conversion rate not updated from {} to {}: {}",
+              ccl.getStartCurrency().getCodeISO(),
+              ccl.getEndCurrency().getCodeISO(),
               I18n.get(BaseExceptionMessage.CURRENCY_6));
+          continue;
         }
 
         ccl = cclRepo.find(ccl.getId());
