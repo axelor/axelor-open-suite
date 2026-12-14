@@ -844,9 +844,9 @@
 
   <action-attrs name="action-contract-attrs-partner-payment-config">
     <attribute for="currentContractVersion.paymentMode" name="value"
-      expr="eval: partner?.inPaymentMode" if="targetTypeSelect == 1 || targetTypeSelect == 3"/>
+      expr="eval: partner?.inPaymentMode" if="targetTypeSelect == 1 || targetTypeSelect == 4"/>
     <attribute for="currentContractVersion.paymentMode" name="value"
-      expr="eval: partner?.outPaymentMode" if="targetTypeSelect == 2 || targetTypeSelect == 4"/>
+      expr="eval: partner?.outPaymentMode" if="targetTypeSelect == 2 || targetTypeSelect == 3"/>
     <attribute for="currentContractVersion.paymentCondition" name="value"
       expr="eval: partner?.paymentCondition"/>
   </action-attrs>
