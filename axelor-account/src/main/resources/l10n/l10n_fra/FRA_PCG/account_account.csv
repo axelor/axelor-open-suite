@@ -825,9 +825,9 @@
 701200;701000;"Produits finis (ou groupe) B";"FRA_PCG1000";"false";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
 702000;700;"Ventes de produits intermédiaires";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
 703000;700;"Ventes de produits résiduels";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
-704000;700;"Travaux";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
-704100;704000;"Travaux de catégorie (ou activité) A";"FRA_PCG1000";"false";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
-704200;704000;"Travaux de catégorie (ou activité) B";"FRA_PCG1000";"false";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
+704000;700;"Travaux";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
+704100;704000;"Travaux de catégorie (ou activité) A";"FRA_PCG1000";"false";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
+704200;704000;"Travaux de catégorie (ou activité) B";"FRA_PCG1000";"false";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
 705000;700;"Études";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
 706000;700;"Prestations de services";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
 707000;700;"Ventes de marchandises";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
@@ -836,9 +836,9 @@
 707300;707000;"Marchandises à l'exportation";"FRA_PCG1000";"false";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
 708000;700;"Produits des activités annexes";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
 708100;708000;"Produits des services exploités dans l'intérêt du personnel";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
-708200;708000;"Commissions et courtages";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
-708300;708000;"Locations diverses";"FRA_PCG1000";"true";1;;;;"true";;"N_C";1;"false";"NDAS";"true";;;;;;1
-708400;708000;"Mise à disposition de personnel facturée ";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
+708200;708000;"Commissions et courtages";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
+708300;708000;"Locations diverses";"FRA_PCG1000";"true";1;;;;"true";;"N_C";2;"false";"NDAS";"true";;;;;;1
+708400;708000;"Mise à disposition de personnel facturée ";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";2;"false";"NDAS";"true";;;;;;1
 708500;708000;"Ports et frais accessoires facturés";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
 708600;708000;"Bonis sur reprises d'emballages consignés";"FRA_PCG1000";"true";1;;;;"true";;"N_C";1;"false";"NDAS";"true";;;;;;1
 708700;708000;"Bonifications obtenues des clients et primes sur ventes";"FRA_PCG1000";"true";1;;;;"true";"true";"N_C";1;"false";"NDAS";"true";;;;;;1
