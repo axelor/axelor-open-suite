@@ -1,0 +1,3 @@
+---
+title: "Contract: fixed a negative quantity on the invoice of a time-prorated contract when a contract line starts after the invoiced period; such a line is no longer invoiced for that period."
+module: axelor-contract

@@ -253,6 +253,9 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
         LocalDate start = null;
         if (isPeriodicInvoicing && isTimeProratedInvoice) {
           start = computeStartDate(contract, line, version);
+          if (start != null && start.isAfter(end)) {
+            continue;
+          }
           tmp.setFromDate(start);
           ratio =
               durationService.computeRatio(
