@@ -1,0 +1,9 @@
+---
+title: "Team: fixed the follow and the team menu entry not removed when the last member or a follower is removed from the team form."
+module: axelor-base
+developer: |
+  - `TeamRepository` is now bound to the new `TeamBaseRepository` in axelor-base.
+  - `TeamProjectRepository` now extends `TeamBaseRepository` and is bound on `TeamBaseRepository`
+    instead of `TeamRepository`.
+  - `MailFollowerRepository` is now bound to the new `MailFollowerBaseRepository` in axelor-base,
+    which overrides `unfollow(MailFollower)`.
