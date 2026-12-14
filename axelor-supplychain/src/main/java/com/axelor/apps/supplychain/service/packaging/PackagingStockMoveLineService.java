@@ -20,10 +20,15 @@ package com.axelor.apps.supplychain.service.packaging;
 
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.stock.db.LogisticalForm;
+import com.axelor.meta.CallMethod;
+import java.math.BigDecimal;
 
 public interface PackagingStockMoveLineService {
 
   void updateQtyRemainingToPackage(LogisticalForm logisticalForm) throws AxelorException;
 
   void updateStockMovePackagingInfo(LogisticalForm logisticalForm) throws AxelorException;
+
+  @CallMethod
+  BigDecimal computeQtyRemainingToPackage(Long stockMoveLineId, BigDecimal realQty);
 }
