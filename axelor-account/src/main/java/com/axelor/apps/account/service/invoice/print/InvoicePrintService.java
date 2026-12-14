@@ -133,4 +133,6 @@ public interface InvoicePrintService {
    * @throws AxelorException
    */
   String printInvoices(List<Long> ids) throws IOException, AxelorException;
+
+  void checkPrintingSettings(Invoice invoice) throws AxelorException;
 }

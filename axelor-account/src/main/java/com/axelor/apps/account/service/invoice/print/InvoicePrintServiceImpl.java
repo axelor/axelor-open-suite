@@ -199,6 +199,15 @@ public class InvoicePrintServiceImpl implements InvoicePrintService {
   public File print(
       Invoice invoice, Integer reportType, PrintingTemplate invoicePrintTemplate, String locale)
       throws AxelorException {
+    checkPrintingSettings(invoice);
+    PrintingGenFactoryContext factoryContext =
+        buildPrintingContext(invoice, reportType, invoicePrintTemplate, locale);
+    return printingTemplatePrintService.getPrintFile(
+        invoicePrintTemplate, factoryContext, invoicePrintTemplate.getToAttach());
+  }
+
+  @Override
+  public void checkPrintingSettings(Invoice invoice) throws AxelorException {
     if (invoice.getPrintingSettings() == null) {
       throw new AxelorException(
           TraceBackRepository.CATEGORY_MISSING_FIELD,
@@ -207,10 +216,6 @@ public class InvoicePrintServiceImpl implements InvoicePrintService {
               invoice.getInvoiceId()),
           invoice);
     }
-    PrintingGenFactoryContext factoryContext =
-        buildPrintingContext(invoice, reportType, invoicePrintTemplate, locale);
-    return printingTemplatePrintService.getPrintFile(
-        invoicePrintTemplate, factoryContext, invoicePrintTemplate.getToAttach());
   }
 
   public File printAndSave(
@@ -220,6 +225,7 @@ public class InvoicePrintServiceImpl implements InvoicePrintService {
       String locale,
       boolean toAttach)
       throws AxelorException {
+    checkPrintingSettings(invoice);
     PrintingGenFactoryContext factoryContext =
         buildPrintingContext(invoice, reportType, invoicePrintTemplate, locale);
     File file =
