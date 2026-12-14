@@ -18,15 +18,21 @@
  */
 package com.axelor.apps.project.db.repo;
 
+import com.axelor.apps.base.db.repo.TeamBaseRepository;
+import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.apps.project.db.Project;
 import com.axelor.db.JPA;
+import com.axelor.inject.Beans;
 import com.axelor.team.db.Team;
-import com.axelor.team.db.repo.TeamRepository;
 import java.util.List;
 
-public class TeamProjectRepository extends TeamRepository {
+public class TeamProjectRepository extends TeamBaseRepository {
   @Override
   public Team save(Team team) {
+    if (!Beans.get(AppBaseService.class).isApp("project")) {
+      return super.save(team);
+    }
+
     List<Project> projects =
         JPA.all(Project.class)
             .filter("self.team = :team AND self.synchronize = true")
