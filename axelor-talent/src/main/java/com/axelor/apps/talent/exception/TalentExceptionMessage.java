@@ -34,6 +34,9 @@ public final class TalentExceptionMessage {
   public static final String APPRAISAL_NO_MESSAGE_TEMPLATE = /*$$(*/
       "No message template is configured for appraisals, the appraisal cannot be sent." /*)*/;
 
+  public static final String APPRAISAL_NO_EMAIL_ACCOUNT = /*$$(*/
+      "No email account is configured for sending, the appraisal cannot be sent." /*)*/;
+
   public static final String APPRAISALS_NOT_SENT = /*$$(*/
       "The appraisals of the following employees were not sent because they have no email address on the contact partner: %s" /*)*/;
 }
