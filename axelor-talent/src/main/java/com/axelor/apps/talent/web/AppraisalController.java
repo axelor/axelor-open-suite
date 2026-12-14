@@ -52,6 +52,13 @@ public class AppraisalController {
 
       Beans.get(AppraisalService.class).send(appraisal);
 
+      if (appraisal.getStatusSelect() != AppraisalRepository.STATUS_SENT) {
+        response.setInfo(
+            String.format(
+                I18n.get(TalentExceptionMessage.APPRAISALS_NOT_SENT),
+                appraisal.getEmployee().getName()));
+      }
+
       response.setReload(true);
     } catch (Exception e) {
       TraceBackService.trace(response, e);
