@@ -105,7 +105,9 @@ public class ContractRepository extends AbstractContractRepository {
     try {
       String seq =
           sequenceService.getSequenceNumber(
-              type == 1 ? CUSTOMER_CONTRACT_SEQUENCE : SUPPLIER_CONTRACT_SEQUENCE,
+              type == CUSTOMER_CONTRACT || type == YEB_CUSTOMER_CONTRACT
+                  ? CUSTOMER_CONTRACT_SEQUENCE
+                  : SUPPLIER_CONTRACT_SEQUENCE,
               company,
               Contract.class,
               "contractId",
