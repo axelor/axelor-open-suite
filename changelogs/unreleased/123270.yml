@@ -1,0 +1,3 @@
+---
+title: "Contract batch: fixed the invoicing batch invoicing archived contracts that are not shown in the concerned contracts."
+module: axelor-contract
