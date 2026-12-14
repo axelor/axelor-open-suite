@@ -1,0 +1,3 @@
+---
+title: "Interco: fixed the quantity to produce on sale orders generated from an intercompany purchase order, so that 'Generate production order' now creates the manufacturing orders."
+module: axelor-production
