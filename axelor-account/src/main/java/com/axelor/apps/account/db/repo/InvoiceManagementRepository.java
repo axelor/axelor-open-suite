@@ -43,6 +43,7 @@ public class InvoiceManagementRepository extends InvoiceRepository {
     try {
       Invoice copy = super.copy(entity, deep);
       InvoiceToolService.resetInvoiceStatusOnCopy(copy);
+      copy.setInvoiceCategorySelect(null);
       return copy;
     } catch (Exception e) {
       throw new PersistenceException(e);
