@@ -74,6 +74,7 @@ import com.axelor.apps.production.service.BomLineCreationServiceImpl;
 import com.axelor.apps.production.service.BomTreeRemoveService;
 import com.axelor.apps.production.service.BomTreeRemoveServiceImpl;
 import com.axelor.apps.production.service.ControlEntryProductionServiceImpl;
+import com.axelor.apps.production.service.IntercoProductionServiceImpl;
 import com.axelor.apps.production.service.ManufOrderMessageService;
 import com.axelor.apps.production.service.ManufOrderMessageServiceImpl;
 import com.axelor.apps.production.service.MpsChargeService;
@@ -342,6 +343,7 @@ import com.axelor.apps.supplychain.service.DepRateCalculationProductService;
 import com.axelor.apps.supplychain.service.DepRateCalculationProductServiceImpl;
 import com.axelor.apps.supplychain.service.DepRateCalculationService;
 import com.axelor.apps.supplychain.service.DepRateCalculationServiceImpl;
+import com.axelor.apps.supplychain.service.IntercoServiceImpl;
 import com.axelor.apps.supplychain.service.MrpLineServiceImpl;
 import com.axelor.apps.supplychain.service.MrpServiceImpl;
 import com.axelor.apps.supplychain.service.ProductStockLocationServiceImpl;
@@ -584,5 +586,6 @@ public class ProductionModule extends AxelorModule {
     bind(ManufOrderComputeService.class).to(ManufOrderComputeServiceImpl.class);
     bind(ManufOrderStockLocationQueryService.class)
         .to(ManufOrderStockLocationQueryServiceImpl.class);
+    bind(IntercoServiceImpl.class).to(IntercoProductionServiceImpl.class);
   }
 }
