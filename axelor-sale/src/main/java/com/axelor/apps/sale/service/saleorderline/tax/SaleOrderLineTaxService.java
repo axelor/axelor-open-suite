@@ -29,5 +29,6 @@ public interface SaleOrderLineTaxService {
   Set<TaxLine> getTaxLineSet(SaleOrder saleOrder, SaleOrderLine saleOrderLine)
       throws AxelorException;
 
-  Map<String, Object> setTaxEquiv(SaleOrder saleOrder, SaleOrderLine saleOrderLine);
+  Map<String, Object> setTaxEquiv(SaleOrder saleOrder, SaleOrderLine saleOrderLine)
+      throws AxelorException;
 }
