@@ -17,7 +17,7 @@
 
     <string name="comments" title="Comments" large="true"/>
 
-    <date name="estimatedDelivDate" title="Estim. delivery date"/>
+    <date name="estimatedDelivDate" title="Estim. receipt date"/>
 
     <integer name="stateSelect" title="State"
       selection="isuppliermanagement.purchase.order.supplier.line.state.select" initParam="true"/>
