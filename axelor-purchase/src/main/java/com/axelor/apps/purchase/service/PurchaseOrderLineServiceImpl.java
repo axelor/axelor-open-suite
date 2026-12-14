@@ -21,6 +21,7 @@ package com.axelor.apps.purchase.service;
 import com.axelor.apps.account.db.FiscalPosition;
 import com.axelor.apps.account.db.TaxEquiv;
 import com.axelor.apps.account.db.TaxLine;
+import com.axelor.apps.account.db.VatExemptionReason;
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Currency;
@@ -660,8 +661,8 @@ public class PurchaseOrderLineServiceImpl implements PurchaseOrderLineService {
 
     for (PurchaseOrderLine purchaseOrderLine : purchaseOrderLineList) {
 
-      // Skip line update if product is not filled
       if (purchaseOrderLine.getProduct() == null) {
+        updateLineWithoutProduct(purchaseOrder, purchaseOrderLine);
         continue;
       }
 
@@ -708,15 +709,52 @@ public class PurchaseOrderLineServiceImpl implements PurchaseOrderLineService {
     return purchaseOrderLineList;
   }
 
+  @SuppressWarnings("unchecked")
+  protected void updateLineWithoutProduct(
+      PurchaseOrder purchaseOrder, PurchaseOrderLine purchaseOrderLine) throws AxelorException {
+    if (CollectionUtils.isEmpty(purchaseOrderLine.getTaxLineSet())) {
+      return;
+    }
+    Map<String, Object> valuesMap = recomputeTax(purchaseOrder, purchaseOrderLine);
+    Set<TaxLine> taxLineSet = (Set<TaxLine>) valuesMap.get("taxLineSet");
+    purchaseOrderLine.setTaxLineSet(taxLineSet);
+    purchaseOrderLine.setTaxEquiv((TaxEquiv) valuesMap.get("taxEquiv"));
+    purchaseOrderLine.setVatExemptionReason(
+        (VatExemptionReason) valuesMap.get("vatExemptionReason"));
+    purchaseOrderLine.setInTaxTotal(
+        currencyScaleService.getScaledValue(
+            purchaseOrder,
+            taxRateService.convertUnitPrice(
+                false,
+                taxLineSet,
+                purchaseOrderLine.getExTaxTotal(),
+                appBaseService.getNbDecimalDigitForUnitPrice())));
+    purchaseOrderLine.setCompanyInTaxTotal(
+        currencyScaleService.getCompanyScaledValue(
+            purchaseOrder,
+            taxRateService.convertUnitPrice(
+                false,
+                taxLineSet,
+                purchaseOrderLine.getCompanyExTaxTotal(),
+                appBaseService.getNbDecimalDigitForUnitPrice())));
+    purchaseOrderLine.setInTaxPrice(
+        taxRateService.convertUnitPrice(
+            false,
+            taxLineSet,
+            purchaseOrderLine.getPrice(),
+            appBaseService.getNbDecimalDigitForUnitPrice()));
+  }
+
   @Override
   public Map<String, Object> recomputeTax(
       PurchaseOrder purchaseOrder, PurchaseOrderLine purchaseOrderLine) throws AxelorException {
-    Set<TaxLine> taxLineSet = purchaseOrderLine.getTaxLineSet();
+    Set<TaxLine> taxLineSet = getTaxLineSetBeforeTaxEquiv(purchaseOrder, purchaseOrderLine);
     TaxEquiv taxEquiv = null;
     FiscalPosition fiscalPosition = purchaseOrder.getFiscalPosition();
 
     Map<String, Object> valuesMap = new HashMap<>();
     if (fiscalPosition == null || CollectionUtils.isEmpty(taxLineSet)) {
+      valuesMap.put("taxLineSet", taxLineSet);
       valuesMap.put("taxEquiv", taxEquiv);
       valuesMap.put("vatExemptionReason", null);
       return valuesMap;
@@ -733,6 +771,18 @@ public class PurchaseOrderLineServiceImpl implements PurchaseOrderLineService {
         orderLineTaxService.resolveVatExemptionReason(
             fiscalPosition, taxEquiv, purchaseOrder.getSupplierPartner()));
     return valuesMap;
+  }
+
+  protected Set<TaxLine> getTaxLineSetBeforeTaxEquiv(
+      PurchaseOrder purchaseOrder, PurchaseOrderLine purchaseOrderLine) throws AxelorException {
+    Set<TaxLine> taxLineSet = purchaseOrderLine.getTaxLineSet();
+    TaxEquiv taxEquiv = purchaseOrderLine.getTaxEquiv();
+    if (taxEquiv == null
+        || CollectionUtils.isEmpty(taxEquiv.getFromTaxSet())
+        || !taxService.getTaxSet(taxLineSet).equals(taxEquiv.getToTaxSet())) {
+      return taxLineSet;
+    }
+    return taxService.getTaxLineSet(taxEquiv.getFromTaxSet(), purchaseOrder.getOrderDate());
   }
 
   @Override

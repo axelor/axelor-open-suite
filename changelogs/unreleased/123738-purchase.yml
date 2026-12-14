@@ -1,0 +1,3 @@
+---
+title: "Purchase order: fixed the fiscal position tax equivalence not applied to lines without product when the fiscal position changes."
+module: axelor-purchase
