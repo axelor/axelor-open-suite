@@ -134,6 +134,7 @@ public class BatchDoubtfulCustomer extends PreviewBatch {
 
     for (long id : this.recordIdList) {
       MoveLine moveLine = moveLineRepo.find(id);
+      doubtfulCustomerAccount = accountRepo.find(doubtfulCustomerAccount.getId());
       Move move = moveLine.getMove();
       Pair<Integer, Boolean> pair = moveLineMap.get(id);
       String debtPassReason = this.getDebtPassReason(company.getAccountConfig(), pair.getLeft());
@@ -174,6 +175,7 @@ public class BatchDoubtfulCustomer extends PreviewBatch {
 
     for (Long id : moveLineIdList) {
       MoveLine moveLine = moveLineRepo.find(id);
+      doubtfulCustomerAccount = accountRepo.find(doubtfulCustomerAccount.getId());
       Move move = moveLine.getMove();
       Invoice invoice = isReject ? moveLine.getInvoiceReject() : move.getInvoice();
       String invoiceId =
@@ -204,8 +206,6 @@ public class BatchDoubtfulCustomer extends PreviewBatch {
       } finally {
         if (i % 10 == 0) {
           JPA.clear();
-
-          doubtfulCustomerAccount = accountRepo.find(doubtfulCustomerAccount.getId());
         }
       }
     }
