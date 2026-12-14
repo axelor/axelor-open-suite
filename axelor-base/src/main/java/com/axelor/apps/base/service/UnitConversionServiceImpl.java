@@ -293,6 +293,10 @@ public class UnitConversionServiceImpl implements UnitConversionService {
             .collect(Collectors.joining("::"));
   }
 
+  public static void invalidateUnitConversionCache() {
+    unitConversionCache.invalidateAll();
+  }
+
   @Override
   public BigDecimal convertWithAutoFlushFalse(
       Unit startUnit, Unit endUnit, BigDecimal value, int scale, Product product)
