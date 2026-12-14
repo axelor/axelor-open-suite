@@ -64,7 +64,7 @@ public class BatchContractInvoicing extends BatchStrategy {
 
     StringBuilder filter =
         new StringBuilder(
-            "SELECT array_to_string(array_agg(self.id), ',') "
+            "SELECT array_to_string(array_agg(self.id ORDER BY self.id), ',') "
                 + "FROM contract_contract as self "
                 + "WHERE self.is_invoicing_management IS TRUE "
                 + "AND self.invoicing_date <= :invoicingDate "
