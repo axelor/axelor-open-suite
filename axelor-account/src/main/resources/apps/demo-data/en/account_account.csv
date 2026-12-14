@@ -857,9 +857,9 @@
 856;701200;701000;"Finished goods (or group) B";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
 857;702000;70;"Sales of intermediate products";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
 858;703000;70;"Sales of residual products";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
-859;704000;70;"Works";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
-860;704100;704000;"Class work (or activity) A";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
-861;704200;704000;"Class work (or activity) B";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
+859;704000;70;"Works";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
+860;704100;704000;"Class work (or activity) A";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
+861;704200;704000;"Class work (or activity) B";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
 862;705000;70;"Studies";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
 863;706000;70;"Services";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
 864;707000;70;"Merchandise Sales";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
@@ -869,9 +869,9 @@
 868;707300;707000;"Goods for export";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
 869;708000;70;"Revenue from auxiliary activities";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
 870;708100;708000;"Income from services operated in the interests of staff";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
-871;708200;708000;"Commission and brokerage";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
-872;708300;708000;"Various rentals";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
-873;708400;708000;"Provision of staff charged";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
+871;708200;708000;"Commission and brokerage";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
+872;708300;708000;"Various rentals";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
+873;708400;708000;"Provision of staff charged";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";2
 874;708500;708000;"Transportation and incidental costs charged";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
 875;708600;708000;"Bonus on occasions of returnable packaging";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
 876;708700;708000;"Bonuses and premiums obtained from customers on sale";"income";;1;;;"true";"true";1;"NDAS";"N_C";1;"true";"false";"false";1
