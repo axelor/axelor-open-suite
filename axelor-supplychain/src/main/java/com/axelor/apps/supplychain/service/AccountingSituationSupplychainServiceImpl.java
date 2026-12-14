@@ -127,6 +127,7 @@ public class AccountingSituationSupplychainServiceImpl extends AccountingSituati
                   "self.invoice.company = :company"
                       + " AND self.invoice.partner = :partner"
                       + " AND self.statusSelect = :validated"
+                      + " AND self.move IS NULL"
                       + " AND self.typeSelect != :imputation")
               .bind("company", company)
               .bind("partner", accountingSituation.getPartner())
