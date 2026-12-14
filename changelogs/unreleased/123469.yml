@@ -1,0 +1,55 @@
+---
+title: "Logistical form: fixed the quantity remaining to package of delivery lines after a change of real quantity or the removal of a packaging."
+module: axelor-supplychain
+developer: |
+  Added `computeQtyRemainingToPackage(Long, BigDecimal)` to `PackagingStockMoveLineService`.
+
+  Packagings removed with the delete icon of a logistical form were only detached from it and stayed
+  in the database with their sub-packagings and lines, still counted as packaged on their delivery
+  lines. The following script deletes the top-level packagings without logistical form or sale order
+  whose deliveries are all on a logistical form, with their sub-packagings and lines, and recomputes
+  the quantity remaining to package of the delivery lines concerned. Please check data before
+  applying.
+
+  ```sql
+  WITH RECURSIVE orphan_packaging AS (
+    SELECT p.id
+    FROM supplychain_packaging p
+    WHERE p.parent_packaging IS NULL
+      AND p.logistical_form IS NULL
+      AND p.sale_order IS NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM supplychain_packaging_stock_move_set s
+        JOIN stock_stock_move sm ON sm.id = s.stock_move_set
+        WHERE s.supplychain_packaging = p.id
+          AND sm.logistical_form IS NULL)
+    UNION ALL
+    SELECT child.id
+    FROM supplychain_packaging child
+    JOIN orphan_packaging parent ON child.parent_packaging = parent.id
+  ),
+  updated_stock_move_line AS (
+    UPDATE stock_stock_move_line sml
+    SET qty_remaining_to_package = sml.real_qty - COALESCE(
+          (SELECT SUM(pl.qty)
+           FROM supplychain_packaging_line pl
+           WHERE pl.stock_move_line = sml.id
+             AND NOT EXISTS (SELECT 1 FROM orphan_packaging o WHERE o.id = pl.packaging)), 0),
+        version = sml.version + 1
+    WHERE sml.id IN (
+      SELECT pl.stock_move_line
+      FROM supplychain_packaging_line pl
+      JOIN orphan_packaging o ON o.id = pl.packaging)
+  ),
+  deleted_packaging_line AS (
+    DELETE FROM supplychain_packaging_line
+    WHERE packaging IN (SELECT id FROM orphan_packaging)
+  ),
+  deleted_stock_move_link AS (
+    DELETE FROM supplychain_packaging_stock_move_set
+    WHERE supplychain_packaging IN (SELECT id FROM orphan_packaging)
+  )
+  DELETE FROM supplychain_packaging
+  WHERE id IN (SELECT id FROM orphan_packaging);
+  ```

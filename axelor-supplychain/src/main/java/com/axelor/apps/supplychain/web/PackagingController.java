@@ -25,6 +25,7 @@ import com.axelor.apps.stock.db.repo.StockMoveLineRepository;
 import com.axelor.apps.supplychain.db.Packaging;
 import com.axelor.apps.supplychain.db.repo.PackagingRepository;
 import com.axelor.apps.supplychain.exception.SupplychainExceptionMessage;
+import com.axelor.apps.supplychain.service.packaging.PackagingDeleteService;
 import com.axelor.apps.supplychain.service.packaging.PackagingLineCreationService;
 import com.axelor.apps.supplychain.service.packaging.PackagingMassService;
 import com.axelor.apps.supplychain.service.packaging.PackagingService;
@@ -122,6 +123,9 @@ public class PackagingController {
         packagingIds.stream()
             .map(id -> packagingRepository.find(id.longValue()))
             .collect(Collectors.toList());
-    Beans.get(PackagingService.class).removePackagings(packagingList);
+    PackagingDeleteService packagingDeleteService = Beans.get(PackagingDeleteService.class);
+    packagingList.stream()
+        .filter(packaging -> packaging.getParentPackaging() == null)
+        .forEach(packagingDeleteService::deletePackaging);
   }
 }
