@@ -27,6 +27,7 @@ import com.axelor.apps.account.db.Move;
 import com.axelor.apps.account.db.MoveLine;
 import com.axelor.apps.account.db.repo.AccountRepository;
 import com.axelor.apps.account.db.repo.AccountTypeRepository;
+import com.axelor.apps.account.db.repo.InvoiceRepository;
 import com.axelor.apps.account.db.repo.MoveRepository;
 import com.axelor.apps.account.service.config.AccountConfigService;
 import com.axelor.apps.base.AxelorException;
@@ -62,6 +63,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -138,6 +140,9 @@ public class BudgetServiceImpl implements BudgetService {
                   SaleOrderRepository.STATUS_CANCELED,
                   SaleOrderRepository.STATUS_DRAFT_QUOTATION)
               .fetch();
+      Map<PurchaseOrderLine, Map<Budget, BigDecimal>> remainingAmountPerPurchaseOrderLine =
+          new HashMap<>();
+      Map<SaleOrderLine, Map<Budget, BigDecimal>> remainingAmountPerSaleOrderLine = new HashMap<>();
       for (BudgetDistribution budgetDistribution : budgetDistributionList) {
         LocalDate orderDate = null;
         BigDecimal amountInvoiced = BigDecimal.ZERO;
@@ -162,6 +167,14 @@ public class BudgetServiceImpl implements BudgetService {
               purchaseOrder.getStatusSelect() == PurchaseOrderRepository.STATUS_CANCELED
                   ? budgetDistribution.getAmount().negate()
                   : budgetDistribution.getAmount();
+          if (amountInvoiced.signum() != 0) {
+            amount =
+                getRemainingCommittedAmount(
+                    remainingAmountPerPurchaseOrderLine.computeIfAbsent(
+                        purchaseOrderLine, this::getRemainingCommittedAmountPerBudget),
+                    budget,
+                    amount);
+          }
 
         } else if (saleOrderLine != null && saleOrderLine.getSaleOrder() != null) {
           SaleOrder saleOrder = saleOrderLine.getSaleOrder();
@@ -180,9 +193,17 @@ public class BudgetServiceImpl implements BudgetService {
               saleOrder.getStatusSelect() == SaleOrderRepository.STATUS_CANCELED
                   ? budgetDistribution.getAmount().negate()
                   : budgetDistribution.getAmount();
+          if (amountInvoiced.signum() != 0) {
+            amount =
+                getRemainingCommittedAmount(
+                    remainingAmountPerSaleOrderLine.computeIfAbsent(
+                        saleOrderLine, this::getRemainingCommittedAmountPerBudget),
+                    budget,
+                    amount);
+          }
         }
         budgetLineComputeService.updateBudgetLineAmountsOnOrder(
-            amountInvoiced, budget, amount, budgetFromDate, budgetToDate, orderDate);
+            BigDecimal.ZERO, budget, amount, budgetFromDate, budgetToDate, orderDate);
       }
     }
 
@@ -1019,5 +1040,74 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     budgetRepository.save(optBudget);
+  }
+
+  protected BigDecimal getRemainingCommittedAmount(
+      Map<Budget, BigDecimal> remainingAmountPerBudget, Budget budget, BigDecimal amount) {
+    BigDecimal remainingAmount = remainingAmountPerBudget.getOrDefault(budget, BigDecimal.ZERO);
+    BigDecimal committedAmount = amount.min(remainingAmount).max(BigDecimal.ZERO);
+    remainingAmountPerBudget.put(budget, remainingAmount.subtract(committedAmount));
+    return committedAmount;
+  }
+
+  protected Map<Budget, BigDecimal> getRemainingCommittedAmountPerBudget(
+      PurchaseOrderLine purchaseOrderLine) {
+    return computeRemainingCommittedAmountPerBudget(
+        purchaseOrderLine.getBudgetDistributionList(),
+        budgetDistributionRepository
+            .all()
+            .filter(
+                "self.invoiceLine.purchaseOrderLine = :purchaseOrderLine"
+                    + " AND self.invoiceLine.invoice.statusSelect = :ventilated")
+            .bind("purchaseOrderLine", purchaseOrderLine)
+            .bind("ventilated", InvoiceRepository.STATUS_VENTILATED)
+            .fetch());
+  }
+
+  protected Map<Budget, BigDecimal> getRemainingCommittedAmountPerBudget(
+      SaleOrderLine saleOrderLine) {
+    return computeRemainingCommittedAmountPerBudget(
+        saleOrderLine.getBudgetDistributionList(),
+        budgetDistributionRepository
+            .all()
+            .filter(
+                "self.invoiceLine.saleOrderLine = :saleOrderLine"
+                    + " AND self.invoiceLine.invoice.statusSelect = :ventilated")
+            .bind("saleOrderLine", saleOrderLine)
+            .bind("ventilated", InvoiceRepository.STATUS_VENTILATED)
+            .fetch());
+  }
+
+  protected Map<Budget, BigDecimal> computeRemainingCommittedAmountPerBudget(
+      List<BudgetDistribution> orderLineBudgetDistributionList,
+      List<BudgetDistribution> ventilatedBudgetDistributionList) {
+    Map<Budget, BigDecimal> remainingAmountPerBudget = new HashMap<>();
+    if (CollectionUtils.isEmpty(orderLineBudgetDistributionList)) {
+      return remainingAmountPerBudget;
+    }
+    for (BudgetDistribution orderLineBudgetDistribution : orderLineBudgetDistributionList) {
+      budgetToolsService.fillAmountPerBudgetMap(
+          orderLineBudgetDistribution.getBudget(),
+          orderLineBudgetDistribution.getAmount(),
+          remainingAmountPerBudget);
+    }
+    for (BudgetDistribution ventilatedBudgetDistribution : ventilatedBudgetDistributionList) {
+      remainingAmountPerBudget.computeIfPresent(
+          ventilatedBudgetDistribution.getBudget(),
+          (budget, remainingAmount) ->
+              remainingAmount.subtract(getSignedAmount(ventilatedBudgetDistribution)));
+    }
+    remainingAmountPerBudget.replaceAll((budget, amount) -> amount.max(BigDecimal.ZERO));
+    return remainingAmountPerBudget;
+  }
+
+  protected BigDecimal getSignedAmount(BudgetDistribution ventilatedBudgetDistribution) {
+    BigDecimal absoluteAmount = ventilatedBudgetDistribution.getAmount().abs();
+    int operationTypeSelect =
+        ventilatedBudgetDistribution.getInvoiceLine().getInvoice().getOperationTypeSelect();
+    return operationTypeSelect == InvoiceRepository.OPERATION_TYPE_SUPPLIER_REFUND
+            || operationTypeSelect == InvoiceRepository.OPERATION_TYPE_CLIENT_REFUND
+        ? absoluteAmount.negate()
+        : absoluteAmount;
   }
 }
