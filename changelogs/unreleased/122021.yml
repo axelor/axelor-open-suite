@@ -1,0 +1,15 @@
+---
+title: "Invoice: compute the invoice category for all invoice types, allow it to be filled from draft status, keep it when already filled and check it on server side at ventilation when printed."
+module: axelor-account
+developer: |
+  - Removed `InvoiceCategoryServiceImpl#isInvoiceCategoryApplicable`.
+  - Removed the action `action-invoice-validate-check-invoice-category`, replaced by
+    `InvoiceServiceImpl#checkInvoiceCategory` called in `ventilate`.
+
+  ```sql
+  -- 1 = Draft: the invoice category will be computed at validation
+  UPDATE account_invoice SET invoice_category_select = NULL
+  WHERE status_select = 1 AND invoice_category_select IS NOT NULL;
+
+  DELETE FROM meta_action WHERE name = 'action-invoice-validate-check-invoice-category';
+  ```
