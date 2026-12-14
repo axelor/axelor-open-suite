@@ -1,12 +1,12 @@
 "name";"code";"exportCustomsDeclaration";"carriageToPortOfExport";"unloadingOfTruckInPortOfExport";"loadingInPortOfExport";"carriageToPortOfImport";"insurance";"unloadingInPortOfImport";"loadingOnTruckInPortOfImport";"carriageToPlaceOfDestination";"importCustomsClearance";"importDutiesAndTaxes"
-"Sortie d’usine";"ENU";1;1;1;1;1;1;1;1;1;1;1
-"Franco transporteur";"FCT";2;2;1;1;1;1;1;1;1;1;1
-"Franco le long du navire";"FLB";2;2;2;1;1;1;1;1;1;1;1
-"Chargé à bord";"CAB";2;2;2;2;1;1;1;1;1;1;1
-"Port payé jusqu’à";"POP";2;2;2;2;2;1;3;3;2;1;1
-"Coût et fret";"CFR";2;2;2;2;2;1;3;1;1;1;1
-"Coût assurance et fret";"CAF";2;2;2;2;2;2;3;1;1;1;1
-"Port payé assurance comprise jusqu’à";"PAP";2;2;2;2;2;2;3;3;2;1;1
-"Rendu au terminal";"RPD";2;2;2;2;2;3;2;1;1;1;1
-"Rendu au lieu de destination";"RLD";2;2;2;2;2;3;2;2;2;1;1
-"Rendu droits acquittés";"RDA";2;2;2;2;2;3;2;2;2;2;2
+"Ex Works… named place of delivery";"EXW";1;1;1;1;1;1;1;1;1;1;1
+"Free Carrier… named place of delivery";"FCA";2;2;1;1;1;1;1;1;1;1;1
+"Free Alongside Ship… named port of shipment";"FAS";2;2;2;1;1;1;1;1;1;1;1
+"Free on Board… named port of shipment";"FOB";2;2;2;2;1;1;1;1;1;1;1
+"Carriage Paid To… named place of destination";"CPT";2;2;2;2;2;1;3;3;2;1;1
+"Cost and Freight… named port of destination";"CFR";2;2;2;2;2;1;3;1;1;1;1
+"Cost Insurance and Freight… named port of destination";"CIF";2;2;2;2;2;2;3;1;1;1;1
+"Carriage and Insurance Paid To… named place of destination";"CIP";2;2;2;2;2;2;3;3;2;1;1
+"Delivered at Place Unloaded… named place of destination";"DPU";2;2;2;2;2;3;2;2;2;1;1
+"Delivered at Place… named place of destination";"DAP";2;2;2;2;2;3;2;2;2;1;1
+"Delivered Duty Paid… named place of destination";"DDP";2;2;2;2;2;3;2;2;2;2;2
