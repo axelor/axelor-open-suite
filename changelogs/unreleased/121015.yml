@@ -1,0 +1,3 @@
+---
+title: "Appraisal: fixed sending an appraisal without any warning when no email could be sent."
+module: axelor-talent

@@ -39,6 +39,7 @@ import jakarta.inject.Inject;
 import jakarta.mail.MessagingException;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -66,6 +67,16 @@ public class AppraisalServiceImpl implements AppraisalService {
       mailFollowerRepo.follow(appraisal, user);
     }
 
+    if (sendEmail(appraisal).isPresent()) {
+      markAsSent(appraisal);
+    }
+  }
+
+  protected Optional<Message> sendEmail(Appraisal appraisal)
+      throws AxelorException, ClassNotFoundException, MessagingException {
+
+    Employee employee = appraisal.getEmployee();
+
     Template template =
         templateRepo
             .all()
@@ -82,13 +93,23 @@ public class AppraisalServiceImpl implements AppraisalService {
       email = employee.getContactPartner().getEmailAddress();
     }
 
-    if (email != null) {
-      Message message = templateMessageService.generateMessage(appraisal, template);
-      message.addToEmailAddressSetItem(email);
-      messageService.sendByEmail(message);
-      appraisal.setStatusSelect(AppraisalRepository.STATUS_SENT);
-      appraisalRepo.save(appraisal);
+    if (email == null) {
+      return Optional.empty();
     }
+
+    Message message = templateMessageService.generateMessage(appraisal, template);
+    if (message.getMailAccount() == null) {
+      throw new AxelorException(
+          TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
+          I18n.get(TalentExceptionMessage.APPRAISAL_NO_EMAIL_ACCOUNT));
+    }
+    message.addToEmailAddressSetItem(email);
+    return Optional.of(messageService.sendByEmail(message));
+  }
+
+  protected void markAsSent(Appraisal appraisal) {
+    appraisal.setStatusSelect(AppraisalRepository.STATUS_SENT);
+    appraisalRepo.save(appraisal);
   }
 
   @Transactional
