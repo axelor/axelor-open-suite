@@ -270,6 +270,7 @@ public class PurchaseOrderLineServiceImpl implements PurchaseOrderLineService {
       throws AxelorException {
     Product product = line.getProduct();
     BigDecimal oldPrice = line.getPrice();
+    BigDecimal oldInTaxPrice = line.getInTaxPrice();
 
     Set<TaxLine> taxLineSet = getTaxLineSet(purchaseOrder, line);
     line.setTaxLineSet(taxLineSet);
@@ -338,11 +339,19 @@ public class PurchaseOrderLineServiceImpl implements PurchaseOrderLineService {
       line.setDiscountTypeSelect((Integer) discounts.get("discountTypeSelect"));
     }
     if (line.getEnableFreezeFields()) {
-      line.setPrice(oldPrice);
+      boolean inAti = purchaseOrder.getInAti();
+      BigDecimal frozenPrice = inAti ? oldInTaxPrice : oldPrice;
+      BigDecimal convertedPrice =
+          frozenPrice == null
+              ? null
+              : taxRateService.convertUnitPrice(
+                  inAti, taxLineSet, frozenPrice, appBaseService.getNbDecimalDigitForUnitPrice());
+      line.setPrice(inAti ? convertedPrice : frozenPrice);
+      line.setInTaxPrice(inAti ? frozenPrice : convertedPrice);
     } else {
       line.setPrice(price);
+      line.setInTaxPrice(inTaxPrice);
     }
-    line.setInTaxPrice(inTaxPrice);
 
     line.setMaxPurchasePrice(getPurchaseMaxPrice(purchaseOrder, line));
     return line;
@@ -354,12 +363,12 @@ public class PurchaseOrderLineServiceImpl implements PurchaseOrderLineService {
       line.setQty(BigDecimal.ZERO);
       line.setPrice(null);
       line.setProductName(null);
+      line.setInTaxPrice(null);
     }
     line.setTaxLineSet(Sets.newHashSet());
     line.setUnit(null);
     line.setDiscountAmount(null);
     line.setDiscountTypeSelect(PriceListLineRepository.AMOUNT_TYPE_NONE);
-    line.setInTaxPrice(null);
     line.setMaxPurchasePrice(null);
     line.setExTaxTotal(null);
     line.setInTaxTotal(null);
