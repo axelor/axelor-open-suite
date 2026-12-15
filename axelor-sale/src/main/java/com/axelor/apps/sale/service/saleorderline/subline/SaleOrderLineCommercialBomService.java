@@ -22,6 +22,7 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.sale.db.SaleOrder;
 import com.axelor.apps.sale.db.SaleOrderLine;
 import java.util.List;
+import java.util.Map;
 
 public interface SaleOrderLineCommercialBomService {
 
@@ -35,4 +36,7 @@ public interface SaleOrderLineCommercialBomService {
    */
   List<SaleOrderLine> createSubLinesFromCommercialBom(
       SaleOrderLine saleOrderLine, SaleOrder saleOrder) throws AxelorException;
+
+  Map<String, Object> computeLineAndSubLinesFromProduct(
+      SaleOrder saleOrder, SaleOrderLine saleOrderLine) throws AxelorException;
 }

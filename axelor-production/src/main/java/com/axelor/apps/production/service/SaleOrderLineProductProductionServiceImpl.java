@@ -67,6 +67,7 @@ public class SaleOrderLineProductProductionServiceImpl
   protected final SolBomUpdateService solBomUpdateService;
   protected final SolDetailsBomUpdateService solDetailsBomUpdateService;
   protected final SaleOrderLineDetailsProdProcessService saleOrderLineDetailsProdProcessService;
+  protected final BillOfMaterialCheckService billOfMaterialCheckService;
 
   @Inject
   public SaleOrderLineProductProductionServiceImpl(
@@ -95,7 +96,8 @@ public class SaleOrderLineProductProductionServiceImpl
       SolDetailsBomUpdateService solDetailsBomUpdateService,
       SaleOrderLineDetailsProdProcessService saleOrderLineDetailsProdProcessService,
       PublicHolidayService publicHolidayService,
-      OrderLineTaxService orderLineTaxService) {
+      OrderLineTaxService orderLineTaxService,
+      BillOfMaterialCheckService billOfMaterialCheckService) {
     super(
         appSaleService,
         appBaseService,
@@ -123,6 +125,7 @@ public class SaleOrderLineProductProductionServiceImpl
     this.solBomUpdateService = solBomUpdateService;
     this.solDetailsBomUpdateService = solDetailsBomUpdateService;
     this.saleOrderLineDetailsProdProcessService = saleOrderLineDetailsProdProcessService;
+    this.billOfMaterialCheckService = billOfMaterialCheckService;
   }
 
   @Override
@@ -152,6 +155,12 @@ public class SaleOrderLineProductProductionServiceImpl
       if (product != null) {
         BillOfMaterial oldBillOfMaterial = saleOrderLine.getBillOfMaterial();
         BillOfMaterial billOfMaterial = getBillOfMaterial(saleOrderLine, product);
+        boolean isEditableTree =
+            appSaleService.getAppSale().getListDisplayTypeSelect()
+                == AppSaleRepository.APP_SALE_LINE_DISPLAY_TYPE_MULTI;
+        if (billOfMaterial != null && isEditableTree) {
+          billOfMaterialCheckService.checkNoCommercialBom(product);
+        }
         saleOrderLine.setBillOfMaterial(billOfMaterial);
 
         generateLines(saleOrderLine, saleOrder, oldBillOfMaterial != null);

@@ -29,6 +29,7 @@ import com.axelor.studio.db.repo.AppSaleRepository;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.apache.commons.collections.CollectionUtils;
 
 public class SaleOrderLineCommercialBomServiceImpl implements SaleOrderLineCommercialBomService {
@@ -60,6 +61,28 @@ public class SaleOrderLineCommercialBomServiceImpl implements SaleOrderLineComme
     }
     return mapBomListToSubLines(
         saleOrderLine.getProduct().getCommercialBomList(), saleOrderLine, saleOrder);
+  }
+
+  @Override
+  public Map<String, Object> computeLineAndSubLinesFromProduct(
+      SaleOrder saleOrder, SaleOrderLine saleOrderLine) throws AxelorException {
+    saleOrderLine.clearSubSaleOrderLineList();
+    Map<String, Object> saleOrderLineMap =
+        saleOrderLineOnProductChangeService.computeLineFromProduct(saleOrder, saleOrderLine);
+    putCommercialBomSubLines(saleOrderLineMap, saleOrderLine, saleOrder);
+    return saleOrderLineMap;
+  }
+
+  protected void putCommercialBomSubLines(
+      Map<String, Object> saleOrderLineMap, SaleOrderLine saleOrderLine, SaleOrder saleOrder)
+      throws AxelorException {
+    List<SaleOrderLine> commercialBomSubLines =
+        createSubLinesFromCommercialBom(saleOrderLine, saleOrder);
+    boolean hasCommercialBomSubLines = !commercialBomSubLines.isEmpty();
+    boolean subLinesComputedOnProductChange = saleOrderLineMap.containsKey("subSaleOrderLineList");
+    if (hasCommercialBomSubLines || !subLinesComputedOnProductChange) {
+      saleOrderLineMap.put("subSaleOrderLineList", commercialBomSubLines);
+    }
   }
 
   protected List<SaleOrderLine> mapBomListToSubLines(

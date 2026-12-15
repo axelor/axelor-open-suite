@@ -18,11 +18,13 @@
  */
 package com.axelor.apps.production.web;
 
+import com.axelor.apps.base.ResponseMessageType;
 import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.db.repo.ProductRepository;
 import com.axelor.apps.base.service.exception.TraceBackService;
 import com.axelor.apps.production.db.BillOfMaterialImportLine;
 import com.axelor.apps.production.db.TempBomTree;
+import com.axelor.apps.production.service.BillOfMaterialCheckService;
 import com.axelor.apps.production.service.BillOfMaterialService;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
@@ -65,6 +67,15 @@ public class ProductController {
       response.setValue("productTypeSelect", ProductRepository.PRODUCT_TYPE_STORABLE);
       response.setValue(
           "createdFromBOMImportId", billOfMaterialImportLine.getBillOfMaterialImport().getId());
+    }
+  }
+
+  public void checkCommercialAndDefaultBom(ActionRequest request, ActionResponse response) {
+    try {
+      Product product = request.getContext().asType(Product.class);
+      Beans.get(BillOfMaterialCheckService.class).checkCommercialAndDefaultBom(product);
+    } catch (Exception e) {
+      TraceBackService.trace(response, e, ResponseMessageType.ERROR);
     }
   }
 }

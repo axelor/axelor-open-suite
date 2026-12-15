@@ -921,6 +921,7 @@
 "The period cannot exceed 20 days",,,
 "The planned end date is before the planned start date.",,,
 "The planned end date is inferior to the actual date",,,
+"The product %s has both a commercial BOM and a production bill of materials. Please remove one of them on the product form.",,,
 "The product %s is not in the bill of materials related to this production process",,,
 "The product cost cannot be changed because the product cost type is not manual",,,
 "The product will not be manufactured in time for its corresponding need.",,,

@@ -472,4 +472,7 @@ public final class ProductionExceptionMessage {
 
   public static final String MANUF_ORDER_CONCURRENT_MODIFICATION = /*$$(*/
       "The manufacturing order is being modified by another session. Please refresh the page and try again." /*)*/;
+
+  public static final String PRODUCT_COMMERCIAL_BOM_AND_BILL_OF_MATERIAL = /*$$(*/
+      "The product %s has both a commercial BOM and a production bill of materials. Please remove one of them on the product form." /*)*/;
 }

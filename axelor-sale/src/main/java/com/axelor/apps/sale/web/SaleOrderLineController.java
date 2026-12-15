@@ -29,6 +29,7 @@ import com.axelor.apps.base.service.pricing.PricingService;
 import com.axelor.apps.sale.db.SaleOrder;
 import com.axelor.apps.sale.db.SaleOrderLine;
 import com.axelor.apps.sale.db.repo.SaleOrderLineRepository;
+import com.axelor.apps.sale.exception.CommercialBomAndBillOfMaterialException;
 import com.axelor.apps.sale.exception.SaleExceptionMessage;
 import com.axelor.apps.sale.service.MarginComputeService;
 import com.axelor.apps.sale.service.cart.CartProductService;
@@ -42,7 +43,6 @@ import com.axelor.apps.sale.service.saleorderline.SaleOrderLineMultipleQtyServic
 import com.axelor.apps.sale.service.saleorderline.SaleOrderLineOnChangeService;
 import com.axelor.apps.sale.service.saleorderline.creation.SaleOrderLineInitValueService;
 import com.axelor.apps.sale.service.saleorderline.product.SaleOrderLineComplementaryProductService;
-import com.axelor.apps.sale.service.saleorderline.product.SaleOrderLineOnProductChangeService;
 import com.axelor.apps.sale.service.saleorderline.product.SaleOrderLineProductService;
 import com.axelor.apps.sale.service.saleorderline.subline.SaleOrderLineCommercialBomService;
 import com.axelor.apps.sale.service.saleorderline.view.SaleOrderLineDomainService;
@@ -160,15 +160,11 @@ public class SaleOrderLineController {
 
       try {
         Map<String, Object> saleOrderLineMap =
-            Beans.get(SaleOrderLineOnProductChangeService.class)
-                .computeLineFromProduct(saleOrder, saleOrderLine);
+            Beans.get(SaleOrderLineCommercialBomService.class)
+                .computeLineAndSubLinesFromProduct(saleOrder, saleOrderLine);
         saleOrderLineMap.putAll(
             Beans.get(SaleOrderLineDummyService.class)
                 .getOnProductChangeDummies(saleOrderLine, saleOrder));
-        saleOrderLineMap.put(
-            "subSaleOrderLineList",
-            Beans.get(SaleOrderLineCommercialBomService.class)
-                .createSubLinesFromCommercialBom(saleOrderLine, saleOrder));
         response.setAttrs(
             Beans.get(SaleOrderLineViewService.class)
                 .getProductOnChangeAttrs(saleOrderLine, saleOrder));
@@ -200,11 +196,27 @@ public class SaleOrderLineController {
         response.setValues(saleOrderLineMap);
       } catch (Exception e) {
         response.setValues(saleOrderLineProductService.resetProductInformation(saleOrderLine));
+        if (isCommercialBomAndBillOfMaterialConflict(e)) {
+          saleOrderLine.setProduct(null);
+          response.setValue("product", null);
+        }
         TraceBackService.trace(response, e);
       }
     } catch (Exception e) {
       TraceBackService.trace(response, e);
     }
+  }
+
+  /**
+   * The product observers wrap their exceptions in an ObserverBaseException: look at the causes.
+   */
+  protected boolean isCommercialBomAndBillOfMaterialConflict(Throwable throwable) {
+    for (Throwable t = throwable; t != null; t = t.getCause()) {
+      if (t instanceof CommercialBomAndBillOfMaterialException) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
