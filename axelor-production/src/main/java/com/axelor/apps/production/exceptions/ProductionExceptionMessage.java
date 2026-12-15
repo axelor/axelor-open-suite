@@ -508,4 +508,7 @@ public final class ProductionExceptionMessage {
 
   public static final String MANUF_ORDER_CONFORMITY_DECLARATION_NOT_REQUIRED = /*$$(*/
       "No applicable control plan is attached to the product of the manufacturing order %s." /*)*/;
+
+  public static final String PRODUCT_COMMERCIAL_BOM_AND_BILL_OF_MATERIAL = /*$$(*/
+      "The product %s has both a commercial BOM and a production bill of materials. Please remove one of them on the product form." /*)*/;
 }

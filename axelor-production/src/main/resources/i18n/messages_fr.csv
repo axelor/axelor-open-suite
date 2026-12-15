@@ -974,6 +974,7 @@
 "The period cannot exceed 20 days","La période ne peut pas dépasser 20 jours.",,
 "The planned end date is before the planned start date.","La date de fin planifiée est antérieure à la date de début planifiée.",,
 "The planned end date is inferior to the actual date","La date de fin prévue est inférieure à la date actuelle",,
+"The product %s has both a commercial BOM and a production bill of materials. Please remove one of them on the product form.","Le produit %s a à la fois une nomenclature commerciale et une nomenclature de production. Veuillez supprimer l'une des deux sur la fiche produit.",,
 "The product %s is not in the bill of materials related to this production process","Le produit %s ne se trouve pas dans la nomenclature reliée à cette gamme",,
 "The product cost cannot be changed because the product cost type is not manual","Le prix de revient ne peut pas être modifié car le type de coût du produit n'est pas manuel.",,
 "The product will not be manufactured in time for its corresponding need.","Le produit ne sera pas fabriqué à temps pour le besoin correspondant.",,

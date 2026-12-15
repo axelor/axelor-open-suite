@@ -41,6 +41,11 @@
     <extend target="/">
       <attribute name="onNew" value="action-product-group-production-onnew"/>
       <attribute name="onLoad" value="action-product-group-production-onload"/>
+      <attribute name="onSave" value="action-product-group-production-onsave"/>
+    </extend>
+    <extend target="//panel-related[@name='productCompanyListPanel']">
+      <attribute name="onChange"
+        value="action-product-group-production-product-company-list-onchange"/>
     </extend>
 
   </form>
@@ -133,5 +138,22 @@
     <action name="action-stock-product-group-on-load"/>
     <action name="action-product-attrs-scale-and-precision-production"/>
   </action-group>
+
+  <action-group name="action-product-group-production-onsave">
+    <action name="action-product-method-check-commercial-and-default-bom"
+      if="__config__.app.isApp('production')"/>
+    <action name="action-group-product-onsave"/>
+  </action-group>
+
+  <action-group name="action-product-group-production-product-company-list-onchange">
+    <action name="action-product-method-check-commercial-and-default-bom"
+      if="__config__.app.isApp('production')"/>
+    <action name="save"/>
+  </action-group>
+
+  <action-method name="action-product-method-check-commercial-and-default-bom">
+    <call class="com.axelor.apps.production.web.ProductController"
+      method="checkCommercialAndDefaultBom"/>
+  </action-method>
 
 </object-views>

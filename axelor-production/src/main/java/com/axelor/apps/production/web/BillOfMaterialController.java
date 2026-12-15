@@ -25,6 +25,7 @@ import com.axelor.apps.production.db.BillOfMaterial;
 import com.axelor.apps.production.db.CostSheet;
 import com.axelor.apps.production.db.TempBomTree;
 import com.axelor.apps.production.db.repo.BillOfMaterialRepository;
+import com.axelor.apps.production.service.BillOfMaterialCheckService;
 import com.axelor.apps.production.service.BillOfMaterialDummyService;
 import com.axelor.apps.production.service.BillOfMaterialService;
 import com.axelor.apps.production.service.ProdProcessService;
@@ -175,11 +176,12 @@ public class BillOfMaterialController {
       BillOfMaterial billOfMaterial = request.getContext().asType(BillOfMaterial.class);
       billOfMaterial = Beans.get(BillOfMaterialRepository.class).find(billOfMaterial.getId());
 
+      Beans.get(BillOfMaterialCheckService.class).checkNoCommercialBom(billOfMaterial.getProduct());
       Beans.get(BillOfMaterialService.class).setBillOfMaterialAsDefault(billOfMaterial);
 
       response.setReload(true);
     } catch (Exception e) {
-      TraceBackService.trace(e);
+      TraceBackService.trace(response, e);
     }
   }
 
