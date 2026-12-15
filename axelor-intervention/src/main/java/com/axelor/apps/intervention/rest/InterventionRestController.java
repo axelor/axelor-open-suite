@@ -87,6 +87,7 @@ public class InterventionRestController {
         ObjectFinder.find(Intervention.class, interventionId, request.getVersion());
     intervention = interventionRestService.addEquipment(request, intervention);
     interventionRestService.updateSurvey(intervention);
+    JPA.refresh(intervention);
 
     return ResponseConstructor.build(
         Response.Status.OK,
@@ -111,6 +112,7 @@ public class InterventionRestController {
         ObjectFinder.find(Intervention.class, interventionId, request.getVersion());
     intervention = interventionRestService.removeEquipment(request, intervention);
     interventionRestService.updateSurvey(intervention);
+    JPA.refresh(intervention);
 
     return ResponseConstructor.build(
         Response.Status.OK,
