@@ -59,18 +59,18 @@
       onChange="action-expense-line-group-fill-arrival-and-compute"
       if="__config__.app.getApp('base')?.enableSiteManagementForProject"/>
     <field name="expenseDate" title="Date" width="95"
-      onChange="action-kilometric-allowance-method-compute, action-kilometric-allowance-method-update-kap"/>
+      onChange="action-kilometric-allowance-group-compute, action-kilometric-allowance-method-update-kap"/>
     <field name="kilometricAllowParam" canEdit="false" required="true" width="60"
-      onChange="action-kilometric-allowance-method-compute"
+      onChange="action-kilometric-allowance-group-compute"
       onSelect="action-kilometric-allowance-method-domain-on-select-on-kap"/>
     <field name="kilometricTypeSelect" required="true" width="100"
-      onChange="action-kilometric-allowance-method-compute-distance"/>
+      onChange="action-kilometric-allowance-group-compute-distance"/>
     <field name="distance" required="true"
-      onChange="action-kilometric-allowance-method-compute" width="150"/>
+      onChange="action-kilometric-allowance-group-compute" width="150"/>
     <field name="fromCity" required="true"
-      onChange="action-kilometric-allowance-method-compute-distance" width="150"/>
+      onChange="action-kilometric-allowance-group-compute-distance" width="150"/>
     <field name="toCity" required="true"
-      onChange="action-kilometric-allowance-method-compute-distance" width="150"/>
+      onChange="action-kilometric-allowance-group-compute-distance" width="150"/>
     <field name="totalAmount" title="Total A.T.I" width="85" readonly="true"
       onChange="action-expense-line-method-compute-untaxed-and-company-amounts, action-expense-line-method-compute-analytic-distribution"/>
     <field name="comments" width="250"/>
@@ -222,16 +222,16 @@
         <field name="expenseDate"/>
         <field name="kilometricAllowParam" required="true"
           onSelect="action-kilometric-allowance-method-domain-on-select-on-kap"
-          onChange="action-kilometric-allowance-method-compute"/>
+          onChange="action-kilometric-allowance-group-compute"/>
         <field name="kilometricTypeSelect" required="true"
-          onChange="action-kilometric-allowance-method-compute-distance"/>
-        <field name="distance" onChange="action-kilometric-allowance-method-compute"
+          onChange="action-kilometric-allowance-group-compute-distance"/>
+        <field name="distance" onChange="action-kilometric-allowance-group-compute"
           required="true"/>
         <panel name="cityDetailsPanel" colSpan="12">
           <field name="fromCity" required="true"
-            onChange="action-kilometric-allowance-method-compute-distance"/>
+            onChange="action-kilometric-allowance-group-compute-distance"/>
           <field name="toCity" required="true"
-            onChange="action-kilometric-allowance-method-compute-distance"/>
+            onChange="action-kilometric-allowance-group-compute-distance"/>
         </panel>
         <field name="totalAmount"
           onChange="action-expense-line-method-compute-untaxed-and-company-amounts, action-expense-line-method-compute-analytic-distribution"
@@ -319,6 +319,18 @@
     <call class="com.axelor.apps.hr.web.expense.ExpenseController"
       method="computeDistanceAndKilometricExpense"/>
   </action-method>
+
+  <action-group name="action-kilometric-allowance-group-compute">
+    <action name="action-kilometric-allowance-method-compute"/>
+    <action name="action-expense-line-method-compute-untaxed-and-company-amounts"/>
+    <action name="action-expense-line-method-compute-analytic-distribution"/>
+  </action-group>
+
+  <action-group name="action-kilometric-allowance-group-compute-distance">
+    <action name="action-kilometric-allowance-method-compute-distance"/>
+    <action name="action-expense-line-method-compute-untaxed-and-company-amounts"/>
+    <action name="action-expense-line-method-compute-analytic-distribution"/>
+  </action-group>
 
   <action-method name="action-expense-line-method-compute-untaxed-and-company-amounts">
     <call class="com.axelor.apps.hr.web.expense.ExpenseLineController"
@@ -513,7 +525,7 @@
 
   <action-group name="action-expense-line-group-fill-arrival-and-compute">
     <action name="action-expense-line-attrs-fill-arrival-from-site"/>
-    <action name="action-kilometric-allowance-method-compute-distance"/>
+    <action name="action-kilometric-allowance-group-compute-distance"/>
   </action-group>
 
   <action-method
