@@ -472,7 +472,7 @@ public class InvoiceTermController {
 
     Invoice invoice = invoiceTerm.getInvoice();
     if (invoice == null && request.getContext().getParent() != null) {
-      invoice = request.getContext().getParent().asType(Invoice.class);
+      invoice = ContextHelper.getContextParent(request.getContext(), Invoice.class, 1);
       invoiceTerm.setInvoice(invoice);
     }
 
