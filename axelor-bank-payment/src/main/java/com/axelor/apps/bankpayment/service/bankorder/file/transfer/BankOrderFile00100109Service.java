@@ -22,6 +22,7 @@ import com.axelor.apps.bankpayment.db.BankOrder;
 import com.axelor.apps.bankpayment.db.BankOrderLine;
 import com.axelor.apps.bankpayment.service.bankorder.file.BankOrderFileService;
 import com.axelor.apps.bankpayment.service.bankorder.file.address.BankOrderAddressService;
+import com.axelor.apps.bankpayment.service.bankorder.file.address.BankOrderFile00100109AccountAdapter;
 import com.axelor.apps.bankpayment.service.bankorder.file.address.BankOrderFile00100109AddressAdapter;
 import com.axelor.apps.bankpayment.service.bankorder.file.address.SepaCharacterHelper;
 import com.axelor.apps.bankpayment.xsd.sepa.pain_001_001_09.AccountIdentification4Choice;
@@ -93,12 +94,11 @@ public class BankOrderFile00100109Service extends BankOrderFileService {
         BankOrderFile00100109AddressAdapter.createPostalAddress(
             bankOrderAddressService.createSenderPostalAddress(senderCompany, bankOrderFileFormat)));
 
-    // IBAN
-    AccountIdentification4Choice iban = factory.createAccountIdentification4Choice();
-    iban.setIBAN(senderBankDetails.getIban());
-
+    // Account
     CashAccount38 dbtrAcct = factory.createCashAccount38();
-    dbtrAcct.setId(iban);
+    dbtrAcct.setId(
+        BankOrderFile00100109AccountAdapter.createAccountIdentification(
+            senderBankDetails, bankOrderSeq));
 
     // BIC
     FinancialInstitutionIdentification18 finInstnId =
@@ -281,19 +281,19 @@ public class BankOrderFile00100109Service extends BankOrderFileService {
   }
 
   /**
-   * Creates the creditor account identification. For a SEPA credit transfer, the account is
-   * identified by its IBAN.
+   * Creates the creditor account identification: IBAN, or BBAN / other identifier depending on the
+   * identifier type of the receiver bank.
    *
    * @param factory the pain.001.001.09 object factory
    * @param receiverBankDetails the receiver bank details
    * @return the creditor account identification
+   * @throws AxelorException if the identifier of a non IBAN account is empty
    */
   protected AccountIdentification4Choice createCreditorAccountIdentification(
-      ObjectFactory factory, BankDetails receiverBankDetails) {
+      ObjectFactory factory, BankDetails receiverBankDetails) throws AxelorException {
 
-    AccountIdentification4Choice accountId = factory.createAccountIdentification4Choice();
-    accountId.setIBAN(receiverBankDetails.getIban());
-    return accountId;
+    return BankOrderFile00100109AccountAdapter.createAccountIdentification(
+        receiverBankDetails, bankOrderSeq);
   }
 
   /**
