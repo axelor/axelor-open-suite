@@ -45,9 +45,7 @@ public class SequenceDateCheckServiceImpl implements SequenceDateCheckService {
       return;
     }
 
-    String seqPrefixe = StringUtils.defaultString(sequence.getPrefixe(), "");
-    String seqSuffixe = StringUtils.defaultString(sequence.getSuffixe(), "");
-    String seq = seqPrefixe + seqSuffixe;
+    String seq = getPrefixAndSuffix(sequence);
 
     if (!seq.contains(PATTERN_YEAR) && !seq.contains(PATTERN_FULL_YEAR)) {
       throw new AxelorException(
@@ -69,9 +67,7 @@ public class SequenceDateCheckServiceImpl implements SequenceDateCheckService {
       return;
     }
 
-    String seqPrefixe = StringUtils.defaultString(sequence.getPrefixe(), "");
-    String seqSuffixe = StringUtils.defaultString(sequence.getSuffixe(), "");
-    String seq = seqPrefixe + seqSuffixe;
+    String seq = getPrefixAndSuffix(sequence);
 
     if ((!seq.contains(PATTERN_MONTH) && !seq.contains(PATTERN_FULL_MONTH))
         || (!seq.contains(PATTERN_YEAR) && !seq.contains(PATTERN_FULL_YEAR))) {
@@ -79,5 +75,15 @@ public class SequenceDateCheckServiceImpl implements SequenceDateCheckService {
           TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
           I18n.get(BaseExceptionMessage.SEQUENCE_MONTH_VALIDITY_ERROR));
     }
+  }
+
+  protected String getPrefixAndSuffix(Sequence sequence) {
+    String seqPrefixe =
+        StringUtils.defaultString(
+            sequence.getPrefixGroovyOk() ? sequence.getPrefixGroovy() : sequence.getPrefixe(), "");
+    String seqSuffixe =
+        StringUtils.defaultString(
+            sequence.getSuffixGroovyOk() ? sequence.getSuffixGroovy() : sequence.getSuffixe(), "");
+    return seqPrefixe + seqSuffixe;
   }
 }

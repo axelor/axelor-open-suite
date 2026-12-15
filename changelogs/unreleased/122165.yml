@@ -1,0 +1,3 @@
+---
+title: "Sequence: fixed script prefix and suffix options missing on expense and fixed asset sequences, and refused on sequences with a yearly or monthly reset."
+module: axelor-base
