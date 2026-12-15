@@ -69,7 +69,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.collections.CollectionUtils;
@@ -179,8 +178,9 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
 
   protected void computeContractLines(Contract contract, Invoice invoice) throws AxelorException {
     computeAdditionalLines(contract, invoice);
-    computeClassicContractLines(contract, invoice);
-    computeConsumptionLines(contract, invoice);
+    Multimap<ContractLine, ConsumptionLine> consLines = mergeConsumptionLines(contract);
+    computeClassicContractLines(contract, invoice, consLines);
+    computeConsumptionLines(contract, invoice, consLines);
   }
 
   @Override
@@ -220,6 +220,7 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
     List<ContractLine> additionalLines =
         contract.getAdditionalBenefitContractLineList().stream()
             .filter(contractLine -> !contractLine.getIsInvoiced())
+            .sorted(Comparator.comparing(ContractLine::getSequence))
             .peek(contractLine -> contractLine.setIsInvoiced(true))
             .collect(Collectors.toList());
     boolean isPeriodicInvoicing = contract.getCurrentContractVersion().getIsPeriodicInvoicing();
@@ -238,14 +239,19 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
     }
   }
 
-  protected void computeClassicContractLines(Contract contract, Invoice invoice)
+  /**
+   * Consumption lines are invoiced at their place among the contract lines, so that they stay in
+   * their pack. They are removed from consLines once invoiced.
+   */
+  protected void computeClassicContractLines(
+      Contract contract, Invoice invoice, Multimap<ContractLine, ConsumptionLine> consLines)
       throws AxelorException {
     boolean isTimeProratedInvoice = contract.getCurrentContractVersion().getIsTimeProratedInvoice();
     boolean isPeriodicInvoicing = contract.getCurrentContractVersion().getIsPeriodicInvoicing();
     for (ContractVersion version : getVersions(contract)) {
       BigDecimal ratio = BigDecimal.ONE;
       LocalDate end = computeEndDate(contract, version);
-      List<ContractLine> lines = getContractLines(version);
+      List<ContractLine> lines = getContractLines(version, consLines.keySet());
 
       if (isPeriodicInvoicing && isTimeProratedInvoice) {
         if (isProrata(contract, version)) {
@@ -253,6 +259,10 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
         }
       }
       for (ContractLine line : lines) {
+        if (line.getIsConsumptionLine()) {
+          computeConsumptionLine(contract, invoice, line, consLines.removeAll(line));
+          continue;
+        }
         ContractLine tmp = contractLineRepo.copy(line, false);
         tmp.setAnalyticMoveLineList(line.getAnalyticMoveLineList());
         LocalDate start = null;
@@ -329,29 +339,41 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
     }
   }
 
-  protected void computeConsumptionLines(Contract contract, Invoice invoice)
+  /** Invoices the consumption lines not invoiced with their version's contract lines. */
+  protected void computeConsumptionLines(
+      Contract contract, Invoice invoice, Multimap<ContractLine, ConsumptionLine> consLines)
       throws AxelorException {
-    Multimap<ContractLine, ConsumptionLine> consLines = mergeConsumptionLines(contract);
+    List<ContractLine> lines =
+        consLines.keySet().stream()
+            .sorted(Comparator.comparing(ContractLine::getSequence))
+            .collect(Collectors.toList());
+    for (ContractLine line : lines) {
+      computeConsumptionLine(contract, invoice, line, consLines.get(line));
+    }
+  }
+
+  protected void computeConsumptionLine(
+      Contract contract,
+      Invoice invoice,
+      ContractLine line,
+      Collection<ConsumptionLine> consumptionLines)
+      throws AxelorException {
     boolean isPeriodicInvoicing = contract.getCurrentContractVersion().getIsPeriodicInvoicing();
     AppAccount appAccount = appAccountService.getAppAccount();
-    for (Map.Entry<ContractLine, Collection<ConsumptionLine>> entries :
-        consLines.asMap().entrySet()) {
-      ContractLine line = entries.getKey();
-      InvoiceLine invoiceLine = generate(invoice, line);
-      fillCutOffDate(
-          contract,
-          appAccount,
-          contract.getInvoicePeriodStartDate(),
-          invoiceLine,
-          contract.getInvoicePeriodEndDate(),
-          isPeriodicInvoicing);
-      invoiceLine.setContractLine(line);
-      entries.getValue().stream()
-          .peek(cons -> cons.setInvoiceLine(invoiceLine))
-          .forEach(cons -> cons.setIsInvoiced(true));
-      line.setQty(BigDecimal.ZERO);
-      contractLineService.computeTotal(line, contract);
-    }
+    InvoiceLine invoiceLine = generate(invoice, line);
+    fillCutOffDate(
+        contract,
+        appAccount,
+        contract.getInvoicePeriodStartDate(),
+        invoiceLine,
+        contract.getInvoicePeriodEndDate(),
+        isPeriodicInvoicing);
+    invoiceLine.setContractLine(line);
+    consumptionLines.stream()
+        .peek(cons -> cons.setInvoiceLine(invoiceLine))
+        .forEach(cons -> cons.setIsInvoiced(true));
+    line.setQty(BigDecimal.ZERO);
+    contractLineService.computeTotal(line, contract);
   }
 
   public InvoiceLine generate(Invoice invoice, ContractLine line) throws AxelorException {
@@ -391,6 +413,9 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
     Product product = getLineProduct(line, contract);
 
     Contract finalContract = contract;
+    // Numbered in generation order: contract line sequences overlap between contracts and versions
+    int sequence =
+        invoice.getInvoiceLineList() == null ? 1 : invoice.getInvoiceLineList().size() + 1;
     InvoiceLineGenerator invoiceLineGenerator =
         new InvoiceLineGenerator(
             invoice,
@@ -403,7 +428,7 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
             qty,
             line.getUnit(),
             line.getTaxLineSet(),
-            line.getSequence(),
+            sequence,
             line.getDiscountAmount(),
             line.getDiscountTypeSelect(),
             line.getExTaxTotal(),
@@ -622,9 +647,14 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
     return mergedLines;
   }
 
-  protected List<ContractLine> getContractLines(ContractVersion version) {
+  protected List<ContractLine> getContractLines(
+      ContractVersion version, Set<ContractLine> consumedContractLines) {
     return version.getContractLineList().stream()
-        .filter(contractLine -> !contractLine.getIsConsumptionLine())
+        .filter(
+            contractLine ->
+                !contractLine.getIsConsumptionLine()
+                    || consumedContractLines.contains(contractLine))
+        .sorted(Comparator.comparing(ContractLine::getSequence))
         .collect(Collectors.toList());
   }
 

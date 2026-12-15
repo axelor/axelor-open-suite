@@ -87,6 +87,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -809,9 +810,11 @@ public class InvoiceServiceImpl extends InvoiceRepository implements InvoiceServ
   @Override
   public List<InvoiceLine> getInvoiceLinesFromInvoiceList(List<Invoice> invoiceList) {
     List<InvoiceLine> invoiceLines = new ArrayList<InvoiceLine>();
+    int countLine = 1;
     for (Invoice invoice : invoiceList) {
-      int countLine = 1;
-      for (InvoiceLine invoiceLine : invoice.getInvoiceLineList()) {
+      List<InvoiceLine> sortedInvoiceLineList = new ArrayList<>(invoice.getInvoiceLineList());
+      sortedInvoiceLineList.sort(Comparator.comparing(InvoiceLine::getSequence));
+      for (InvoiceLine invoiceLine : sortedInvoiceLineList) {
         invoiceLine.setSequence(countLine * 10);
         invoiceLines.add(invoiceLine);
         countLine++;
