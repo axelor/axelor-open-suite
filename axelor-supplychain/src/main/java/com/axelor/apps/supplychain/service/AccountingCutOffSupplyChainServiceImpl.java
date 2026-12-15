@@ -180,7 +180,7 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
     }
 
     String queryStr =
-        "self.invoicingStatusSelect != :stockMoveInvoiced "
+        "(self.invoicingStatusSelect != :stockMoveInvoiced OR self.updatedOn >= :moveDateTime) "
             + "AND self.statusSelect = :stockMoveStatusRealized and self.realDate <= :moveDate "
             + "AND self.typeSelect = :stockMoveType "
             + "AND self.isReversion = false ";
@@ -196,7 +196,8 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
             .bind("stockMoveInvoiced", StockMoveRepository.STATUS_INVOICED)
             .bind("stockMoveStatusRealized", StockMoveRepository.STATUS_REALIZED)
             .bind("stockMoveType", stockMoveTypeSelect)
-            .bind("moveDate", moveDate);
+            .bind("moveDate", moveDate)
+            .bind("moveDateTime", moveDate.atStartOfDay());
 
     if (company != null) {
       stockMoveQuery.bind("companyId", company.getId());
@@ -439,7 +440,7 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
 
         Product product = stockMoveLine.getProduct();
 
-        if (checkStockMoveLine(stockMoveLine, product, includeNotStockManagedProduct)) {
+        if (checkStockMoveLine(stockMoveLine, product, includeNotStockManagedProduct, originDate)) {
           continue;
         }
 
@@ -460,11 +461,18 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
   }
 
   protected boolean checkStockMoveLine(
-      StockMoveLine stockMoveLine, Product product, boolean includeNotStockManagedProduct) {
+      StockMoveLine stockMoveLine,
+      Product product,
+      boolean includeNotStockManagedProduct,
+      LocalDate moveDate)
+      throws AxelorException {
     return stockMoveLine.getRealQty().signum() == 0
         || product == null
         || (!includeNotStockManagedProduct && !product.getStockManaged())
-        || stockMoveLine.getRealQty().compareTo(stockMoveLine.getQtyInvoiced()) == 0;
+        || stockMoveLine
+                .getRealQty()
+                .compareTo(stockMoveLineService.getQtyInvoicedAtDate(stockMoveLine, moveDate))
+            == 0;
   }
 
   protected MoveLine generateProductMoveLine(
@@ -489,7 +497,13 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
         isPurchase && purchaseOrderLine != null && purchaseOrderLine.getFixedAssets();
     BigDecimal amountInCurrency =
         stockMoveLineService.getAmountNotInvoiced(
-            stockMoveLine, purchaseOrderLine, saleOrderLine, isPurchase, ati, recoveredTax);
+            stockMoveLine,
+            originDate,
+            purchaseOrderLine,
+            saleOrderLine,
+            isPurchase,
+            ati,
+            recoveredTax);
 
     if (amountInCurrency == null || amountInCurrency.signum() == 0) {
       return null;
@@ -561,7 +575,7 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
     return moveLine;
   }
 
-  public List<Long> getStockMoveLines(Batch batch) {
+  public List<Long> getStockMoveLines(Batch batch) throws AxelorException {
     int offset = 0;
 
     Query<StockMove> stockMoveQuery =
@@ -574,6 +588,7 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
     AccountingBatch accountingBatch = batch.getAccountingBatch();
     Boolean includeNotStockManagedProduct =
         accountingBatch != null && accountingBatch.getIncludeNotStockManagedProduct();
+    LocalDate moveDate = accountingBatch != null ? accountingBatch.getMoveDate() : null;
     SupplychainBatch supplychainBatch = batch.getSupplychainBatch();
 
     if (stockMoveIdList.isEmpty()) {
@@ -595,12 +610,42 @@ public class AccountingCutOffSupplyChainServiceImpl extends AccountingCutOffServ
       for (StockMoveLine stockMoveLine : stockMoveLineList) {
         Product product = stockMoveLine.getProduct();
         if (supplychainBatch != null
-            || !checkStockMoveLine(stockMoveLine, product, includeNotStockManagedProduct)) {
+            || !checkStockMoveLine(
+                stockMoveLine, product, includeNotStockManagedProduct, moveDate)) {
           stockMoveLineIdList.add(stockMoveLine.getId());
         }
       }
       JPA.clear();
     }
     return stockMoveLineIdList;
+  }
+
+  @Override
+  public List<Long> getStockMoveLineIdsToPreview(AccountingBatch accountingBatch)
+      throws AxelorException {
+    LocalDate moveDate = accountingBatch.getMoveDate();
+    boolean includeNotStockManagedProduct = accountingBatch.getIncludeNotStockManagedProduct();
+    Query<StockMove> stockMoveQuery =
+        getStockMoves(
+            accountingBatch.getCompany(),
+            accountingBatch.getAccountingCutOffTypeSelect(),
+            moveDate);
+
+    List<Long> stockMoveLineIdList = new ArrayList<>();
+    int offset = 0;
+    List<StockMove> stockMoveList;
+    while (!(stockMoveList = stockMoveQuery.fetch(FETCH_LIMIT, offset)).isEmpty()) {
+      offset += stockMoveList.size();
+      for (StockMove stockMove : stockMoveList) {
+        for (StockMoveLine stockMoveLine : stockMove.getStockMoveLineList()) {
+          if (!checkStockMoveLine(
+              stockMoveLine, stockMoveLine.getProduct(), includeNotStockManagedProduct, moveDate)) {
+            stockMoveLineIdList.add(stockMoveLine.getId());
+          }
+        }
+      }
+      JPA.clear();
+    }
+    return stockMoveLineIdList.isEmpty() ? List.of(0L) : stockMoveLineIdList;
   }
 }
