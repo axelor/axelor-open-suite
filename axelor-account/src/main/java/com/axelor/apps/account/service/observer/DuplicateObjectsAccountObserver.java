@@ -24,10 +24,12 @@ import com.axelor.apps.account.service.AccountCustomerService;
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.service.event.DuplicateObjectsAfterRemove;
+import com.axelor.common.StringUtils;
 import com.axelor.db.JPA;
 import com.axelor.event.Observes;
 import com.axelor.inject.Beans;
 import jakarta.annotation.Priority;
+import jakarta.persistence.Query;
 import java.util.List;
 
 public class DuplicateObjectsAccountObserver {
@@ -38,6 +40,7 @@ public class DuplicateObjectsAccountObserver {
       return;
     }
     Partner partner = JPA.find(Partner.class, ((Partner) event.getOriginalObject()).getId());
+    manageMoveLinePartnerFields(partner);
     List<AccountingSituation> accountingSituationList =
         Beans.get(AccountingSituationRepository.class)
             .all()
@@ -49,5 +52,24 @@ public class DuplicateObjectsAccountObserver {
       accountCustomerService.updateAccountingSituationCustomerAccount(
           accountingSituation, true, true, false);
     }
+  }
+
+  protected void manageMoveLinePartnerFields(Partner partner) {
+    boolean updatePartnerSeq = StringUtils.notEmpty(partner.getPartnerSeq());
+    Query query =
+        JPA.em()
+            .createQuery(
+                "UPDATE com.axelor.apps.account.db.MoveLine self"
+                    + " SET self.partnerId = :partnerId, self.partnerFullName = :partnerFullName"
+                    + (updatePartnerSeq ? ", self.partnerSeq = :partnerSeq" : "")
+                    + " WHERE self.partner = :partner"
+                    + " AND self.partnerId NOT IN (0, :partnerId)");
+    query.setParameter("partnerId", partner.getId());
+    query.setParameter("partnerFullName", partner.getSimpleFullName());
+    if (updatePartnerSeq) {
+      query.setParameter("partnerSeq", partner.getPartnerSeq());
+    }
+    query.setParameter("partner", partner);
+    query.executeUpdate();
   }
 }
