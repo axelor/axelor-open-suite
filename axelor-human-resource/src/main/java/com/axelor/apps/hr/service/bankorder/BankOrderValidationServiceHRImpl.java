@@ -22,6 +22,7 @@ import com.axelor.apps.account.db.repo.InvoicePaymentRepository;
 import com.axelor.apps.account.db.repo.PaymentSessionRepository;
 import com.axelor.apps.account.service.accountingsituation.AccountingSituationService;
 import com.axelor.apps.account.service.config.AccountConfigService;
+import com.axelor.apps.account.service.invoice.InvoiceTermService;
 import com.axelor.apps.account.service.payment.invoice.payment.InvoicePaymentMoveCreateService;
 import com.axelor.apps.account.service.payment.invoice.payment.InvoicePaymentToolService;
 import com.axelor.apps.account.service.payment.paymentsession.PaymentSessionValidateService;
@@ -65,6 +66,7 @@ public class BankOrderValidationServiceHRImpl extends BankOrderValidationService
       PaymentSessionValidateService paymentSessionValidateService,
       ReconcileService reconcileService,
       BankOrderSequenceService bankOrderSequenceService,
+      InvoiceTermService invoiceTermService,
       ExpenseRepository expenseRepository,
       ExpensePaymentService expensePaymentService) {
     super(
@@ -82,7 +84,8 @@ public class BankOrderValidationServiceHRImpl extends BankOrderValidationService
         bankOrderLineOriginService,
         paymentSessionValidateService,
         reconcileService,
-        bankOrderSequenceService);
+        bankOrderSequenceService,
+        invoiceTermService);
     this.expenseRepository = expenseRepository;
     this.expensePaymentService = expensePaymentService;
   }

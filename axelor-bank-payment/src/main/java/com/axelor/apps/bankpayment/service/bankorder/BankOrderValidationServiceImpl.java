@@ -18,6 +18,7 @@
  */
 package com.axelor.apps.bankpayment.service.bankorder;
 
+import com.axelor.apps.account.db.Account;
 import com.axelor.apps.account.db.InvoicePayment;
 import com.axelor.apps.account.db.InvoiceTerm;
 import com.axelor.apps.account.db.InvoiceTermPayment;
@@ -32,6 +33,7 @@ import com.axelor.apps.account.db.repo.PaymentSessionRepository;
 import com.axelor.apps.account.db.repo.PaymentVoucherRepository;
 import com.axelor.apps.account.service.accountingsituation.AccountingSituationService;
 import com.axelor.apps.account.service.config.AccountConfigService;
+import com.axelor.apps.account.service.invoice.InvoiceTermService;
 import com.axelor.apps.account.service.payment.invoice.payment.InvoicePaymentMoveCreateService;
 import com.axelor.apps.account.service.payment.invoice.payment.InvoicePaymentToolService;
 import com.axelor.apps.account.service.payment.paymentsession.PaymentSessionBillOfExchangeValidateService;
@@ -40,13 +42,17 @@ import com.axelor.apps.account.service.payment.paymentvoucher.PaymentVoucherConf
 import com.axelor.apps.account.service.reconcile.ReconcileService;
 import com.axelor.apps.bankpayment.db.BankOrder;
 import com.axelor.apps.bankpayment.db.BankOrderLine;
+import com.axelor.apps.bankpayment.db.BankOrderLineOrigin;
+import com.axelor.apps.bankpayment.db.repo.BankOrderLineOriginRepository;
 import com.axelor.apps.bankpayment.db.repo.BankOrderRepository;
 import com.axelor.apps.bankpayment.exception.BankPaymentExceptionMessage;
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.repo.TraceBackRepository;
+import com.axelor.apps.base.service.administration.AbstractBatch;
 import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.common.ObjectUtils;
+import com.axelor.db.JPA;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
 import com.google.inject.persist.Transactional;
@@ -76,6 +82,7 @@ public class BankOrderValidationServiceImpl implements BankOrderValidationServic
   protected PaymentSessionValidateService paymentSessionValidateService;
   protected ReconcileService reconcileService;
   protected BankOrderSequenceService bankOrderSequenceService;
+  protected InvoiceTermService invoiceTermService;
 
   @Inject
   public BankOrderValidationServiceImpl(
@@ -93,7 +100,8 @@ public class BankOrderValidationServiceImpl implements BankOrderValidationServic
       BankOrderLineOriginService bankOrderLineOriginService,
       PaymentSessionValidateService paymentSessionValidateService,
       ReconcileService reconcileService,
-      BankOrderSequenceService bankOrderSequenceService) {
+      BankOrderSequenceService bankOrderSequenceService,
+      InvoiceTermService invoiceTermService) {
     this.accountConfigService = accountConfigService;
     this.invoicePaymentToolService = invoicePaymentToolService;
     this.invoicePaymentMoveCreateService = invoicePaymentMoveCreateService;
@@ -109,6 +117,7 @@ public class BankOrderValidationServiceImpl implements BankOrderValidationServic
     this.paymentSessionValidateService = paymentSessionValidateService;
     this.reconcileService = reconcileService;
     this.bankOrderSequenceService = bankOrderSequenceService;
+    this.invoiceTermService = invoiceTermService;
   }
 
   @Override
@@ -242,6 +251,12 @@ public class BankOrderValidationServiceImpl implements BankOrderValidationServic
         .getFunctionalOriginSelect()
         .equals(BankOrderRepository.FUNCTIONAL_ORIGIN_PAYMENT_VOUCHER)) {
       this.validatePaymentVoucher(bankOrder);
+    } else if (bankOrder
+        .getFunctionalOriginSelect()
+        .equals(BankOrderRepository.FUNCTIONAL_ORIGIN_LCR)) {
+      bankOrderMoveService.generateMoves(bankOrder);
+      this.reconcileBillOfExchangeTerms(bankOrder);
+      bankOrder = bankOrderRepository.find(bankOrder.getId());
     } else {
       bankOrderMoveService.generateMoves(bankOrder);
     }
@@ -249,6 +264,95 @@ public class BankOrderValidationServiceImpl implements BankOrderValidationServic
     bankOrder.setAreMovesGenerated(true);
 
     return bankOrderRepository.find(bankOrder.getId());
+  }
+
+  /**
+   * The bank order received here is detached when the moves have been generated for more than one
+   * line ({@code JPA.clear()} in the move generation): only its id is used, the lines are read
+   * again by id, by batches that are flushed and cleared to bound the persistence context.
+   */
+  protected void reconcileBillOfExchangeTerms(BankOrder bankOrder) throws AxelorException {
+    List<Long> bankOrderLineIdList =
+        JPA.em()
+            .createQuery(
+                "SELECT self.id FROM BankOrderLine self "
+                    + "WHERE self.bankOrder.id = :bankOrderId AND self.senderMove IS NOT NULL "
+                    + "ORDER BY self.id",
+                Long.class)
+            .setParameter("bankOrderId", bankOrder.getId())
+            .getResultList();
+
+    for (int offset = 0; offset < bankOrderLineIdList.size(); offset += AbstractBatch.FETCH_LIMIT) {
+      int end = Math.min(offset + AbstractBatch.FETCH_LIMIT, bankOrderLineIdList.size());
+      for (Long bankOrderLineId : bankOrderLineIdList.subList(offset, end)) {
+        this.reconcileBillOfExchangeLine(JPA.find(BankOrderLine.class, bankOrderLineId));
+      }
+      JPA.flush();
+      JPA.clear();
+    }
+  }
+
+  protected void reconcileBillOfExchangeLine(BankOrderLine bankOrderLine) throws AxelorException {
+    for (BankOrderLineOrigin bankOrderLineOrigin : bankOrderLine.getBankOrderLineOriginList()) {
+      if (BankOrderLineOriginRepository.RELATED_TO_INVOICE_TERM.equals(
+          bankOrderLineOrigin.getRelatedToSelect())) {
+        this.reconcileBillOfExchangeTerm(
+            JPA.find(InvoiceTerm.class, bankOrderLineOrigin.getRelatedToSelectId()), bankOrderLine);
+      }
+    }
+  }
+
+  protected void reconcileBillOfExchangeTerm(InvoiceTerm invoiceTerm, BankOrderLine bankOrderLine)
+      throws AxelorException {
+    BankOrder bankOrder = bankOrderLine.getBankOrder();
+    Move senderMove = bankOrderLine.getSenderMove();
+    MoveLine placementMoveLine = invoiceTerm.getMoveLine();
+    MoveLine remittanceMoveLine =
+        this.findMoveLineByAccount(senderMove, placementMoveLine.getAccount());
+    InvoicePayment invoicePayment = this.getPendingInvoicePayment(invoiceTerm, bankOrder);
+
+    if (invoicePayment != null) {
+      invoicePayment.setPaymentDate(bankOrder.getBankOrderDate());
+      invoicePayment.setStatusSelect(InvoicePaymentRepository.STATUS_VALIDATED);
+      invoicePayment.setMove(senderMove);
+    }
+
+    reconcileService.reconcile(placementMoveLine, remittanceMoveLine, invoicePayment, false, false);
+    invoiceTermService.payInvoiceTerms(placementMoveLine.getInvoiceTermList());
+    invoiceTermService.payInvoiceTerms(remittanceMoveLine.getInvoiceTermList());
+
+    if (invoicePayment != null) {
+      invoicePaymentToolService.updateAmountPaid(invoicePayment.getInvoice());
+    }
+  }
+
+  protected MoveLine findMoveLineByAccount(Move move, Account account) throws AxelorException {
+    return move.getMoveLineList().stream()
+        .filter(moveLine -> moveLine.getAccount().equals(account))
+        .findFirst()
+        .orElseThrow(
+            () ->
+                new AxelorException(
+                    move,
+                    TraceBackRepository.CATEGORY_NO_VALUE,
+                    I18n.get("%s account not found in move %s"),
+                    account.getName(),
+                    move.getReference()));
+  }
+
+  protected InvoicePayment getPendingInvoicePayment(InvoiceTerm invoiceTerm, BankOrder bankOrder) {
+    if (invoiceTerm.getInvoice() == null) {
+      return null;
+    }
+    return invoiceTerm.getInvoice().getInvoicePaymentList().stream()
+        .filter(it -> it.getStatusSelect() == InvoicePaymentRepository.STATUS_PENDING)
+        .filter(it -> bankOrder.equals(it.getBankOrder()))
+        .filter(
+            it ->
+                it.getInvoiceTermPaymentList().stream()
+                    .anyMatch(itp -> invoiceTerm.equals(itp.getInvoiceTerm())))
+        .findFirst()
+        .orElse(null);
   }
 
   @Override
