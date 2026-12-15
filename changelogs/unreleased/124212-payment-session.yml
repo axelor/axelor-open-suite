@@ -1,0 +1,3 @@
+---
+title: "Payment session: fixed an error when opening the payment sessions dashlet."
+module: axelor-account
