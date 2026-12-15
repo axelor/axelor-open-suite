@@ -261,6 +261,8 @@ import com.axelor.apps.production.service.operationorder.OperationOrderChartServ
 import com.axelor.apps.production.service.operationorder.OperationOrderChartServiceImpl;
 import com.axelor.apps.production.service.operationorder.OperationOrderCreateBarcodeService;
 import com.axelor.apps.production.service.operationorder.OperationOrderCreateBarcodeServiceImpl;
+import com.axelor.apps.production.service.operationorder.OperationOrderOutsourceCostService;
+import com.axelor.apps.production.service.operationorder.OperationOrderOutsourceCostServiceImpl;
 import com.axelor.apps.production.service.operationorder.OperationOrderOutsourceService;
 import com.axelor.apps.production.service.operationorder.OperationOrderOutsourceServiceImpl;
 import com.axelor.apps.production.service.operationorder.OperationOrderPlanningService;
@@ -402,6 +404,7 @@ public class ProductionModule extends AxelorModule {
     bind(ManufOrderOutsourceService.class).to(ManufOrderOutsourceServiceImpl.class);
     bind(ProdProcessLineOutsourceService.class).to(ProdProcessLineOutsourceServiceImpl.class);
     bind(OperationOrderOutsourceService.class).to(OperationOrderOutsourceServiceImpl.class);
+    bind(OperationOrderOutsourceCostService.class).to(OperationOrderOutsourceCostServiceImpl.class);
     bind(ProdProcessOutsourceService.class).to(ProdProcessOutsourceServiceImpl.class);
     bind(ManufOrderCreatePurchaseOrderService.class)
         .to(ManufOrderCreatePurchaseOrderServiceImpl.class);

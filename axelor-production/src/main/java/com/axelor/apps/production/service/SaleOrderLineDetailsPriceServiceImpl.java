@@ -26,6 +26,7 @@ import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.apps.production.db.ProdProcessLine;
 import com.axelor.apps.production.db.SaleOrderLineDetails;
 import com.axelor.apps.production.db.repo.SaleOrderLineDetailsRepository;
+import com.axelor.apps.production.service.operationorder.OperationOrderOutsourceCostService;
 import com.axelor.apps.sale.db.SaleOrder;
 import com.axelor.apps.sale.db.SaleOrderLine;
 import com.axelor.apps.sale.service.MarginComputeService;
@@ -35,6 +36,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.commons.collections.CollectionUtils;
 
 public class SaleOrderLineDetailsPriceServiceImpl implements SaleOrderLineDetailsPriceService {
 
@@ -44,6 +46,8 @@ public class SaleOrderLineDetailsPriceServiceImpl implements SaleOrderLineDetail
   protected final ProductCompanyService productCompanyService;
   protected final AppSaleService appSaleService;
   protected final SaleOrderLineDetailsService saleOrderLineDetailsService;
+  protected final ProdProcessLineComputationService prodProcessLineComputationService;
+  protected final OperationOrderOutsourceCostService operationOrderOutsourceCostService;
 
   @Inject
   public SaleOrderLineDetailsPriceServiceImpl(
@@ -52,13 +56,17 @@ public class SaleOrderLineDetailsPriceServiceImpl implements SaleOrderLineDetail
       MarginComputeService marginComputeService,
       ProductCompanyService productCompanyService,
       AppSaleService appSaleService,
-      SaleOrderLineDetailsService saleOrderLineDetailsService) {
+      SaleOrderLineDetailsService saleOrderLineDetailsService,
+      ProdProcessLineComputationService prodProcessLineComputationService,
+      OperationOrderOutsourceCostService operationOrderOutsourceCostService) {
     this.prodProcessLineHourlyCostComputeService = prodProcessLineHourlyCostComputeService;
     this.appBaseService = appBaseService;
     this.marginComputeService = marginComputeService;
     this.productCompanyService = productCompanyService;
     this.appSaleService = appSaleService;
     this.saleOrderLineDetailsService = saleOrderLineDetailsService;
+    this.prodProcessLineComputationService = prodProcessLineComputationService;
+    this.operationOrderOutsourceCostService = operationOrderOutsourceCostService;
   }
 
   @Override
@@ -68,7 +76,7 @@ public class SaleOrderLineDetailsPriceServiceImpl implements SaleOrderLineDetail
     Map<String, Object> lineMap = new HashMap<>();
 
     lineMap.putAll(computeCostPrice(saleOrderLineDetails, saleOrder, saleOrderLine));
-    lineMap.putAll(computeSubTotalCostPrice(saleOrderLineDetails));
+    lineMap.putAll(computeSubTotalCostPrice(saleOrderLineDetails, saleOrder, saleOrderLine));
     lineMap.putAll(computePrice(saleOrderLineDetails));
     lineMap.putAll(computeTotalPrice(saleOrderLineDetails, saleOrder));
 
@@ -176,5 +184,56 @@ public class SaleOrderLineDetailsPriceServiceImpl implements SaleOrderLineDetail
       nbDecimalDigitForUnitPrice = 3;
     }
     return nbDecimalDigitForUnitPrice;
+  }
+
+  @Override
+  public Map<String, Object> computeSubTotalCostPrice(
+      SaleOrderLineDetails saleOrderLineDetails, SaleOrder saleOrder, SaleOrderLine saleOrderLine)
+      throws AxelorException {
+    Map<String, Object> lineMap = computeSubTotalCostPrice(saleOrderLineDetails);
+    BigDecimal subcontractingCost =
+        computeSubcontractingCost(saleOrderLineDetails, saleOrder, saleOrderLine);
+    if (subcontractingCost.signum() == 0 || saleOrderLine.getQty().signum() == 0) {
+      return lineMap;
+    }
+
+    // Details cost prices are per unit of the sale order line, which multiplies their sum by its
+    // qty: the subcontracting cost computed for the whole qty to produce is brought back per unit.
+    saleOrderLineDetails.setSubTotalCostPrice(
+        saleOrderLineDetails
+            .getSubTotalCostPrice()
+            .add(
+                subcontractingCost.divide(
+                    saleOrderLine.getQty(),
+                    AppBaseService.COMPUTATION_SCALING,
+                    RoundingMode.HALF_UP))
+            .setScale(getNbDecimalDigitForUnitPrice(), RoundingMode.HALF_UP));
+    lineMap.put("subTotalCostPrice", saleOrderLineDetails.getSubTotalCostPrice());
+    return lineMap;
+  }
+
+  protected BigDecimal computeSubcontractingCost(
+      SaleOrderLineDetails saleOrderLineDetails, SaleOrder saleOrder, SaleOrderLine saleOrderLine)
+      throws AxelorException {
+    ProdProcessLine prodProcessLine = saleOrderLineDetails.getProdProcessLine();
+    if (saleOrderLineDetails.getTypeSelect() != SaleOrderLineDetailsRepository.TYPE_OPERATION
+        || saleOrderLine == null
+        || prodProcessLine == null
+        || !prodProcessLine.getOutsourcing()
+        || (prodProcessLine.getProdProcess() != null
+            && prodProcessLine.getProdProcess().getOutsourcing())
+        || CollectionUtils.isEmpty(prodProcessLine.getGeneratedPurchaseOrderProductSet())) {
+      return BigDecimal.ZERO;
+    }
+
+    BigDecimal nbCycles =
+        prodProcessLineComputationService.getNbCycle(
+            prodProcessLine, saleOrderLine.getQtyToProduce());
+    long humanDuration =
+        prodProcessLineComputationService.getHumanDuration(prodProcessLine, nbCycles).longValue();
+    return operationOrderOutsourceCostService.computeSubcontractingCost(
+        prodProcessLine.getGeneratedPurchaseOrderProductSet(),
+        humanDuration,
+        saleOrder != null ? saleOrder.getCompany() : null);
   }
 }
