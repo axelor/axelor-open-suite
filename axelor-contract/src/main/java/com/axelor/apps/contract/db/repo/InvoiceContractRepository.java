@@ -33,7 +33,18 @@ public class InvoiceContractRepository extends InvoiceSupplychainRepository {
       return true;
     }
     return Beans.get(AppBaseService.class).isApp("contract")
-        && CollectionUtils.isNotEmpty(invoice.getContractSet())
+        && isContractInvoice(invoice)
         && Beans.get(AppContractService.class).getAppContract().getIsPackManagement();
+  }
+
+  /**
+   * The contract set is not filled yet when a merged invoice is first saved, so the contract origin
+   * is also read from the invoice lines.
+   */
+  protected boolean isContractInvoice(Invoice invoice) {
+    return CollectionUtils.isNotEmpty(invoice.getContractSet())
+        || (invoice.getInvoiceLineList() != null
+            && invoice.getInvoiceLineList().stream()
+                .anyMatch(invoiceLine -> invoiceLine.getContractLine() != null));
   }
 }
