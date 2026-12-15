@@ -67,9 +67,14 @@ public class PartnerContactLinkServiceImpl implements PartnerContactLinkService 
 
   @Override
   public void afterPartnerSave(Partner partner) throws AxelorException {
-    if (partner.getIsContact()
-        || !Objects.equals(partner.getPartnerTypeSelect(), PARTNER_TYPE_COMPANY)
-        || partner.getContactPartnerSet() == null) {
+    if (partner.getIsContact()) {
+      return;
+    }
+    if (!Objects.equals(partner.getPartnerTypeSelect(), PARTNER_TYPE_COMPANY)) {
+      removeLinksByPartner(partner);
+      return;
+    }
+    if (partner.getContactPartnerSet() == null) {
       return;
     }
 
@@ -205,12 +210,18 @@ public class PartnerContactLinkServiceImpl implements PartnerContactLinkService 
     Partner contact = link.getContact();
 
     link.getPartner().removeContactPartnerSetItem(contact);
-    contact.removePartnerContactLinkListItem(link);
     partnerContactLinkRepository.remove(link);
+    contact.removePartnerContactLinkListItem(link);
 
     if (link.getIsMainCompany()) {
       contact.setMainPartner(null);
       updateMainPartnerLink(contact);
+    }
+  }
+
+  protected void removeLinksByPartner(Partner partner) {
+    for (PartnerContactLink link : findByPartner(partner)) {
+      removeLink(link);
     }
   }
 
