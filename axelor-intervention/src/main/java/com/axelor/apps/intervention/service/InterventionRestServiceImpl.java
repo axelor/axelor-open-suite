@@ -57,7 +57,6 @@ public class InterventionRestServiceImpl implements InterventionRestService {
   }
 
   @Override
-  @Transactional(rollbackOn = Exception.class)
   public void updateStatus(InterventionStatusPutRequest request, Intervention intervention)
       throws AxelorException {
     if (Objects.equals(intervention.getStatusSelect(), request.getToStatus())) {

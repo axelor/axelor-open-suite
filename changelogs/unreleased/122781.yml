@@ -1,0 +1,3 @@
+---
+title: "Intervention: fixed the survey not being generated when an intervention is planned from the mobile application."
+module: axelor-intervention
