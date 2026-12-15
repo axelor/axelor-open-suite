@@ -446,7 +446,8 @@
     model="com.axelor.apps.account.db.PaymentSession">
     <view type="grid" name="payment-session-dashlet-grid"/>
     <view type="form" name="payment-session-form"/>
-    <domain>self.assignedToUser.id = :userId OR self.assignedToUser.employee.managerUser = :userId</domain>
+    <domain>self.assignedToUser.id = :userId OR self.assignedToUser.employee.managerUser.id =
+      :userId</domain>
     <context name="userId" expr="eval: __user__.id"/>
   </action-view>
 

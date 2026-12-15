@@ -32,14 +32,16 @@
     model="com.axelor.apps.base.db.Partner">
     <view type="grid" name="partner-grid"/>
     <view type="form" name="partner-form"/>
-    <domain>self.updatedOn &gt;= date(now())-30 AND self.user=:__user__ AND self.isContact = true</domain>
+    <domain>self.updatedOn &gt;= :_dateTime AND self.user=:__user__ AND self.isContact = true</domain>
+    <context name="_dateTime" expr="eval: __datetime__.minusDays(30)"/>
   </action-view>
 
   <action-view name="dashlet.base.recent.contacts" title="Recently created contacts"
     model="com.axelor.apps.base.db.Partner">
     <view type="grid" name="partner-grid"/>
     <view type="form" name="partner-form"/>
-    <domain>self.createdOn &gt;= date(now())-15 AND self.isContact = true</domain>
+    <domain>self.createdOn &gt;= :_dateTime AND self.isContact = true</domain>
+    <context name="_dateTime" expr="eval: __datetime__.minusDays(15)"/>
   </action-view>
 
   <action-view name="dashlet.partner.by.saleman" title="Customers by saleman"
@@ -53,7 +55,8 @@
     model="com.axelor.apps.base.db.Partner">
     <view type="grid" name="partner-grid"/>
     <view type="form" name="partner-form"/>
-    <domain>self.createdOn &gt;= date(now())-15</domain>
+    <domain>self.createdOn &gt;= :_dateTime</domain>
+    <context name="_dateTime" expr="eval: __datetime__.minusDays(15)"/>
   </action-view>
 
   <action-view name="dashlet.my.customers" title="My Customers"
