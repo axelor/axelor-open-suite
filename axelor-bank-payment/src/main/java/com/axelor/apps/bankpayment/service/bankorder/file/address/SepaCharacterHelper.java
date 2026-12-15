@@ -29,6 +29,8 @@ public final class SepaCharacterHelper {
 
   public static final int MAX_LENGTH_USTRD = 140;
 
+  public static final int MAX_LENGTH_ID = 34;
+
   protected static final Pattern COMBINING_MARKS_PATTERN = Pattern.compile("\\p{M}+");
 
   protected static final Pattern UNSUPPORTED_CHARACTERS_PATTERN =
