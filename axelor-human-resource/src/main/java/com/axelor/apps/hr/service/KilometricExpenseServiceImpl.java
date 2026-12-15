@@ -31,6 +31,7 @@ import com.axelor.apps.hr.db.KilometricLog;
 import com.axelor.apps.hr.db.repo.KilometricAllowanceRateRepository;
 import com.axelor.apps.hr.exception.HumanResourceExceptionMessage;
 import com.axelor.apps.hr.service.config.HRConfigService;
+import com.axelor.apps.hr.service.expense.ExpenseAnalyticService;
 import com.axelor.apps.hr.service.expense.ExpenseComputationService;
 import com.axelor.apps.hr.service.expense.expenseline.ExpenseLineComputeService;
 import com.axelor.common.ObjectUtils;
@@ -50,6 +51,7 @@ public class KilometricExpenseServiceImpl implements KilometricExpenseService {
   protected final HRConfigService hrConfigService;
   protected final ExpenseComputationService expenseComputationService;
   protected ExpenseLineComputeService expenseLineComputeService;
+  protected final ExpenseAnalyticService expenseAnalyticService;
 
   @Inject
   public KilometricExpenseServiceImpl(
@@ -57,12 +59,14 @@ public class KilometricExpenseServiceImpl implements KilometricExpenseService {
       KilometricAllowanceRateRepository kilometricAllowanceRateRepository,
       HRConfigService hrConfigService,
       ExpenseComputationService expenseComputationService,
-      ExpenseLineComputeService expenseLineComputeService) {
+      ExpenseLineComputeService expenseLineComputeService,
+      ExpenseAnalyticService expenseAnalyticService) {
     this.kilometricLogService = kilometricLogService;
     this.kilometricAllowanceRateRepository = kilometricAllowanceRateRepository;
     this.hrConfigService = hrConfigService;
     this.expenseComputationService = expenseComputationService;
     this.expenseLineComputeService = expenseLineComputeService;
+    this.expenseAnalyticService = expenseAnalyticService;
   }
 
   @Override
@@ -151,6 +155,7 @@ public class KilometricExpenseServiceImpl implements KilometricExpenseService {
         line.setTotalAmount(amount);
         line.setUntaxedAmount(amount);
         expenseLineComputeService.setCompanyAmounts(line, expense);
+        expenseAnalyticService.computeAnalyticDistribution(line);
 
         kilometricLogService.updateKilometricLog(line, expense.getEmployee());
       }
