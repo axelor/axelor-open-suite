@@ -877,15 +877,16 @@
     <field name="socialSecurityNumber" title="Social security number" hidden="true"/>
     <field name="contactPartner.firstName" title="First name"/>
     <filter name="employee-filters-new-employees" title="New employees">
-      <domain>self.leavingDate IS NULL AND self.hireDate &gt; CURRENT_DATE - 30</domain>
+      <domain>self.leavingDate IS NULL AND self.hireDate &gt; CURRENT_DATE - 30 day</domain>
     </filter>
     <filter name="employee-filters-active-employees" title="Active employees">
       <domain>(self.hireDate IS NULL AND self.leavingDate &gt;= CURRENT_DATE)
         OR (self.leavingDate IS
-        NULL AND (self.hireDate + 30) &lt;= CURRENT_DATE)
+        NULL AND (self.hireDate + 30 day) &lt;= CURRENT_DATE)
         OR (self.hireDate IS NOT NULL AND
         self.leavingDate IS NOT NULL
-        AND (self.hireDate + 30) &lt;= CURRENT_DATE AND self.leavingDate
+        AND (self.hireDate + 30 day) &lt;= CURRENT_DATE AND
+        self.leavingDate
         &gt;= CURRENT_DATE)</domain>
     </filter>
     <filter name="employee-filters-former-employees" title="Former employees">
