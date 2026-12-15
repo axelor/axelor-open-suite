@@ -1,0 +1,6 @@
+---
+title: "Contract: fixed the lines of several contracts being mixed and the pack totals being wrong on a grouped or merged invoice."
+module: axelor-contract
+developer: |
+  Invoice lines generated from a contract no longer take the sequence of the contract line, they are numbered in generation order.
+  `InvoiceServiceImpl#getInvoiceLinesFromInvoiceList`, used by every invoice merge, now numbers the lines of all the merged invoices with a single counter, keeping the order of each invoice.
