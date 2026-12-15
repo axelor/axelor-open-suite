@@ -152,7 +152,6 @@ public class SaleOrderProductPackagingServiceImpl implements SaleOrderProductPac
     }
     if (bestPackaging != null) {
       BigDecimal packagingQty = BigDecimal.valueOf(bestPackaging.getQty());
-      productQtyMap.put(product, Pair.of(saleOrderLine, qtyLeft.subtract(packagingQty)));
       boxContents.merge(
           product,
           Pair.of(saleOrderLine, packagingQty),
