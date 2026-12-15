@@ -1,0 +1,5 @@
+---
+title: "Contract batch: fixed the next contracts of a customer going into anomaly after an invoice with many lines."
+module: axelor-contract
+developer: |
+  Removed `findContractsInList(List<Long>)` from `BatchContractInvoicing`.

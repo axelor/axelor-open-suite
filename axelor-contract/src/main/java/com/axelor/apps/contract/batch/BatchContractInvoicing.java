@@ -106,14 +106,6 @@ public class BatchContractInvoicing extends BatchStrategy {
     return longList;
   }
 
-  protected List<Contract> findContractsInList(List<Long> contractList) {
-    List<Contract> refindContractList = new ArrayList<>();
-    for (Long id : contractList) {
-      refindContractList.add(contractRepository.find(id));
-    }
-    return refindContractList;
-  }
-
   @Transactional
   public Invoice invoiceContracts(List<Contract> contractList) throws AxelorException {
     if (contractList.size() == 1) {
@@ -131,7 +123,7 @@ public class BatchContractInvoicing extends BatchStrategy {
     int offset = 0;
     for (List<Long> idList : getIdsGroupedBy()) {
       ++offset;
-      List<Contract> allContractsList = findContractsInList(idList);
+      List<Contract> allContractsList = contractRepository.findByIds(idList);
 
       if (allContractsList.isEmpty()) {
         return;
@@ -145,8 +137,11 @@ public class BatchContractInvoicing extends BatchStrategy {
 
       for (List<Contract> contractsList : contractsToInvoice) {
         try {
-          Invoice invoice = invoiceContracts(contractsList);
+          List<Long> contractIdList =
+              contractsList.stream().map(Contract::getId).collect(Collectors.toList());
+          Invoice invoice = invoiceContracts(contractRepository.findByIds(contractIdList));
           if (invoice != null) {
+            invoice = JPA.find(Invoice.class, invoice.getId());
             invoice.addBatchSetItem(batchRepo.find(batch.getId()));
             incrementDone(contractsList);
           }
