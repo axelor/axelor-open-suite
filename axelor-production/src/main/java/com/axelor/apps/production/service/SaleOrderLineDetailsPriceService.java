@@ -37,4 +37,8 @@ public interface SaleOrderLineDetailsPriceService {
   Map<String, Object> computeSubTotalCostPrice(SaleOrderLineDetails saleOrderLineDetails);
 
   Map<String, Object> computeMarginCoef(SaleOrderLineDetails saleOrderLineDetails);
+
+  Map<String, Object> computeSubTotalCostPrice(
+      SaleOrderLineDetails saleOrderLineDetails, SaleOrder saleOrder, SaleOrderLine saleOrderLine)
+      throws AxelorException;
 }
