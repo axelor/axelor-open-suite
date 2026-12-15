@@ -1,0 +1,3 @@
+---
+title: "Invoice term: fixed an error when changing the PFP validator of a term opened from a move line."
+module: axelor-account
