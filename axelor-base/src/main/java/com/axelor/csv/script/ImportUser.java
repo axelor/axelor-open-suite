@@ -39,7 +39,7 @@ public class ImportUser {
 
     User user = (User) bean;
 
-    authService.encrypt(user);
+    authService.encrypt(user, values);
 
     final Path path = (Path) values.get("__path__");
     String fileName = (String) values.get("picture_fileName");

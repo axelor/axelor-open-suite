@@ -1,0 +1,3 @@
+---
+title: "User import: kept already hashed passwords instead of hashing them again."
+module: axelor-base
