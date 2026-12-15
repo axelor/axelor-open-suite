@@ -16,7 +16,7 @@
 48;"pain.001.001.09.sci.voi";"1";"EUR";"pain.001.001.09.sci.voi - Virement SEPA instantané avec vérification du bénéficiaire";"Remise de virement SEPA instantané avec vérification du bénéficiaire - Version 9";"true";"1";;;;;"structured";"false"
 46;"pain.001.001.09.sct.int";"1";"EUR";"pain.001.001.09.sct.int - Virement SEPA instantané";"Remise de virement SEPA instantané - Version 9";"true";"1";;;;;"structured";"false"
 42;"pain.001.001.09.sct.voi";"1";"EUR";"pain.001.001.09.sct.voi - Virement SEPA avec vérification du bénéficiaire";"Remise de virement SEPA avec vérification du bénéficiaire - Version 9";"true";"1";;;;;"structured";"false"
-39;"pain.001.001.09.xct";"3";"EUR";"pain.001.001.09.xct - Virement international";"Remise de virement international - Version 9";"true";"1";;;;;"structured";"true"
+39;"pain.001.001.09.xct";"3";"EUR";"pain.001.001.09.xct - Virement international";"Remise de virement international - Version 9";"true";"0,1,2";;;;;"structured";"true"
 7;"pain.008.001.01.sbb";"2";"EUR";"pain.008.001.01.sbb - SDD BtoB";"Remise de SDD BtoB";"true";;;;;;"none";"false"
 8;"pain.008.001.01.sdd";"2";"EUR";"pain.008.001.01.sdd - SDD CORE";"Remise de SDD CORE";"true";;;;;;"none";"false"
 9;"pain.008.001.02.sbb";"2";"EUR";"pain.008.001.02.sbb - SDD BtoB";"Remise de SDD BtoB";"true";;;;;;"none";"false"
