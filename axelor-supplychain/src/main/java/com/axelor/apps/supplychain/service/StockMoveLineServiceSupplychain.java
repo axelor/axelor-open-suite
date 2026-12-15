@@ -29,6 +29,7 @@ import com.axelor.apps.stock.db.StockLocation;
 import com.axelor.apps.stock.db.StockMove;
 import com.axelor.apps.stock.db.StockMoveLine;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface StockMoveLineServiceSupplychain {
@@ -94,16 +95,24 @@ public interface StockMoveLineServiceSupplychain {
   public boolean isAllocatedStockMoveLine(StockMoveLine stockMoveLine);
 
   BigDecimal getAmountNotInvoiced(
-      StockMoveLine stockMoveLine, boolean isPurchase, boolean ati, boolean recoveredTax)
+      StockMoveLine stockMoveLine,
+      LocalDate moveDate,
+      boolean isPurchase,
+      boolean ati,
+      boolean recoveredTax)
       throws AxelorException;
 
   BigDecimal getAmountNotInvoiced(
       StockMoveLine stockMoveLine,
+      LocalDate moveDate,
       PurchaseOrderLine purchaseOrderLine,
       SaleOrderLine saleOrderLine,
       boolean isPurchase,
       boolean ati,
       boolean recoveredTax)
+      throws AxelorException;
+
+  BigDecimal getQtyInvoicedAtDate(StockMoveLine stockMoveLine, LocalDate date)
       throws AxelorException;
 
   Batch validateCutOffBatch(List<Long> recordIdList, Long batchId) throws AxelorException;

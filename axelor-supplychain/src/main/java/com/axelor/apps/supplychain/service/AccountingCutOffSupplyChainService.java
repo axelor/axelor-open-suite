@@ -19,6 +19,7 @@
 package com.axelor.apps.supplychain.service;
 
 import com.axelor.apps.account.db.Account;
+import com.axelor.apps.account.db.AccountingBatch;
 import com.axelor.apps.account.db.Journal;
 import com.axelor.apps.account.db.Move;
 import com.axelor.apps.account.service.AccountingCutOffService;
@@ -77,5 +78,8 @@ public interface AccountingCutOffSupplyChainService extends AccountingCutOffServ
       throws AxelorException;
 
   @CallMethod
-  List<Long> getStockMoveLines(Batch batch);
+  List<Long> getStockMoveLines(Batch batch) throws AxelorException;
+
+  @CallMethod
+  List<Long> getStockMoveLineIdsToPreview(AccountingBatch accountingBatch) throws AxelorException;
 }

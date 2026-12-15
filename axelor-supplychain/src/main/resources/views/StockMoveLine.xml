@@ -158,6 +158,8 @@
     <field name="productName"/>
     <field name="realQty" x-scale="$nbDecimalDigitForQty"/>
     <field name="qtyInvoiced" x-scale="$nbDecimalDigitForQty"/>
+    <field name="$qtyInvoicedAtDate" title="Qty invoiced at move date" type="decimal"
+      x-scale="$nbDecimalDigitForQty"/>
     <field name="unitPriceUntaxed" x-scale="$nbDecimalDigitForUnitPrice"/>
     <field name="$notInvoicedAmount" title="Amount not invoiced" type="decimal"
       x-scale="$nbDecimalDigitForUnitPrice"/>
