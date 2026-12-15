@@ -88,10 +88,10 @@
       </panel>
 
       <field name="prefixGroovyOk"
-        hideIf="codeSelect == 'invoice' || codeSelect == 'expense' || codeSelect =='fixedAsset'  || codeSelect == 'move' || codeSelect =='bankOrder'"
+        hideIf="codeSelect == 'invoice' || codeSelect == 'move' || codeSelect =='bankOrder'"
         onChange="action-sequence-group-onChange-groovyOk"/>
       <field name="suffixGroovyOk"
-        hideIf="codeSelect == 'invoice' || codeSelect == 'expense' || codeSelect =='fixedAsset'  || codeSelect == 'move' || codeSelect =='bankOrder'"
+        hideIf="codeSelect == 'invoice' || codeSelect == 'move' || codeSelect =='bankOrder'"
         onChange="action-sequence-group-onChange-groovyOk"/>
       <field name="yearlyResetOk" readonlyIf="monthlyResetOk"
         onChange="action-sequence-group-yearly-reset-on-change"/>
