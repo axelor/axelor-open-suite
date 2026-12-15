@@ -32,6 +32,7 @@ import com.axelor.apps.supplychain.service.StockMoveLineServiceSupplychain;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
 import jakarta.persistence.PersistenceException;
+import java.time.LocalDate;
 import java.util.Map;
 
 public class StockMoveLineSupplychainRepository extends StockMoveLineStockRepository {
@@ -53,11 +54,16 @@ public class StockMoveLineSupplychainRepository extends StockMoveLineStockReposi
                 == AccountingBatchRepository.ACCOUNTING_CUT_OFF_TYPE_SUPPLIER_INVOICES;
         boolean ati = (boolean) context.get("_ati");
         boolean recoveredTax = (boolean) context.get("_recoveredTax");
+        LocalDate moveDate = LocalDate.parse(String.valueOf(context.get("_moveDate")));
 
+        json.put(
+            "$qtyInvoicedAtDate",
+            Beans.get(StockMoveLineServiceSupplychain.class)
+                .getQtyInvoicedAtDate(stockMoveLine, moveDate));
         json.put(
             "$notInvoicedAmount",
             Beans.get(StockMoveLineServiceSupplychain.class)
-                .getAmountNotInvoiced(stockMoveLine, isPurchase, ati, recoveredTax));
+                .getAmountNotInvoiced(stockMoveLine, moveDate, isPurchase, ati, recoveredTax));
       }
 
       if (stockMove != null && stockMove.getStatusSelect() == StockMoveRepository.STATUS_REALIZED) {

@@ -1,0 +1,14 @@
+---
+title: "Accounting cut-off: fixed receipts and deliveries invoiced after the closing date being missing or under-provisioned in the preview and the generated moves."
+module: axelor-supplychain
+developer: |
+  - Added `getQtyInvoicedAtDate(StockMoveLine, LocalDate)` to `StockMoveLineServiceSupplychain`.
+  - `StockMoveLineServiceSupplychain.getAmountNotInvoiced(StockMoveLine, boolean, boolean, boolean)` and
+    `getAmountNotInvoiced(StockMoveLine, PurchaseOrderLine, SaleOrderLine, boolean, boolean, boolean)` now take a
+    `LocalDate` move date as second parameter.
+  - Added `getStockMoveLineIdsToPreview(AccountingBatch)` to `AccountingCutOffSupplyChainService`.
+  - `AccountingCutOffSupplyChainService.getStockMoveLines(Batch)` now throws `AxelorException`.
+  - `AccountingCutOffSupplyChainServiceImpl.checkStockMoveLine` now takes a `LocalDate` move date as last parameter
+    and throws `AxelorException`.
+  - The domain of the action `action-supplychain-batch-view-preview-stock-move-lines-to-process` is now
+    `self.id IN :_stockMoveLineIdList`, computed by `getStockMoveLineIdsToPreview(AccountingBatch)`.

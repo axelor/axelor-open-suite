@@ -22,6 +22,8 @@ import com.axelor.apps.account.db.InvoiceLine;
 import com.axelor.apps.account.db.TaxLine;
 import com.axelor.apps.account.db.repo.AccountingBatchRepository;
 import com.axelor.apps.account.db.repo.InvoiceLineRepository;
+import com.axelor.apps.account.db.repo.InvoiceRepository;
+import com.axelor.apps.account.service.invoice.InvoiceToolService;
 import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Batch;
 import com.axelor.apps.base.db.Company;
@@ -73,6 +75,7 @@ import com.google.inject.servlet.RequestScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -555,10 +558,15 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
 
   @Override
   public BigDecimal getAmountNotInvoiced(
-      StockMoveLine stockMoveLine, boolean isPurchase, boolean ati, boolean recoveredTax)
+      StockMoveLine stockMoveLine,
+      LocalDate moveDate,
+      boolean isPurchase,
+      boolean ati,
+      boolean recoveredTax)
       throws AxelorException {
     return this.getAmountNotInvoiced(
         stockMoveLine,
+        moveDate,
         stockMoveLine.getPurchaseOrderLine(),
         stockMoveLine.getSaleOrderLine(),
         isPurchase,
@@ -569,6 +577,7 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
   @Override
   public BigDecimal getAmountNotInvoiced(
       StockMoveLine stockMoveLine,
+      LocalDate moveDate,
       PurchaseOrderLine purchaseOrderLine,
       SaleOrderLine saleOrderLine,
       boolean isPurchase,
@@ -578,6 +587,7 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
     BigDecimal amountInCurrency = null;
     BigDecimal totalQty = null;
     BigDecimal notInvoicedQty = null;
+    BigDecimal qtyInvoiced = getQtyInvoicedAtDate(stockMoveLine, moveDate);
 
     if (isPurchase && purchaseOrderLine != null) {
       totalQty = purchaseOrderLine.getQty();
@@ -586,7 +596,7 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
           unitConversionService.convert(
               stockMoveLine.getUnit(),
               purchaseOrderLine.getUnit(),
-              stockMoveLine.getRealQty().subtract(stockMoveLine.getQtyInvoiced()),
+              stockMoveLine.getRealQty().subtract(qtyInvoiced),
               stockMoveLine.getRealQty().scale(),
               purchaseOrderLine.getProduct());
 
@@ -602,7 +612,7 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
           unitConversionService.convert(
               stockMoveLine.getUnit(),
               saleOrderLine.getUnit(),
-              stockMoveLine.getRealQty().subtract(stockMoveLine.getQtyInvoiced()),
+              stockMoveLine.getRealQty().subtract(qtyInvoiced),
               stockMoveLine.getRealQty().scale(),
               saleOrderLine.getProduct());
       if (ati) {
@@ -616,7 +626,7 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
               ? stockMoveLine.getUnitPriceTaxed()
               : stockMoveLine.getUnitPriceUntaxed();
       return unitPrice
-          .multiply(stockMoveLine.getRealQty().subtract(stockMoveLine.getQtyInvoiced()))
+          .multiply(stockMoveLine.getRealQty().subtract(qtyInvoiced))
           .setScale(2, RoundingMode.HALF_UP);
     }
 
@@ -626,6 +636,94 @@ public class StockMoveLineServiceSupplychainImpl extends StockMoveLineServiceImp
 
     BigDecimal qtyRate = notInvoicedQty.divide(totalQty, 10, RoundingMode.HALF_UP);
     return amountInCurrency.multiply(qtyRate).setScale(2, RoundingMode.HALF_UP);
+  }
+
+  @Override
+  public BigDecimal getQtyInvoicedAtDate(StockMoveLine stockMoveLine, LocalDate date)
+      throws AxelorException {
+    BigDecimal qtyInvoiced = stockMoveLine.getQtyInvoiced();
+    if (date == null || stockMoveLine.getId() == null) {
+      return qtyInvoiced;
+    }
+    List<InvoiceLine> invoiceLineList =
+        invoiceLineRepository
+            .all()
+            .filter(
+                "(self.stockMoveLine = :stockMoveLine OR (self.stockMoveLine IS NULL"
+                    + " AND (self.purchaseOrderLine = :purchaseOrderLine"
+                    + " OR self.saleOrderLine = :saleOrderLine)))"
+                    + " AND self.typeSelect = :lineTypeSelect"
+                    + " AND self.invoice.statusSelect = :statusVentilated"
+                    + " AND self.invoice.invoiceDate > :date"
+                    + " AND self.invoice.operationSubTypeSelect NOT IN (:excludedOperationSubTypeSelectList)")
+            .bind("stockMoveLine", stockMoveLine)
+            .bind("purchaseOrderLine", stockMoveLine.getPurchaseOrderLine())
+            .bind("saleOrderLine", stockMoveLine.getSaleOrderLine())
+            .bind("lineTypeSelect", InvoiceLineRepository.TYPE_NORMAL)
+            .bind("statusVentilated", InvoiceRepository.STATUS_VENTILATED)
+            .bind("date", date)
+            .bind(
+                "excludedOperationSubTypeSelectList",
+                List.of(
+                    InvoiceRepository.OPERATION_SUB_TYPE_ADVANCE,
+                    InvoiceRepository.OPERATION_SUB_TYPE_SUBSCRIPTION))
+            .fetch();
+    if (invoiceLineList.isEmpty()) {
+      return qtyInvoiced;
+    }
+
+    BigDecimal orderQtyInvoiced = BigDecimal.ZERO;
+    for (InvoiceLine invoiceLine : invoiceLineList) {
+      BigDecimal qty =
+          unitConversionService.convert(
+              invoiceLine.getUnit(),
+              stockMoveLine.getUnit(),
+              invoiceLine.getQty().abs(),
+              invoiceLine.getQty().scale(),
+              stockMoveLine.getProduct());
+      if (InvoiceToolService.isRefund(invoiceLine.getInvoice())) {
+        qty = qty.negate();
+      }
+      if (stockMoveLine.equals(invoiceLine.getStockMoveLine())) {
+        qtyInvoiced = qtyInvoiced.subtract(qty);
+      } else {
+        orderQtyInvoiced = orderQtyInvoiced.add(qty);
+      }
+    }
+    if (orderQtyInvoiced.signum() > 0) {
+      qtyInvoiced =
+          qtyInvoiced.subtract(getOrderQtyInvoicedAfterDate(stockMoveLine, orderQtyInvoiced));
+    }
+    return qtyInvoiced.max(BigDecimal.ZERO).min(stockMoveLine.getRealQty());
+  }
+
+  protected BigDecimal getOrderQtyInvoicedAfterDate(
+      StockMoveLine stockMoveLine, BigDecimal orderQtyInvoiced) {
+    List<StockMoveLine> stockMoveLineList =
+        stockMoveLineRepository
+            .all()
+            .filter(
+                "(self.purchaseOrderLine = :purchaseOrderLine"
+                    + " OR self.saleOrderLine = :saleOrderLine)"
+                    + " AND self.lineTypeSelect = :lineTypeSelect"
+                    + " AND self.stockMove.isReversion = false"
+                    + " AND self.stockMove.statusSelect = :statusRealized")
+            .bind("purchaseOrderLine", stockMoveLine.getPurchaseOrderLine())
+            .bind("saleOrderLine", stockMoveLine.getSaleOrderLine())
+            .bind("lineTypeSelect", StockMoveLineRepository.TYPE_NORMAL)
+            .bind("statusRealized", StockMoveRepository.STATUS_REALIZED)
+            .order("-stockMove.id")
+            .order("-id")
+            .fetch();
+    BigDecimal remainingQty = orderQtyInvoiced;
+    for (StockMoveLine orderStockMoveLine : stockMoveLineList) {
+      BigDecimal qty = remainingQty.min(orderStockMoveLine.getQtyInvoiced());
+      if (orderStockMoveLine.equals(stockMoveLine)) {
+        return qty;
+      }
+      remainingQty = remainingQty.subtract(qty);
+    }
+    return BigDecimal.ZERO;
   }
 
   @Override
