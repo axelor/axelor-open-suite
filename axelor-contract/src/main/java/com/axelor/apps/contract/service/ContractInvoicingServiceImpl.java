@@ -52,6 +52,7 @@ import com.axelor.apps.contract.db.repo.ContractVersionRepository;
 import com.axelor.apps.contract.generator.InvoiceGeneratorContract;
 import com.axelor.apps.contract.model.AnalyticLineContractModel;
 import com.axelor.apps.supplychain.service.AnalyticLineModelService;
+import com.axelor.common.StringUtils;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
 import com.axelor.studio.db.AppAccount;
@@ -368,8 +369,9 @@ public class ContractInvoicingServiceImpl implements ContractInvoicingService {
                 && line.getContractVersion().getContract().getInvoicePeriodStartDate() != null
                 && line.getFromDate()
                     .isAfter(line.getContractVersion().getContract().getInvoicePeriodStartDate())
-            ? line.getDescription()
-                + "<br>"
+                && !line.getFromDate()
+                    .isAfter(line.getContractVersion().getContract().getInvoicePeriodEndDate())
+            ? (StringUtils.isEmpty(line.getDescription()) ? "" : line.getDescription() + "<br>")
                 + I18n.get("From")
                 + " "
                 + line.getFromDate()
