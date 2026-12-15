@@ -10,9 +10,9 @@
     <!-- Champ du module Supplier Management -->
     <one-to-many name="purchaseOrderSupplierLineList"
       ref="com.axelor.apps.suppliermanagement.db.PurchaseOrderSupplierLine"
-      mappedBy="purchaseOrderLine" title="Suppliers requests"/>
+      mappedBy="purchaseOrderLine" title="Suppliers requests" copy="false"/>
     <many-to-one name="supplierPartner" ref="com.axelor.apps.base.db.Partner"
-      title="Supplier"/>
+      title="Supplier" copy="false"/>
 
   </entity>
 
