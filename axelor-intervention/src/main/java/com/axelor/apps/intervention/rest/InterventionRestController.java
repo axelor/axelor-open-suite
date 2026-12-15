@@ -25,6 +25,7 @@ import com.axelor.apps.intervention.rest.dto.InterventionResponse;
 import com.axelor.apps.intervention.rest.dto.InterventionStatusPutRequest;
 import com.axelor.apps.intervention.service.InterventionRestService;
 import com.axelor.apps.intervention.translation.ITranslation;
+import com.axelor.db.JPA;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
 import com.axelor.utils.api.HttpExceptionHandler;
@@ -61,6 +62,7 @@ public class InterventionRestController {
     Intervention intervention =
         ObjectFinder.find(Intervention.class, interventionId, request.getVersion());
     interventionRestService.updateStatus(request, intervention);
+    JPA.refresh(intervention);
 
     return ResponseConstructor.build(
         Response.Status.OK,
