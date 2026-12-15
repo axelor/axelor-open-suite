@@ -1,0 +1,7 @@
+---
+title: "Payment mode: removed the 'International Direct Debit' bank order type from the selection as no process or file format is implemented for it."
+module: axelor-bank-payment
+developer: |
+  The 'International Direct Debit' value (4) of the `bankpayment.bank.order.type.select` selection is no longer offered in the
+  `orderTypeSelect` fields of the `bank-payment-payment-mode-form` view extension. Projects that implemented a process for this
+  bank order type must override these fields to add the value back to their `selection-in`.
