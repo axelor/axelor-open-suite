@@ -1,0 +1,8 @@
+---
+title: "Sale order line: included the subcontracting cost of outsourced operations in the cost price with the editable tree."
+module: axelor-production
+developer: |
+  - Added `OperationOrderOutsourceCostService` with `getProductUnit(Product)`, `computeQty(Long, Unit)` and `computeSubcontractingCost(Set<Product>, long, Company)`.
+  - Added `computeSubTotalCostPrice(SaleOrderLineDetails, SaleOrder, SaleOrderLine)` to `SaleOrderLineDetailsPriceService`.
+  - Added `OperationOrderOutsourceCostService` as a constructor parameter of `OperationOrderOutsourceServiceImpl`.
+  - Added `ProdProcessLineComputationService` and `OperationOrderOutsourceCostService` as constructor parameters of `SaleOrderLineDetailsPriceServiceImpl` and `SaleOrderLineCostPriceComputeProductionServiceImpl`.

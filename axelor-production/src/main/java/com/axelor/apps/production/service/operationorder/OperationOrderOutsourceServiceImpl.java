@@ -22,22 +22,17 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.db.Unit;
-import com.axelor.apps.base.db.repo.TraceBackRepository;
 import com.axelor.apps.base.service.app.AppBaseService;
 import com.axelor.apps.production.db.ManufOrder;
 import com.axelor.apps.production.db.OperationOrder;
 import com.axelor.apps.production.db.ProdProcessLine;
-import com.axelor.apps.production.exceptions.ProductionExceptionMessage;
 import com.axelor.apps.production.service.ProdProcessLineOutsourceService;
 import com.axelor.apps.production.service.manuforder.ManufOrderOutsourceService;
 import com.axelor.apps.purchase.db.PurchaseOrder;
 import com.axelor.apps.purchase.db.PurchaseOrderLine;
 import com.axelor.apps.purchase.service.PurchaseOrderLineService;
-import com.axelor.i18n.I18n;
-import com.axelor.studio.db.AppBase;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -51,17 +46,20 @@ public class OperationOrderOutsourceServiceImpl implements OperationOrderOutsour
   protected AppBaseService appBaseService;
   protected PurchaseOrderLineService purchaseOrderLineService;
   protected ManufOrderOutsourceService manufOrderOutsourceService;
+  protected OperationOrderOutsourceCostService operationOrderOutsourceCostService;
 
   @Inject
   public OperationOrderOutsourceServiceImpl(
       ProdProcessLineOutsourceService prodProcessLineOutsourceService,
       ManufOrderOutsourceService manufOrderOutsourceService,
       AppBaseService appBaseService,
-      PurchaseOrderLineService purchaseOrderLineService) {
+      PurchaseOrderLineService purchaseOrderLineService,
+      OperationOrderOutsourceCostService operationOrderOutsourceCostService) {
     this.prodProcessLineOutsourceService = prodProcessLineOutsourceService;
     this.manufOrderOutsourceService = manufOrderOutsourceService;
     this.appBaseService = appBaseService;
     this.purchaseOrderLineService = purchaseOrderLineService;
+    this.operationOrderOutsourceCostService = operationOrderOutsourceCostService;
   }
 
   @Override
@@ -126,13 +124,7 @@ public class OperationOrderOutsourceServiceImpl implements OperationOrderOutsour
   }
 
   protected Unit getProductUnit(Product product) throws AxelorException {
-    return Optional.ofNullable(product.getPurchasesUnit())
-        .or(() -> Optional.ofNullable(product.getUnit()))
-        .orElseThrow(
-            () ->
-                new AxelorException(
-                    TraceBackRepository.CATEGORY_NO_VALUE,
-                    I18n.get(ProductionExceptionMessage.PURCHASE_ORDER_NO_HOURS_UNIT)));
+    return operationOrderOutsourceCostService.getProductUnit(product);
   }
 
   @Override
@@ -174,31 +166,7 @@ public class OperationOrderOutsourceServiceImpl implements OperationOrderOutsour
   }
 
   protected BigDecimal recomputeQty(Long duration, Unit productUnit) {
-    AppBase appBase = appBaseService.getAppBase();
-
-    if (List.of(appBase.getUnitDays(), appBase.getUnitHours(), appBase.getUnitMinutes())
-        .contains(productUnit)) {
-      long secondsInProductUnit;
-      // Product is in unit day
-      if (productUnit.equals(appBase.getUnitDays())) {
-        secondsInProductUnit = 86400;
-      }
-      // Product is in unit hours
-      else if (productUnit.equals(appBase.getUnitHours())) {
-        secondsInProductUnit = 3600;
-      }
-      // Product is in unit minute
-      else {
-        secondsInProductUnit = 60;
-      }
-      return new BigDecimal(duration)
-          .divide(
-              BigDecimal.valueOf(secondsInProductUnit),
-              appBaseService.getNbDecimalDigitForQty(),
-              RoundingMode.HALF_UP);
-    }
-
-    return BigDecimal.ONE;
+    return operationOrderOutsourceCostService.computeQty(duration, productUnit);
   }
 
   @Override

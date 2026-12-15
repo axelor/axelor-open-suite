@@ -22,7 +22,11 @@ import com.axelor.apps.base.AxelorException;
 import com.axelor.apps.base.db.Product;
 import com.axelor.apps.base.service.CurrencyScaleService;
 import com.axelor.apps.base.service.ProductCompanyService;
+import com.axelor.apps.production.db.ProdProcess;
+import com.axelor.apps.production.db.ProdProcessLine;
 import com.axelor.apps.production.db.SaleOrderLineDetails;
+import com.axelor.apps.production.db.repo.SaleOrderLineDetailsRepository;
+import com.axelor.apps.production.service.operationorder.OperationOrderOutsourceCostService;
 import com.axelor.apps.sale.db.SaleOrder;
 import com.axelor.apps.sale.db.SaleOrderLine;
 import com.axelor.apps.sale.service.app.AppSaleService;
@@ -39,13 +43,20 @@ import org.apache.commons.collections.CollectionUtils;
 public class SaleOrderLineCostPriceComputeProductionServiceImpl
     extends SaleOrderLineCostPriceComputeServiceImpl {
 
+  protected final ProdProcessLineComputationService prodProcessLineComputationService;
+  protected final OperationOrderOutsourceCostService operationOrderOutsourceCostService;
+
   @Inject
   public SaleOrderLineCostPriceComputeProductionServiceImpl(
       AppSaleService appSaleService,
       ProductCompanyService productCompanyService,
       CurrencyScaleService currencyScaleService,
-      SaleOrderLineProductService saleOrderLineProductService) {
+      SaleOrderLineProductService saleOrderLineProductService,
+      ProdProcessLineComputationService prodProcessLineComputationService,
+      OperationOrderOutsourceCostService operationOrderOutsourceCostService) {
     super(appSaleService, productCompanyService, currencyScaleService, saleOrderLineProductService);
+    this.prodProcessLineComputationService = prodProcessLineComputationService;
+    this.operationOrderOutsourceCostService = operationOrderOutsourceCostService;
   }
 
   @Override
@@ -83,8 +94,48 @@ public class SaleOrderLineCostPriceComputeProductionServiceImpl
 
     saleOrderLine.setSubTotalCostPrice(
         currencyScaleService.getCompanyScaledValue(
-            saleOrder, costPriceTotal.multiply(saleOrderLine.getQty())));
+            saleOrder,
+            costPriceTotal
+                .multiply(saleOrderLine.getQty())
+                .add(computeProdProcessSubcontractingCost(saleOrder, saleOrderLine))));
     map.put("subTotalCostPrice", saleOrderLine.getSubTotalCostPrice());
     return map;
+  }
+
+  /**
+   * Cost of a fully outsourced prod process, computed for the whole qty to produce with the same
+   * rule as the subcontracting purchase order generated from the manufacturing order: the human
+   * durations of all operations are summed, then converted into a qty of each product to purchase.
+   */
+  protected BigDecimal computeProdProcessSubcontractingCost(
+      SaleOrder saleOrder, SaleOrderLine saleOrderLine) throws AxelorException {
+    ProdProcess prodProcess = saleOrderLine.getProdProcess();
+    List<SaleOrderLineDetails> saleOrderLineDetailsList =
+        saleOrderLine.getSaleOrderLineDetailsList();
+    if (prodProcess == null
+        || !prodProcess.getOutsourcing()
+        || CollectionUtils.isEmpty(prodProcess.getGeneratedPurchaseOrderProductSet())
+        || CollectionUtils.isEmpty(saleOrderLineDetailsList)) {
+      return BigDecimal.ZERO;
+    }
+
+    long humanDuration = 0L;
+    for (SaleOrderLineDetails saleOrderLineDetails : saleOrderLineDetailsList) {
+      ProdProcessLine prodProcessLine = saleOrderLineDetails.getProdProcessLine();
+      if (saleOrderLineDetails.getTypeSelect() != SaleOrderLineDetailsRepository.TYPE_OPERATION
+          || prodProcessLine == null) {
+        continue;
+      }
+      BigDecimal nbCycles =
+          prodProcessLineComputationService.getNbCycle(
+              prodProcessLine, saleOrderLine.getQtyToProduce());
+      humanDuration +=
+          prodProcessLineComputationService.getHumanDuration(prodProcessLine, nbCycles).longValue();
+    }
+
+    return operationOrderOutsourceCostService.computeSubcontractingCost(
+        prodProcess.getGeneratedPurchaseOrderProductSet(),
+        humanDuration,
+        saleOrder != null ? saleOrder.getCompany() : null);
   }
 }
