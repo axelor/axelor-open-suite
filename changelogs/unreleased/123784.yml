@@ -1,5 +1,0 @@
----
-title: "Invoice: fixed a technical printing error shown instead of the missing printing settings message when ventilating or printing a ventilated invoice."
-module: axelor-account
-developer: |
-  Added `checkPrintingSettings(Invoice)` to `InvoicePrintService`.

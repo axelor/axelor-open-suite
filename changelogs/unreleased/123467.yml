@@ -1,3 +1,0 @@
----
-title: "Contract: fixed the default payment mode on customer and supplier YEB contracts so that the generated credit notes can be validated."
-module: axelor-contract

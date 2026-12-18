@@ -1,8 +1,0 @@
----
-title: "Partner: fixed the partner reference and name kept on move lines after merging duplicated partners."
-module: axelor-account
-developer: |
-  - Added `manageMoveLinePartnerFields(Partner)` to `DuplicateObjectsAccountObserver`, called from
-    `onDuplicateObjectsAfterRemove`: when partners are merged, it updates the `partnerId`, `partnerFullName` and,
-    if the original partner has a reference, the `partnerSeq` of the move lines of the original partner whose
-    `partnerId` is another partner, from the original partner.
