@@ -1,3 +1,0 @@
----
-title: "Budget: fixed partly invoiced orders no longer counted in the committed amount after a recompute."
-module: axelor-budget

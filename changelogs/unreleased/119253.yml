@@ -1,5 +1,0 @@
----
-title: "Stock move: fixed tracking numbers staying reserved after merging planned stock moves."
-module: axelor-stock
-developer: |
-  `StockMoveService.setMergedStatus(StockMove)` now throws `AxelorException`.
