@@ -1,3 +1,0 @@
----
-title: "Customer credit: fixed used credit counting twice the payments that already have an accounting entry when payment entries are not generated."
-module: axelor-supplychain

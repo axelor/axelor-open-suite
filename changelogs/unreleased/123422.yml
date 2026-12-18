@@ -1,3 +1,0 @@
----
-title: "Currency conversion: fixed the ECB rate update stopping for every currency when one currency could not be retrieved."
-module: axelor-base

@@ -1,3 +1,0 @@
----
-title: "Supplier consultation: fixed the purchase order generation that failed as soon as one line had no accepted supplier request, and that ordered the same lines again on each click."
-module: axelor-supplier-management

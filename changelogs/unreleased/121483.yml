@@ -1,3 +1,0 @@
----
-title: "Invoice: fixed VAT on payment counted twice when paying a customer invoice with a holdback."
-module: axelor-account

@@ -1,3 +1,0 @@
----
-title: "Purchase order: fixed the unit price incl. tax replaced by the catalog price on lines with frozen fields."
-module: axelor-purchase

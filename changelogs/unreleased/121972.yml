@@ -1,5 +1,0 @@
----
-title: "Bill of exchange: fixed the bank order of the customer invoice terms batch not settling the bills when its moves are generated."
-module: axelor-bank-payment
-developer: |
-  Added `InvoiceTermService` as constructor parameter of `BankOrderValidationServiceImpl` and `BankOrderValidationServiceHRImpl`.
