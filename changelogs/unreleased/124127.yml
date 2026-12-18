@@ -1,8 +1,0 @@
----
-title: "Expense: fixed the analytic distribution of kilometric lines staying at zero."
-module: axelor-human-resource
-developer: |
-  Added `ExpenseAnalyticService` as a constructor parameter of `KilometricExpenseServiceImpl`.
-
-  The kilometric fields of `expense-line-kilometric-grid` and `expense-line-kilometric-form` now call
-  `action-kilometric-allowance-group-compute` and `action-kilometric-allowance-group-compute-distance`.

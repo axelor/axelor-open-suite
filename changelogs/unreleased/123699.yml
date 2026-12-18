@@ -1,3 +1,0 @@
----
-title: "Contract: fixed the invoice line description showing \"null\" and a period ending before it starts when the contract line has no description or starts after the invoiced period."
-module: axelor-contract

@@ -1,3 +1,0 @@
----
-title: "Declaration of exchanges: fixed the CSV export that failed with a Hibernate error."
-module: axelor-supplychain

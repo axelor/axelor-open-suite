@@ -1,3 +1,405 @@
+## [9.1.16] (2026-12-18)
+
+### Fixes
+#### Base
+
+* Upgrade to AOP 8.2.8
+* Unit conversion: fixed new, changed or deleted unit conversions being ignored for up to 10 minutes.
+* Team: fixed the follow and the team menu entry not removed when the last member or a follower is removed from the team form.
+* Address: fixed address field titles shown in English for a French user on a database without demo data.
+* User import: kept already hashed passwords instead of hashing them again.
+* Dashboard: fixed an error when opening the recent contacts and recently created partners dashlets.
+* Currency conversion: fixed the ECB rate update stopping for every currency when one currency could not be retrieved.
+* Sequence: fixed script prefix and suffix options missing on expense and fixed asset sequences, and refused on sequences with a yearly or monthly reset.
+
+#### Account
+
+* Analytic accounting: fixed the analytic structure and the related accounts trees showing analytic accounts instead of analytic axes.
+* Invoice: fixed a technical printing error shown instead of the missing printing settings message when ventilating or printing a ventilated invoice.
+* Payment session: fixed an error when opening the payment sessions dashlet.
+* Invoice term: fixed an error when changing the PFP validator of a term opened from a move line.
+* Invoice: compute the invoice category for all invoice types, allow it to be filled from draft status, keep it when already filled and check it on server side at ventilation when printed.
+* Account: fixed the VAT of works (704) and of commissions, rentals and staff provision (7082 to 7084) being due at invoicing instead of at payment in the French chart of accounts and demo data.
+* Partner: fixed the partner reference and name kept on move lines after merging duplicated partners.
+* Invoice: fixed VAT on payment counted twice when paying a customer invoice with a holdback.
+* Doubtful customer batch: fixed every invoice after a failing one being reported in anomaly.
+
+#### Bank Payment
+
+* Payment mode: removed the 'International Direct Debit' bank order type from the selection as no process or file format is implemented for it.
+* Bank order file format: added the pain.001.001.09.ict file format (national treasury transfer).
+* Bank order file format: added the pain.001.001.03.sci.voi and pain.001.001.09.sci.voi file formats (SEPA instant credit transfer with verification of payee).
+* Bank order file format: added the pain.001.001.02.sct.voi, pain.001.001.03.sct.voi and pain.001.001.09.sct.voi file formats (SEPA credit transfer with verification of payee).
+* Bank order: added the support of BBAN and other bank details identifiers on the pain.001.001.09 credit transfer export.
+* Bank order file format: added the pain.001.001.03.sci, pain.001.001.09.sci, pain.001.001.03.sct.int and pain.001.001.09.sct.int file formats (SEPA instant credit transfer).
+
+#### Budget
+
+* Budget: fixed partly invoiced orders no longer counted in the committed amount after a recompute.
+
+#### Contract
+
+* Contract: fixed the default payment mode on customer and supplier YEB contracts so that the generated credit notes can be validated.
+* Contract: fixed a negative quantity on the invoice of a time-prorated contract when a contract line starts after the invoiced period; such a line is no longer invoiced for that period.
+* Contract: fixed customer YEB/YER contracts being numbered with the supplier contract sequence.
+* Contract: fixed grouped invoicing mixing the lines of the contracts on the invoice and separating the titles from their lines.
+* Contract batch: fixed the invoicing batch invoicing archived contracts that are not shown in the concerned contracts.
+* Contract: fixed the invoice line description showing "null" and a period ending before it starts when the contract line has no description or starts after the invoiced period.
+* Contract: fixed the lines of several contracts being mixed and the pack totals being wrong on a grouped or merged invoice.
+
+#### Human Resource
+
+* Employee: fixed 'New employees' and 'Active employees' filters showing no employee.
+* Expense: fixed the analytic distribution of kilometric lines staying at zero.
+
+#### Production
+
+* Sale order: fixed missing semi-finished sub lines and an incomplete personalized bill of materials when selecting a manufactured product, and prevented a product from having both a commercial BOM and a production bill of materials.
+* Sale order line: included the subcontracting cost of outsourced operations in the cost price with the editable tree.
+* Interco: fixed the quantity to produce on sale orders generated from an intercompany purchase order, so that 'Generate production order' now creates the manufacturing orders.
+
+#### Project
+
+* Project task: fixed sub-tasks created from the project task grid not taking the time unit of their parent task.
+
+#### Purchase
+
+* Purchase order: fixed the unit price incl. tax replaced by the catalog price on lines with frozen fields.
+* Purchase order: fixed the fiscal position tax equivalence not applied to lines without product when the fiscal position changes.
+
+#### Sale
+
+* Sale order: the sub-lines are now archived with the version of the quotation and recovered with it, and the recovered lines are no longer archived.
+* Sale order: fixed the fiscal position tax equivalence not applied to the tax of a line without product.
+
+#### Stock
+
+* Stock move: fixed tracking numbers staying reserved after merging planned stock moves.
+* Incoterm: fixed the demo data codes translated in French, outdated names and the obsolete DAT rule replaced by DPU.
+* Stock move: fixed the weight of grouped lines on the stock move printing.
+* Stock move: fixed line sequences generated at 0 or repeated on generated stock moves.
+
+#### Supplier Management
+
+* Supplier request: fixed the purchase order total not updated after accepting a request from the menu, and the generated purchase orders not using the request's available quantity, estimated receipt date and the supplier's product name.
+* Supplier consultation: fixed the purchase order generation that failed as soon as one line had no accepted supplier request, and that ordered the same lines again on each click.
+* Purchase order: fixed duplication copying the supplier requests and the selected supplier of the order lines.
+
+#### Supply Chain
+
+* Sale order: fixed packaging estimation creating only half of the boxes when the product has a product packaging.
+* Accounting cut-off: fixed receipts and deliveries invoiced after the closing date being missing or under-provisioned in the preview and the generated moves.
+* Customer credit: fixed used credit counting twice the payments that already have an accounting entry when payment entries are not generated.
+* Logistical form: fixed the quantity remaining to package of delivery lines after a change of real quantity or the removal of a packaging.
+* Declaration of exchanges: fixed the CSV export that failed with a Hibernate error.
+
+#### Talent
+
+* Appraisal: fixed sending an appraisal without any warning when no email could be sent.
+
+#### Intervention
+
+* Intervention: fixed the survey not being generated when an intervention is planned from the mobile application.
+* Intervention API: fixed the outdated version returned when adding or removing an equipment on an intervention with a generated survey.
+
+
+### Developer
+
+#### Base
+
+- `TeamRepository` is now bound to the new `TeamBaseRepository` in axelor-base.
+- `TeamProjectRepository` now extends `TeamBaseRepository` and is bound on `TeamBaseRepository`
+  instead of `TeamRepository`.
+- `MailFollowerRepository` is now bound to the new `MailFollowerBaseRepository` in axelor-base,
+  which overrides `unfollow(MailFollower)`.
+
+#### Account
+
+Added `checkPrintingSettings(Invoice)` to `InvoicePrintService`.
+
+---
+
+- Removed `InvoiceCategoryServiceImpl#isInvoiceCategoryApplicable`.
+- Removed the action `action-invoice-validate-check-invoice-category`, replaced by
+  `InvoiceServiceImpl#checkInvoiceCategory` called in `ventilate`.
+
+```sql
+-- 1 = Draft: the invoice category will be computed at validation
+UPDATE account_invoice SET invoice_category_select = NULL
+WHERE status_select = 1 AND invoice_category_select IS NOT NULL;
+
+DELETE FROM meta_action WHERE name = 'action-invoice-validate-check-invoice-category';
+```
+
+---
+
+- Added `manageMoveLinePartnerFields(Partner)` to `DuplicateObjectsAccountObserver`, called from
+  `onDuplicateObjectsAfterRemove`: when partners are merged, it updates the `partnerId`, `partnerFullName` and,
+  if the original partner has a reference, the `partnerSeq` of the move lines of the original partner whose
+  `partnerId` is another partner, from the original partner.
+
+#### Bank Payment
+
+The 'International Direct Debit' value (4) of the `bankpayment.bank.order.type.select` selection is no longer offered in the
+`orderTypeSelect` fields of the `bank-payment-payment-mode-form` view extension. Projects that implemented a process for this
+bank order type must override these fields to add the value back to their `selection-in`.
+
+---
+
+New bank order file format pain.001.001.09.ict for the national treasury transfer (intra-group).
+The file is the pain.001.001.09 credit transfer file, with the TREA category purpose and no
+service level in the payment type information of the payment instruction. The file is sent
+through EBICS with the code of the file format, which the bank must enable on the EBICS
+contract. Customers using pain.xxx.cfonb160.ict must switch their payment modes to the new file
+format.
+
+The new BankOrderFile00100109ICTService generates this file; the files of the existing formats
+are unchanged.
+
+Existing installations must run the following migration script, which creates the file format
+when missing:
+
+```sql
+INSERT INTO bankpayment_bank_order_file_format
+    (id, version, created_on, import_id, order_file_format_select, order_type_select, currency,
+     name, description, file_generation_supported, bank_details_type_select,
+     allow_order_curr_diff_from_bank_details, address_format_select)
+SELECT nextval('bankpayment_bank_order_file_format_seq'), 0, now(), '49', 'pain.001.001.09.ict',
+       5, (SELECT id FROM base_currency WHERE code = 'EUR'),
+       'pain.001.001.09.ict - Virement de trésorerie (intra groupe)',
+       'Remise de virement de trésorerie (intra groupe) - Version 9',
+       true, '1', false, 'structured'
+WHERE NOT EXISTS (SELECT 1 FROM bankpayment_bank_order_file_format f
+                  WHERE f.order_file_format_select = 'pain.001.001.09.ict');
+```
+
+With the EBICS module, when the EBICS partner has bank order services configured, a service
+must be added for the new file format, otherwise the sending fails.
+
+---
+
+New bank order file formats for the SEPA instant credit transfer with verification of payee:
+pain.001.001.03.sci.voi and pain.001.001.09.sci.voi (CFONB file format codes). They generate the
+same file as the pain.001.001.03.sci and pain.001.001.09.sci file formats, with the INST local
+instrument. The file is sent through EBICS with the code of the file format.
+
+Existing installations must run the following migration script, which creates the two file
+formats when missing:
+
+```sql
+INSERT INTO bankpayment_bank_order_file_format
+    (id, version, created_on, import_id, order_file_format_select, order_type_select, currency,
+     name, description, file_generation_supported, bank_details_type_select,
+     allow_order_curr_diff_from_bank_details, address_format_select)
+SELECT nextval('bankpayment_bank_order_file_format_seq'), 0, now(), v.import_id, v.code,
+       1, (SELECT id FROM base_currency WHERE code = 'EUR'),
+       v.code || ' - Virement SEPA instantané avec vérification du bénéficiaire',
+       'Remise de virement SEPA instantané avec vérification du bénéficiaire - Version '
+         || v.file_version,
+       true, '1', false, v.address_format
+FROM (VALUES ('47', 'pain.001.001.03.sci.voi', '3', 'none'),
+             ('48', 'pain.001.001.09.sci.voi', '9', 'structured'))
+     AS v(import_id, code, file_version, address_format)
+WHERE NOT EXISTS (SELECT 1 FROM bankpayment_bank_order_file_format f
+                  WHERE f.order_file_format_select = v.code);
+```
+
+With the EBICS module, when the EBICS partner has bank order services configured, a service
+must be added for each new file format, otherwise the sending fails.
+
+---
+
+New bank order file formats pain.001.001.02.sct.voi, pain.001.001.03.sct.voi and
+pain.001.001.09.sct.voi (SEPA credit transfer with verification of payee, CFONB VoP guide).
+Each format generates the same file as the SEPA credit transfer format of the same version
+(.sct), and is sent through EBICS with its code as file format.
+
+Existing installations must run the following migration script, which creates the three file
+formats when missing:
+
+```sql
+INSERT INTO bankpayment_bank_order_file_format
+    (id, version, created_on, import_id, order_file_format_select, order_type_select, currency,
+     name, description, file_generation_supported, bank_details_type_select,
+     allow_order_curr_diff_from_bank_details, address_format_select)
+SELECT nextval('bankpayment_bank_order_file_format_seq'), 0, now(), v.import_id, v.code,
+       1, (SELECT id FROM base_currency WHERE code = 'EUR'),
+       v.code || ' - Virement SEPA avec vérification du bénéficiaire',
+       'Remise de virement SEPA avec vérification du bénéficiaire - Version ' || v.file_version,
+       true, '1', false, v.address_format
+FROM (VALUES ('40', 'pain.001.001.02.sct.voi', '2', 'none'),
+             ('41', 'pain.001.001.03.sct.voi', '3', 'none'),
+             ('42', 'pain.001.001.09.sct.voi', '9', 'structured'))
+     AS v(import_id, code, file_version, address_format)
+WHERE NOT EXISTS (SELECT 1 FROM bankpayment_bank_order_file_format f
+                  WHERE f.order_file_format_select = v.code);
+```
+
+With the EBICS module, when the EBICS partner has bank order services configured, a service
+must be added for each new file format, otherwise the sending fails.
+
+---
+
+The pain.001.001.09 export (SCT and XCT) now identifies the sender and receiver accounts according
+to the identifier type of their bank: IBAN (unchanged), National with <Othr><Id/><SchmeNm><Cd>BBAN</Cd></SchmeNm></Othr>,
+or Other with <Othr><Id/></Othr>. The pain.001.001.09.xct file format now accepts the IBAN,
+National and Other identifiers in the init data.
+
+Existing installations can run the following script to accept the BBAN and other identifiers on
+the pain.001.001.09.xct file format:
+
+```sql
+UPDATE bankpayment_bank_order_file_format
+    SET bank_details_type_select = '0,1,2'
+    WHERE order_file_format_select = 'pain.001.001.09.xct' AND bank_details_type_select = '1';
+```
+
+---
+
+New bank order file formats for the SEPA instant credit transfer: pain.001.001.03.sci and
+pain.001.001.09.sci (CFONB file format codes), pain.001.001.03.sct.int and
+pain.001.001.09.sct.int (codes used by some banks). Both codes of a version generate the same
+file: the SEPA credit transfer file of that version, with the INST local instrument in the
+payment type information of the payment instruction. In pain.001.001.09, the creditor agent is
+omitted when the BIC of the receiver bank is unknown. The file is sent through EBICS with the
+code of the file format.
+
+The new BankOrderFile00100103SCIService and BankOrderFile00100109SCIService generate these
+files. BankOrderFile00100103Service#createPaymentTypeInformation and
+BankOrderFile00100109Service#createCreditorAgent were extracted to be overridden; the files of
+the existing formats are unchanged.
+
+Existing installations must run the following migration script, which creates the four file
+formats when missing:
+
+```sql
+INSERT INTO bankpayment_bank_order_file_format
+    (id, version, created_on, import_id, order_file_format_select, order_type_select, currency,
+     name, description, file_generation_supported, bank_details_type_select,
+     allow_order_curr_diff_from_bank_details, address_format_select)
+SELECT nextval('bankpayment_bank_order_file_format_seq'), 0, now(), v.import_id, v.code,
+       1, (SELECT id FROM base_currency WHERE code = 'EUR'),
+       v.code || ' - Virement SEPA instantané',
+       'Remise de virement SEPA instantané - Version ' || v.file_version,
+       true, '1', false, v.address_format
+FROM (VALUES ('43', 'pain.001.001.03.sci', '3', 'none'),
+             ('44', 'pain.001.001.03.sct.int', '3', 'none'),
+             ('45', 'pain.001.001.09.sci', '9', 'structured'),
+             ('46', 'pain.001.001.09.sct.int', '9', 'structured'))
+     AS v(import_id, code, file_version, address_format)
+WHERE NOT EXISTS (SELECT 1 FROM bankpayment_bank_order_file_format f
+                  WHERE f.order_file_format_select = v.code);
+```
+
+With the EBICS module, when the EBICS partner has bank order services configured, a service
+must be added for each new file format, otherwise the sending fails.
+
+#### Contract
+
+Invoice lines generated from a contract no longer take the sequence of the contract line, they are numbered in generation order.
+`InvoiceServiceImpl#getInvoiceLinesFromInvoiceList`, used by every invoice merge, now numbers the lines of all the merged invoices with a single counter, keeping the order of each invoice.
+
+#### Human Resource
+
+Added `ExpenseAnalyticService` as a constructor parameter of `KilometricExpenseServiceImpl`.
+
+The kilometric fields of `expense-line-kilometric-grid` and `expense-line-kilometric-form` now call
+`action-kilometric-allowance-group-compute` and `action-kilometric-allowance-group-compute-distance`.
+
+#### Production
+
+- Added `computeLineAndSubLinesFromProduct(SaleOrder, SaleOrderLine)` to `SaleOrderLineCommercialBomService`.
+- Added `checkNoCommercialBom(Product)` and `checkCommercialAndDefaultBom(Product)` to `BillOfMaterialCheckService`.
+- Added `BillOfMaterialCheckService` as a constructor parameter of `SaleOrderLineProductProductionServiceImpl`.
+- The `onSave` of `product-form` is now `action-product-group-production-onsave` (production), which calls
+  `action-product-method-check-commercial-and-default-bom` and then `action-group-product-onsave`.
+- The `onChange` of `productCompanyListPanel` in `product-form` is now
+  `action-product-group-production-product-company-list-onchange` (production), which calls
+  `action-product-method-check-commercial-and-default-bom` and then `save`.
+
+---
+
+- Added `OperationOrderOutsourceCostService` with `getProductUnit(Product)`, `computeQty(Long, Unit)` and `computeSubcontractingCost(Set<Product>, long, Company)`.
+- Added `computeSubTotalCostPrice(SaleOrderLineDetails, SaleOrder, SaleOrderLine)` to `SaleOrderLineDetailsPriceService`.
+- Added `OperationOrderOutsourceCostService` as a constructor parameter of `OperationOrderOutsourceServiceImpl`.
+- Added `ProdProcessLineComputationService` and `OperationOrderOutsourceCostService` as constructor parameters of `SaleOrderLineDetailsPriceServiceImpl` and `SaleOrderLineCostPriceComputeProductionServiceImpl`.
+
+#### Sale
+
+- `SaleOrderLineTaxService.setTaxEquiv(SaleOrder, SaleOrderLine)` now throws `AxelorException`.
+- Added `TaxService` as a constructor parameter of `SaleOrderLineTaxServiceImpl`.
+
+#### Stock
+
+`StockMoveService.setMergedStatus(StockMove)` now throws `AxelorException`.
+
+#### Supply Chain
+
+- Added `getQtyInvoicedAtDate(StockMoveLine, LocalDate)` to `StockMoveLineServiceSupplychain`.
+- `StockMoveLineServiceSupplychain.getAmountNotInvoiced(StockMoveLine, boolean, boolean, boolean)` and
+  `getAmountNotInvoiced(StockMoveLine, PurchaseOrderLine, SaleOrderLine, boolean, boolean, boolean)` now take a
+  `LocalDate` move date as second parameter.
+- Added `getStockMoveLineIdsToPreview(AccountingBatch)` to `AccountingCutOffSupplyChainService`.
+- `AccountingCutOffSupplyChainService.getStockMoveLines(Batch)` now throws `AxelorException`.
+- `AccountingCutOffSupplyChainServiceImpl.checkStockMoveLine` now takes a `LocalDate` move date as last parameter
+  and throws `AxelorException`.
+- The domain of the action `action-supplychain-batch-view-preview-stock-move-lines-to-process` is now
+  `self.id IN :_stockMoveLineIdList`, computed by `getStockMoveLineIdsToPreview(AccountingBatch)`.
+
+---
+
+Added `computeQtyRemainingToPackage(Long, BigDecimal)` to `PackagingStockMoveLineService`.
+
+Packagings removed with the delete icon of a logistical form were only detached from it and stayed
+in the database with their sub-packagings and lines, still counted as packaged on their delivery
+lines. The following script deletes the top-level packagings without logistical form or sale order
+whose deliveries are all on a logistical form, with their sub-packagings and lines, and recomputes
+the quantity remaining to package of the delivery lines concerned. Please check data before
+applying.
+
+```sql
+WITH RECURSIVE orphan_packaging AS (
+  SELECT p.id
+  FROM supplychain_packaging p
+  WHERE p.parent_packaging IS NULL
+    AND p.logistical_form IS NULL
+    AND p.sale_order IS NULL
+    AND NOT EXISTS (
+      SELECT 1
+      FROM supplychain_packaging_stock_move_set s
+      JOIN stock_stock_move sm ON sm.id = s.stock_move_set
+      WHERE s.supplychain_packaging = p.id
+        AND sm.logistical_form IS NULL)
+  UNION ALL
+  SELECT child.id
+  FROM supplychain_packaging child
+  JOIN orphan_packaging parent ON child.parent_packaging = parent.id
+),
+updated_stock_move_line AS (
+  UPDATE stock_stock_move_line sml
+  SET qty_remaining_to_package = sml.real_qty - COALESCE(
+        (SELECT SUM(pl.qty)
+         FROM supplychain_packaging_line pl
+         WHERE pl.stock_move_line = sml.id
+           AND NOT EXISTS (SELECT 1 FROM orphan_packaging o WHERE o.id = pl.packaging)), 0),
+      version = sml.version + 1
+  WHERE sml.id IN (
+    SELECT pl.stock_move_line
+    FROM supplychain_packaging_line pl
+    JOIN orphan_packaging o ON o.id = pl.packaging)
+),
+deleted_packaging_line AS (
+  DELETE FROM supplychain_packaging_line
+  WHERE packaging IN (SELECT id FROM orphan_packaging)
+),
+deleted_stock_move_link AS (
+  DELETE FROM supplychain_packaging_stock_move_set
+  WHERE supplychain_packaging IN (SELECT id FROM orphan_packaging)
+)
+DELETE FROM supplychain_packaging
+WHERE id IN (SELECT id FROM orphan_packaging);
+```
+
 ## [9.1.15] (2026-12-10)
 
 ### Fixes
@@ -2589,6 +2991,7 @@ so existing imports continue to work.
 #### Intervention
 * Fixed intervention generation from a contract.
 
+[9.1.16]: https://github.com/axelor/axelor-open-suite/compare/v9.1.15...v9.1.16
 [9.1.15]: https://github.com/axelor/axelor-open-suite/compare/v9.1.14...v9.1.15
 [9.1.14]: https://github.com/axelor/axelor-open-suite/compare/v9.1.13...v9.1.14
 [9.1.13]: https://github.com/axelor/axelor-open-suite/compare/v9.1.12...v9.1.13

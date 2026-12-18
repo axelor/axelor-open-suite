@@ -1,3 +1,0 @@
----
-title: "Sale order: fixed packaging estimation creating only half of the boxes when the product has a product packaging."
-module: axelor-supplychain

@@ -1,3 +1,0 @@
----
-title: "Intervention API: fixed the outdated version returned when adding or removing an equipment on an intervention with a generated survey."
-module: axelor-intervention
