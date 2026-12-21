@@ -7,15 +7,17 @@
 
   <entity name="StockMove">
 
-    <many-to-one name="inManufOrder" ref="com.axelor.apps.production.db.ManufOrder"/>
-    <many-to-one name="outManufOrder" ref="com.axelor.apps.production.db.ManufOrder"/>
-    <many-to-one name="inOperationOrder"
+    <many-to-one name="inManufOrder" title="In manuf order"
+      ref="com.axelor.apps.production.db.ManufOrder"/>
+    <many-to-one name="outManufOrder" title="Out manuf order"
+      ref="com.axelor.apps.production.db.ManufOrder"/>
+    <many-to-one name="inOperationOrder" title="In operation order"
       ref="com.axelor.apps.production.db.OperationOrder"/>
     <many-to-one name="manufOrder" title="Manufacturing order"
       ref="com.axelor.apps.production.db.ManufOrder" copy="false"/>
     <many-to-one name="operationOrder" title="Manufacturing operation"
       ref="com.axelor.apps.production.db.OperationOrder" copy="false"/>
-    <many-to-one name="outsourcingManufOrder"
+    <many-to-one name="outsourcingManufOrder" title="Outsourcing manuf order"
       ref="com.axelor.apps.production.db.ManufOrder"/>
 
   </entity>
