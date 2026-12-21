@@ -73,7 +73,7 @@
       ]]>
     </decimal>
     <many-to-one name="tradingName" ref="com.axelor.apps.base.db.TradingName"
-      title="Trading Name"/>
+      title="Trading name"/>
     <boolean name="includeVirtualSubLocation" title="Include virtual sub location"/>
     <boolean name="isValued" title="Valued"/>
     <many-to-one name="barCode" title="Barcode" ref="com.axelor.meta.db.MetaFile"/>
