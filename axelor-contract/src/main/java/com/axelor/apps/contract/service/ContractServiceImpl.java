@@ -405,6 +405,7 @@ public class ContractServiceImpl extends ContractRepository implements ContractS
         contractLineRepo.save(newLine);
         version.addContractLineListItem(newLine);
       }
+      computePackTotal(version.getContractLineList());
     }
 
     version.setIsConsumptionBeforeEndDate(template.getIsConsumptionBeforeEndDate());

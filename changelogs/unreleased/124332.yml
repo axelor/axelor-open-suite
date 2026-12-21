@@ -1,0 +1,3 @@
+---
+title: "Contract template: fixed missing start and end of pack lines on recurring products, with their options and order kept when the template is used on a contract."
+module: axelor-contract
