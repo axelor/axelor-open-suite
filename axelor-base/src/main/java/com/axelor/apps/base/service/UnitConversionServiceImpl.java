@@ -35,22 +35,21 @@ import com.axelor.cache.AxelorCache;
 import com.axelor.cache.CacheBuilder;
 import com.axelor.db.Model;
 import com.axelor.i18n.I18n;
+import com.axelor.script.GroovyScriptHelper;
+import com.axelor.script.ScriptBindings;
 import com.axelor.utils.template.TemplateMaker;
-import groovy.lang.Binding;
-import groovy.lang.GroovyShell;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.codehaus.groovy.control.CompilationFailedException;
-import org.codehaus.groovy.control.CompilerConfiguration;
-import org.codehaus.groovy.control.customizers.ImportCustomizer;
 
 public class UnitConversionServiceImpl implements UnitConversionService {
 
@@ -202,14 +201,8 @@ public class UnitConversionServiceImpl implements UnitConversionService {
         } else if (model != null) {
           maker.setTemplate(unitConversion.getFormula());
           eval = maker.make();
-          CompilerConfiguration conf = new CompilerConfiguration();
-          ImportCustomizer customizer = new ImportCustomizer();
-          customizer.addStaticStars("java.lang.Math");
-          conf.addCompilationCustomizers(customizer);
-          Binding binding = new Binding();
-          GroovyShell shell = new GroovyShell(binding, conf);
           try {
-            return new BigDecimal(shell.evaluate(eval).toString());
+            return new BigDecimal(evalFormula(eval).toString());
           } catch (Exception e) {
             throw new AxelorException(
                 TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
@@ -231,15 +224,9 @@ public class UnitConversionServiceImpl implements UnitConversionService {
         } else if (model != null) {
           maker.setTemplate(unitConversion.getFormula());
           eval = maker.make();
-          CompilerConfiguration conf = new CompilerConfiguration();
-          ImportCustomizer customizer = new ImportCustomizer();
-          customizer.addStaticStars("java.lang.Math");
-          conf.addCompilationCustomizers(customizer);
-          Binding binding = new Binding();
-          GroovyShell shell = new GroovyShell(binding, conf);
           BigDecimal result;
           try {
-            result = new BigDecimal(shell.evaluate(eval).toString());
+            result = new BigDecimal(evalFormula(eval).toString());
           } catch (Exception e) {
             throw new AxelorException(
                 TraceBackRepository.CATEGORY_CONFIGURATION_ERROR,
@@ -304,5 +291,9 @@ public class UnitConversionServiceImpl implements UnitConversionService {
       unitConversionList = fetchUnitConversionList(startUnit, endUnit, false);
     }
     return convert(unitConversionList, startUnit, endUnit, value, scale, product, "Product");
+  }
+
+  protected Object evalFormula(String formula) throws Exception {
+    return new GroovyScriptHelper(new ScriptBindings(new HashMap<>())).eval(formula);
   }
 }
