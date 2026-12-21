@@ -1,0 +1,9 @@
+---
+title: "Contact: fixed saving a contact whose name is already used by another contact."
+module: axelor-base
+developer: |
+  - Added `checkIfHomonymContactExists(Partner)` to `PartnerService`.
+  - Removed `PARTNER_CONTACT_NAME_EXIST` and `PARTNER_CONTACT_NAME_EXIST_IN_COMPANY` from
+    `BaseExceptionMessage`.
+  - The `onSave` of `partner-contact-form` now starts with the action
+    `action-partner-method-check-if-homonym-contact-exists`.

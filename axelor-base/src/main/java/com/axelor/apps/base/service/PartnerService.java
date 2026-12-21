@@ -155,5 +155,7 @@ public interface PartnerService {
 
   String checkIfRegistrationCodeExists(Partner partner);
 
+  String checkIfHomonymContactExists(Partner partner);
+
   void setDefaultPartnerAddress(Partner partner);
 }

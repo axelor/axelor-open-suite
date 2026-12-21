@@ -27,6 +27,7 @@ import com.axelor.apps.base.db.Company;
 import com.axelor.apps.base.db.Currency;
 import com.axelor.apps.base.db.Partner;
 import com.axelor.apps.base.db.PartnerAddress;
+import com.axelor.apps.base.db.PartnerContactLink;
 import com.axelor.apps.base.db.PartnerPriceList;
 import com.axelor.apps.base.db.PriceList;
 import com.axelor.apps.base.db.repo.PartnerAddressRepository;
@@ -53,6 +54,7 @@ import com.google.common.base.Strings;
 import com.google.inject.persist.Transactional;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.persistence.EntityManager;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -211,7 +213,7 @@ public class PartnerServiceImpl implements PartnerService {
     if (duplicate != null) {
       throw new AxelorException(
           TraceBackRepository.CATEGORY_INCONSISTENCY,
-          I18n.get(BaseExceptionMessage.PARTNER_CONTACT_NAME_EXIST),
+          I18n.get(BaseExceptionMessage.PARTNER_CONTACT_PROBABLE_DUPLICATE),
           duplicate.getSimpleFullName(),
           getContactCompanyName(duplicate));
     }
@@ -219,27 +221,132 @@ public class PartnerServiceImpl implements PartnerService {
       return;
     }
 
-    Map<String, Partner> contactsByName = new HashMap<>();
+    Map<String, List<Partner>> contactsByName = new HashMap<>();
     for (Partner contact : partner.getContactPartnerSet()) {
       Partner duplicateContact = findDuplicateContact(contact);
       String contactName = computeSimpleFullName(contact);
       if (duplicateContact == null && !Strings.isNullOrEmpty(contactName)) {
+        List<Partner> homonyms =
+            contactsByName.computeIfAbsent(
+                contactName.toLowerCase(Locale.ROOT), name -> new ArrayList<>());
         duplicateContact =
-            contactsByName.putIfAbsent(contactName.toLowerCase(Locale.ROOT), contact);
+            homonyms.stream()
+                .filter(
+                    homonym ->
+                        isSameContactDetails(contact, homonym)
+                            && !isExistingProbableDuplicate(contact, homonym))
+                .findFirst()
+                .orElse(null);
+        homonyms.add(contact);
       }
       if (duplicateContact != null) {
         throw new AxelorException(
             TraceBackRepository.CATEGORY_INCONSISTENCY,
-            I18n.get(BaseExceptionMessage.PARTNER_CONTACT_NAME_EXIST_IN_COMPANY),
+            I18n.get(BaseExceptionMessage.PARTNER_CONTACT_PROBABLE_DUPLICATE_IN_COMPANY),
             contactName,
-            duplicateContact.getSimpleFullName(),
+            computeSimpleFullName(duplicateContact),
             getContactCompanyName(duplicateContact));
       }
     }
   }
 
   protected Partner findDuplicateContact(Partner partner) {
-    return partner.getIsContact() ? isThereDuplicatePartnerQuery(partner, false, true) : null;
+    if (!partner.getIsContact()
+        || (getContactEmails(partner).isEmpty() && getContactPhones(partner).isEmpty())) {
+      return null;
+    }
+    Query<Partner> homonymQuery = getDuplicatePartnerQuery(partner, false, true);
+    if (homonymQuery == null) {
+      return null;
+    }
+    return homonymQuery.fetch().stream()
+        .filter(
+            homonym ->
+                isSameContactDetails(partner, homonym)
+                    && !isExistingProbableDuplicate(partner, homonym))
+        .findFirst()
+        .orElse(null);
+  }
+
+  protected boolean isExistingProbableDuplicate(Partner contact, Partner otherContact) {
+    if (contact.getId() == null || otherContact.getId() == null) {
+      return false;
+    }
+    try (EntityManager committedEm = JPA.em().getEntityManagerFactory().createEntityManager()) {
+      Partner committedContact = committedEm.find(Partner.class, contact.getId());
+      Partner committedOtherContact = committedEm.find(Partner.class, otherContact.getId());
+      return committedContact != null
+          && committedOtherContact != null
+          && Strings.nullToEmpty(computeSimpleFullName(committedContact))
+              .equalsIgnoreCase(Strings.nullToEmpty(computeSimpleFullName(committedOtherContact)))
+          && isSameContactDetails(committedContact, committedOtherContact);
+    }
+  }
+
+  protected boolean isSameContactDetails(Partner contact, Partner otherContact) {
+    Set<String> otherEmails = getContactEmails(otherContact);
+    Set<String> otherPhones = getContactPhones(otherContact);
+    return getContactEmails(contact).stream().anyMatch(otherEmails::contains)
+        || getContactPhones(contact).stream().anyMatch(otherPhones::contains);
+  }
+
+  protected Set<String> getContactEmails(Partner contact) {
+    List<EmailAddress> emailAddressList = new ArrayList<>();
+    emailAddressList.add(contact.getEmailAddress());
+    if (contact.getPartnerContactLinkList() != null) {
+      contact.getPartnerContactLinkList().stream()
+          .map(PartnerContactLink::getEmailAddress)
+          .forEach(emailAddressList::add);
+    }
+    return emailAddressList.stream()
+        .filter(emailAddress -> emailAddress != null)
+        .map(EmailAddress::getAddress)
+        .filter(StringUtils::notBlank)
+        .map(address -> address.trim().toLowerCase(Locale.ROOT))
+        .collect(Collectors.toSet());
+  }
+
+  protected Set<String> getContactPhones(Partner contact) {
+    List<String> phoneList = new ArrayList<>();
+    phoneList.add(contact.getFixedPhone());
+    phoneList.add(contact.getMobilePhone());
+    if (contact.getPartnerContactLinkList() != null) {
+      contact.getPartnerContactLinkList().stream()
+          .map(PartnerContactLink::getFixedPhone)
+          .forEach(phoneList::add);
+    }
+    return phoneList.stream()
+        .filter(StringUtils::notBlank)
+        .map(phone -> phone.replaceAll("\\D", ""))
+        .filter(StringUtils::notBlank)
+        .collect(Collectors.toSet());
+  }
+
+  @Override
+  public String checkIfHomonymContactExists(Partner partner) {
+    if (!partner.getIsContact()
+        || !isContactNameChanged(partner)
+        || findDuplicateContact(partner) != null) {
+      return "";
+    }
+    Partner homonym = isThereDuplicatePartnerQuery(partner, false, true);
+    if (homonym == null) {
+      return "";
+    }
+    return String.format(
+        I18n.get(BaseExceptionMessage.PARTNER_CONTACT_HOMONYM_EXIST),
+        homonym.getSimpleFullName(),
+        getContactCompanyName(homonym));
+  }
+
+  protected boolean isContactNameChanged(Partner partner) {
+    if (partner.getId() == null) {
+      return true;
+    }
+    Partner savedPartner = partnerRepo.find(partner.getId());
+    return savedPartner == null
+        || !Strings.nullToEmpty(computeSimpleFullName(partner))
+            .equalsIgnoreCase(Strings.nullToEmpty(computeSimpleFullName(savedPartner)));
   }
 
   protected String getContactCompanyName(Partner contact) {
@@ -683,6 +790,12 @@ public class PartnerServiceImpl implements PartnerService {
 
   protected Partner isThereDuplicatePartnerQuery(
       Partner partner, boolean isInArchived, boolean contactOnly) {
+    Query<Partner> partnerQuery = getDuplicatePartnerQuery(partner, isInArchived, contactOnly);
+    return partnerQuery != null ? partnerQuery.fetchOne() : null;
+  }
+
+  protected Query<Partner> getDuplicatePartnerQuery(
+      Partner partner, boolean isInArchived, boolean contactOnly) {
     String newName = this.computeSimpleFullName(partner);
     if (Strings.isNullOrEmpty(newName)) {
       return null;
@@ -712,7 +825,7 @@ public class PartnerServiceImpl implements PartnerService {
     if (partnerId != null) {
       partnerQuery = partnerQuery.bind("partnerId", partnerId);
     }
-    return partnerQuery.fetchOne();
+    return partnerQuery;
   }
 
   @Override

@@ -648,7 +648,7 @@
   <form name="partner-contact-form" title="Contact" model="com.axelor.apps.base.db.Partner"
     onNew="action-partner-contact-record-default,action-partner-attrs-partner-seq-editable"
     onLoad="action-group-partner-contact-onload"
-    onSave="save,action-partner-method-set-user-partner">
+    onSave="action-partner-method-check-if-homonym-contact-exists,save,action-partner-method-set-user-partner">
     <toolbar>
       <button name="convertToIndividualPartnerBtn" title="Convert into an individual partner"
         icon="person-fill" onClick="save,action-convert-into-individual-partner,close"
@@ -1223,6 +1223,11 @@
     name="action-partner-method-check-if-registration-code-already-exists">
     <call class="com.axelor.apps.base.web.PartnerController"
       method="checkIfRegistrationCodeExists"/>
+  </action-method>
+
+  <action-method name="action-partner-method-check-if-homonym-contact-exists">
+    <call class="com.axelor.apps.base.web.PartnerController"
+      method="checkIfHomonymContactExists"/>
   </action-method>
 
   <action-validate name="action-partner-validate-registration-code">

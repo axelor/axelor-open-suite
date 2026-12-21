@@ -260,11 +260,13 @@ public final class BaseExceptionMessage {
   public static final String PARTNER_NOT_FOUND = /*$$(*/ "Partner not found" /*)*/;
   public static final String PARTNER_EMAIL_EXIST = /*$$(*/
       "Email address already linked with another partner" /*)*/;
-  public static final String PARTNER_CONTACT_NAME_EXIST = /*$$(*/
-      "A contact with the exact same full name already exists: %s (%s)." /*)*/;
-  public static final String PARTNER_CONTACT_NAME_EXIST_IN_COMPANY = /*$$(*/
-      "Contact %s cannot be saved: a contact with the exact same full name already exists: %s (%s)." /*)*/;
   public static final String PARTNER_CONTACT_WITHOUT_COMPANY = /*$$(*/ "No company" /*)*/;
+  public static final String PARTNER_CONTACT_PROBABLE_DUPLICATE = /*$$(*/
+      "A contact with the same name and the same email or phone already exists: %s (%s). Add the company to this contact instead of creating a new one." /*)*/;
+  public static final String PARTNER_CONTACT_PROBABLE_DUPLICATE_IN_COMPANY = /*$$(*/
+      "Contact %s cannot be saved: a contact with the same name and the same email or phone already exists: %s (%s). Add the company to this contact instead of creating a new one." /*)*/;
+  public static final String PARTNER_CONTACT_HOMONYM_EXIST = /*$$(*/
+      "A contact with the same name already exists: %s (%s). If it is the same person, cancel and add this company to that contact. Save anyway?" /*)*/;
   public static final String PARTNER_CONTACT_LINK_DUPLICATE_COMPANY = /*$$(*/
       "A contact cannot be associated with the same company more than once." /*)*/;
 

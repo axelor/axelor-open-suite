@@ -577,6 +577,14 @@ public class PartnerController {
     }
   }
 
+  public void checkIfHomonymContactExists(ActionRequest request, ActionResponse response) {
+    Partner partner = request.getContext().asType(Partner.class);
+    String message = Beans.get(PartnerService.class).checkIfHomonymContactExists(partner);
+    if (StringUtils.notEmpty(message)) {
+      response.setAlert(message);
+    }
+  }
+
   protected static final int SIRENE_SEARCH_TYPE_SIREN = 2;
 
   @ErrorException
