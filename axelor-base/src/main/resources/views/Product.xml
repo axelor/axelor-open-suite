@@ -323,11 +323,13 @@
           domain="self.typeSelect = 1" title="Accounting" showTitle="false" colSpan="12"/>
       </panel>
       <panel name="stockPanel" title="Stock" showTitle="false"
-        showIf="productTypeSelect == 'storable'" if-module="axelor-stock"
-        if="__config__.app.isApp('stock')">
+        showIf="productTypeSelect == 'storable' || (productTypeSelect == 'service' &amp;&amp; $stockMoveGeneratedForService)"
+        if-module="axelor-stock" if="__config__.app.isApp('stock')">
+        <field name="$stockMoveGeneratedForService" type="boolean" hidden="true"
+          if-module="axelor-supplychain" if="__config__.app.isApp('supplychain')"/>
         <panel name="procurementSettingsPanel" title="Procurement settings" colSpan="12"
           if-module="axelor-supplychain" if="__config__.app.isApp('supplychain')">
-          <field name="stockManaged"
+          <field name="stockManaged" showIf="productTypeSelect == 'storable'"
             onChange="action-stock-product-record-stock-managed-onchange"/>
           <field name="unit" canEdit="false" colSpan="6" form-view="unit-form"
             grid-view="unit-grid" onChange="action-product-method-update-cost-price"
@@ -340,7 +342,7 @@
           <field name="inventoryTypeSelect" hideIf="!stockManaged" colSpan="6"/>
         </panel>
         <panel name="productApprovalPanel" colSpan="12" if-module="axelor-production"
-          if="__config__.app.isApp('production')">
+          if="__config__.app.isApp('production')" showIf="productTypeSelect == 'storable'">
           <field name="productStandard"/>
           <field name="productApproval" form-view="product-approval-form"
             grid-view="product-approval-grid"
@@ -353,6 +355,7 @@
           showIf="id &amp;&amp; productTypeSelect == 'storable' &amp;&amp; stockManaged"
           onClick="save,action-product-method-update-stock-location"/>
         <field name="defaultStockLocationBySite" colSpan="12"
+          showIf="productTypeSelect == 'storable'"
           if="__config__.app.getApp('base')?.enableSiteManagementForStock &amp;&amp; __config__.app.getApp('stock')?.isManageStockLocationOnStockMoveLine"/>
         <panel name="stockPanel" colSpan="12" if-module="axelor-supplychain"
           if="__config__.app.isApp('supplychain')">
@@ -368,7 +371,7 @@
           <panel-dashlet name="stockHistoryReportPanel" colSpan="12"
             action="action-stock-history-report-for-product" showIf="id &amp;&amp; stockManaged"/>
           <panel-dashlet action="action-stock-view-stock-rule" name="stockRulePanel"
-            colSpan="12"/>
+            colSpan="12" showIf="productTypeSelect == 'storable'"/>
           <panel-dashlet action="action-stock-view-stock-location-line-history"
             name="stockHistoryLinePanel" colSpan="12" showIf="productTypeSelect == 'storable'"/>
         </panel>
@@ -672,6 +675,7 @@
     <action name="action-product-record-service-stock-managed"/>
     <action name="action-product-attrs-set-cost-type-select"/>
     <action name="action-product-attrs-set-required-procurement-method-select"/>
+    <action name="action-product-record-stock-move-generated-for-service"/>
   </action-group>
 
   <action-group name="action-group-base-product-producttype-onchange">
@@ -713,6 +717,7 @@
     <action name="action-product-attrs-enable-product-company-list"/>
     <action name="action-product-attrs-set-cost-type-select"/>
     <action name="action-product-attrs-set-required-procurement-method-select"/>
+    <action name="action-product-record-stock-move-generated-for-service"/>
   </action-group>
 
   <action-method name="action-product-method-update-cost-price">
@@ -937,6 +942,13 @@
       expr="eval: __repo__(StockLocationLine).all().filter('self.product.id = ?1 AND (self.currentQty != 0 OR self.futureQty != 0)', id).count() &gt; 0"
       if="id != null &amp;&amp; __config__.app.isApp('stock')"/>
   </action-attrs>
+
+  <action-record name="action-product-record-stock-move-generated-for-service"
+    model="com.axelor.apps.base.db.Product" if-module="axelor-supplychain">
+    <field name="$stockMoveGeneratedForService"
+      expr="eval: __repo__(SupplyChainConfig).all().filter('self.hasOutSmForNonStorableProduct = true OR self.hasInSmForNonStorableProduct = true').count() &gt; 0"
+      if="__config__.app.isApp('supplychain')"/>
+  </action-record>
 
   <action-record name="action-product-record-tick-checkbox-purchasable"
     model="com.axelor.apps.base.db.Product">
