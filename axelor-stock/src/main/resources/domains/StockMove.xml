@@ -43,7 +43,7 @@
 
     <one-to-many name="stockMoveLineList" ref="com.axelor.apps.stock.db.StockMoveLine"
       mappedBy="stockMove" orderBy="sequence" title="Stock move content"/>
-    <one-to-many name="plannedStockMoveLineList"
+    <one-to-many name="plannedStockMoveLineList" title="Planned stock move line list"
       ref="com.axelor.apps.stock.db.StockMoveLine" mappedBy="plannedStockMove" orderBy="sequence"/>
 
     <boolean name="isWithReturnSurplus" title="Return surplus"/>
@@ -57,15 +57,17 @@
 
     <decimal name="exTaxTotal" title="Total W.T." precision="20" scale="2"/>
 
-    <many-to-one name="shipmentMode" ref="com.axelor.apps.stock.db.ShipmentMode"/>
-    <many-to-one name="freightCarrierMode"
+    <many-to-one name="shipmentMode" title="Shipment mode"
+      ref="com.axelor.apps.stock.db.ShipmentMode"/>
+    <many-to-one name="freightCarrierMode" title="Freight carrier mode"
       ref="com.axelor.apps.stock.db.FreightCarrierMode"/>
 
     <many-to-one name="carrierPartner" ref="com.axelor.apps.base.db.Partner"
       title="Carrier"/>
     <many-to-one name="forwarderPartner" ref="com.axelor.apps.base.db.Partner"
       title="Forwarder"/>
-    <many-to-one name="incoterm" ref="com.axelor.apps.stock.db.Incoterm"/>
+    <many-to-one name="incoterm" title="Incoterm"
+      ref="com.axelor.apps.stock.db.Incoterm"/>
 
     <integer name="conformitySelect" title="Conformity"
       selection="stock.move.line.conformity.select"/>
@@ -84,11 +86,13 @@
     <many-to-one name="realStockMoveMessageTemplate" title="Message template"
       ref="com.axelor.message.db.Template"/>
 
-    <many-to-one name="tradingName" ref="com.axelor.apps.base.db.TradingName"/>
-    <many-to-one name="printingSettings" ref="com.axelor.apps.base.db.PrintingSettings"/>
+    <many-to-one name="tradingName" title="Trading name"
+      ref="com.axelor.apps.base.db.TradingName"/>
+    <many-to-one name="printingSettings" title="Printing settings"
+      ref="com.axelor.apps.base.db.PrintingSettings"/>
     <boolean name="groupProductsOnPrintings" title="Group products on printings"/>
     <boolean name="isIspmRequired" title="Is ISPM15 required"/>
-    <boolean name="isReversion" readonly="true"/>
+    <boolean name="isReversion" title="Is reversion" readonly="true"/>
     <boolean name="isNeedingConformityCertificate" title="Certificate of conformity"/>
     <boolean name="isConformityCertifSigned" title="Is certificate of conformity signed"/>
     <boolean name="cutOffMoveGenerated" title="Cut off move generated"/>
@@ -109,7 +113,8 @@
 
     <boolean name="pickingIsEdited" title="Picking order is edited"/>
     <date name="pickingEditDate" title="Picking order edit date"/>
-    <enum name="modeOfTransport" ref="com.axelor.apps.stock.db.ModeOfTransport"/>
+    <enum name="modeOfTransport" title="Mode of transport"
+      ref="com.axelor.apps.stock.db.ModeOfTransport"/>
 
     <string name="note" title="Notes" large="true"/>
 
