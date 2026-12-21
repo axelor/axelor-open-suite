@@ -1,0 +1,3 @@
+---
+title: "Timesheet: fixed completed projects being offered when adding or generating timesheet lines."
+module: axelor-human-resource
