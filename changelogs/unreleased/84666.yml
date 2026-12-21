@@ -1,0 +1,3 @@
+---
+title: "Account management: made the global accounting cash account required on payment account settings when the payment mode accounting method is global."
+module: axelor-account
