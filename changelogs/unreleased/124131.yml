@@ -1,0 +1,3 @@
+---
+title: "Employee bonus: fixed bonus and seniority leave formulas being evaluated without the security restrictions applied to other scripts."
+module: axelor-human-resource
