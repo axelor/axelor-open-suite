@@ -35,18 +35,16 @@ import com.axelor.apps.hr.exception.HumanResourceExceptionMessage;
 import com.axelor.apps.hr.service.employee.EmployeeServiceImpl;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
+import com.axelor.script.GroovyScriptHelper;
+import com.axelor.script.ScriptBindings;
 import com.axelor.utils.template.TemplateMaker;
 import com.google.common.base.Strings;
 import com.google.inject.persist.Transactional;
-import groovy.lang.Binding;
-import groovy.lang.GroovyShell;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.codehaus.groovy.control.CompilerConfiguration;
-import org.codehaus.groovy.control.customizers.ImportCustomizer;
 
 public class EmployeeBonusService {
 
@@ -79,12 +77,6 @@ public class EmployeeBonusService {
             TEMPLATE_DELIMITER,
             TEMPLATE_DELIMITER);
     String eval;
-    CompilerConfiguration conf = new CompilerConfiguration();
-    ImportCustomizer customizer = new ImportCustomizer();
-    customizer.addStaticStars("java.lang.Math");
-    conf.addCompilationCustomizers(customizer);
-    Binding binding = new Binding();
-    GroovyShell shell = new GroovyShell(binding, conf);
 
     Integer employeeBonusStatus = EmployeeBonusMgtRepository.STATUS_CALCULATED;
     for (Employee employee : allEmployee) {
@@ -123,7 +115,7 @@ public class EmployeeBonusService {
       maker.setTemplate(formula);
       eval = maker.make();
 
-      if (shell.evaluate(eval).toString().equals("true")) {
+      if (evalFormula(eval).toString().equals("true")) {
         try {
           formula =
               replaceExpressionInFormula(
@@ -149,7 +141,7 @@ public class EmployeeBonusService {
 
         maker.setTemplate(formula);
         eval = maker.make();
-        line.setAmount(new BigDecimal(shell.evaluate(eval).toString()));
+        line.setAmount(new BigDecimal(evalFormula(eval).toString()));
 
         employeeBonusMgtLineRepo.save(line);
       }
@@ -198,5 +190,9 @@ public class EmployeeBonusService {
           hrConfig.getCompany().getName());
     }
     return formula;
+  }
+
+  protected Object evalFormula(String formula) {
+    return new GroovyScriptHelper(new ScriptBindings(new HashMap<>())).eval(formula);
   }
 }

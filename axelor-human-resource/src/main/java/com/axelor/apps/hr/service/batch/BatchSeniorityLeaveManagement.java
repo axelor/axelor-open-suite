@@ -41,18 +41,17 @@ import com.axelor.apps.hr.service.leave.management.LeaveManagementService;
 import com.axelor.db.JPA;
 import com.axelor.i18n.I18n;
 import com.axelor.inject.Beans;
+import com.axelor.script.GroovyScriptHelper;
+import com.axelor.script.ScriptBindings;
 import com.axelor.utils.template.TemplateMaker;
 import com.google.inject.persist.Transactional;
-import groovy.lang.Binding;
-import groovy.lang.GroovyShell;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.collections.CollectionUtils;
-import org.codehaus.groovy.control.CompilerConfiguration;
-import org.codehaus.groovy.control.customizers.ImportCustomizer;
 
 public class BatchSeniorityLeaveManagement extends BatchStrategy {
 
@@ -263,13 +262,7 @@ public class BatchSeniorityLeaveManagement extends BatchStrategy {
                     employeeService.getAge(employee, batch.getHrBatch().getReferentialDate())));
         maker.setTemplate(formula);
         eval = maker.make();
-        CompilerConfiguration conf = new CompilerConfiguration();
-        ImportCustomizer customizer = new ImportCustomizer();
-        customizer.addStaticStars("java.lang.Math");
-        conf.addCompilationCustomizers(customizer);
-        Binding binding = new Binding();
-        GroovyShell shell = new GroovyShell(binding, conf);
-        if (shell.evaluate(eval).toString().equals("true")) {
+        if (evalFormula(eval).toString().equals("true")) {
           quantity = rule.getLeaveDayNumber();
           break;
         }
@@ -305,5 +298,9 @@ public class BatchSeniorityLeaveManagement extends BatchStrategy {
 
     addComment(comment);
     super.stop();
+  }
+
+  protected Object evalFormula(String formula) {
+    return new GroovyScriptHelper(new ScriptBindings(new HashMap<>())).eval(formula);
   }
 }
