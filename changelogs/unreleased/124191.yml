@@ -1,0 +1,6 @@
+---
+title: "Sale order: fixed an error on order confirmation when a custom module extends the confirmation checks."
+module: axelor-supplychain
+developer: |
+  Removed the `appSaleService` field from `SaleOrderCheckSupplychainServiceImpl`. Subclasses now use
+  the field inherited from `SaleOrderCheckServiceImpl`.

@@ -32,7 +32,6 @@ public class SaleOrderCheckSupplychainServiceImpl extends SaleOrderCheckServiceI
 
   protected AppSupplychainService appSupplychainService;
   protected AppStockService appStockService;
-  protected AppSaleService appSaleService;
   protected final SaleOrderCheckBlockingSupplychainService saleOrderCheckBlockingSupplychainService;
 
   @Inject
