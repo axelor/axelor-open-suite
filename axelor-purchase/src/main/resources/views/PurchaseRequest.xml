@@ -9,11 +9,12 @@
       <button name="generatePoBtn" title="Generate PO"
         onClick="action-purchase-request-open-generate-po-wizard"/>
     </toolbar>
-    <hilite if="statusSelect == 2" color="info"/>
-    <hilite if="statusSelect == 3" color="primary"/>
-    <hilite if="statusSelect == 4" color="success"/>
-    <hilite if="statusSelect == 5" color="warning"/>
-    <hilite if="statusSelect == 6" color="danger"/>
+    <hilite if="statusSelect == 1" color="blue"/>
+    <hilite if="statusSelect == 2" color="orange"/>
+    <hilite if="statusSelect == 3" color="green"/>
+    <hilite if="statusSelect == 4" color="purple"/>
+    <hilite if="statusSelect == 5" color="red"/>
+    <hilite if="statusSelect == 6" color="grey"/>
     <field name="company"/>
     <field name="purchaseRequestSeq"/>
     <field name="supplierPartner"/>

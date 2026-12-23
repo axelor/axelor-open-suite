@@ -1,0 +1,3 @@
+---
+title: "Purchase request: fixed the text color of the lines in the list to match the color of their status."
+module: axelor-purchase
