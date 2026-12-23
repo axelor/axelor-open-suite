@@ -7971,7 +7971,7 @@ else {
                                                 </structure>
                                             </list-property>
                                             <structure name="toc"/>
-                                            <method name="onRender"><![CDATA[var isDisplaySubLinsOnReport = row._outer["isDisplaySubLinesOnReport"];
+                                            <method name="onRender"><![CDATA[var isDisplaySubLinesOnReport = row._outer["isDisplaySubLinesOnReport"];
 var listDisplayTypeSelect = row._outer["listDisplayTypeSelect"];
 var level = row["levelNo"];
 
