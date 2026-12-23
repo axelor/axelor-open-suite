@@ -1,0 +1,3 @@
+---
+title: "Sale order: the order lines panel and the editable lines screen opened from Display lines now show the sale quotation labels while the order is a quotation, and the customer order labels once it is confirmed."
+module: axelor-sale
