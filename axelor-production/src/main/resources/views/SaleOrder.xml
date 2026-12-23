@@ -6,13 +6,14 @@
   <form id="sale-order-production-form" name="sale-order-form" title="Sale order"
     model="com.axelor.apps.sale.db.SaleOrder" extension="true">
 
-    <extend target="//panel-related[@name='saleOrderLineEditableTreePanel']">
+    <extend target="//panel-related[@name='saleQuotationLineEditableTreePanel']">
       <replace>
-        <panel-related name="saleOrderLineEditableTreePanel" colSpan="12"
-          title="Order Lines" field="saleOrderLineList" orderBy="sequence" canMove="true"
-          form-view="sale-order-line-form" grid-view="sale-order-line-editable-grid"
-          widget="tree-grid" x-tree-field="subSaleOrderLineList"
-          x-tree-field-title="Add a new sale order line" summary-view="sale-order-line-summary-form"
+        <panel-related name="saleQuotationLineEditableTreePanel" colSpan="12"
+          title="Sale quotation lines" showIf="statusSelect &lt; 3" field="saleOrderLineList"
+          orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" widget="tree-grid"
+          x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
+          summary-view="sale-order-line-summary-form"
           x-expand-all="subSaleOrderLineList,saleOrderLineDetailsList"
           readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
           onNew="action-sale-order-line-method-onnew-editable"
@@ -23,7 +24,25 @@
           editable="true">
         </panel-related>
       </replace>
-
+    </extend>
+    <extend target="//panel-related[@name='saleOrderLineEditableTreePanel']">
+      <replace>
+        <panel-related name="saleOrderLineEditableTreePanel" colSpan="12"
+          title="Customer order lines" showIf="statusSelect &gt;= 3" field="saleOrderLineList"
+          orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" widget="tree-grid"
+          x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
+          summary-view="sale-order-line-summary-form"
+          x-expand-all="subSaleOrderLineList,saleOrderLineDetailsList"
+          readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
+          onNew="action-sale-order-line-method-onnew-editable"
+          onChange="action-sale-order-method-on-line-change"
+          canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_MULTI"
+          editable="true">
+        </panel-related>
+      </replace>
     </extend>
   </form>
 
@@ -32,13 +51,33 @@
     model="com.axelor.apps.sale.db.SaleOrder" onLoad="action-group-sale-saleorder-onload"
     extension="true">
 
+    <extend target="//panel-related[@name='saleQuotationLineEditableTreePanel']">
+      <replace>
+        <panel-related name="saleQuotationLineEditableTreePanel" colSpan="12"
+          title="Sale quotation lines" showIf="statusSelect &lt; 3" field="saleOrderLineList"
+          orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" widget="tree-grid"
+          x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
+          summary-view="sale-order-line-summary-form"
+          x-expand-all="subSaleOrderLineList,saleOrderLineDetailsList"
+          readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
+          onNew="action-sale-order-line-method-onnew-editable"
+          onChange="action-sale-order-method-on-line-change"
+          canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_MULTI"
+          editable="true">
+        </panel-related>
+      </replace>
+    </extend>
     <extend target="//panel-related[@name='saleOrderLineEditableTreePanel']">
       <replace>
         <panel-related name="saleOrderLineEditableTreePanel" colSpan="12"
-          title="Order Lines" field="saleOrderLineList" orderBy="sequence" canMove="true"
-          form-view="sale-order-line-form" grid-view="sale-order-line-editable-grid"
-          widget="tree-grid" x-tree-field="subSaleOrderLineList"
-          x-tree-field-title="Add a new sale order line" summary-view="sale-order-line-summary-form"
+          title="Customer order lines" showIf="statusSelect &gt;= 3" field="saleOrderLineList"
+          orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" widget="tree-grid"
+          x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
+          summary-view="sale-order-line-summary-form"
           x-expand-all="subSaleOrderLineList,saleOrderLineDetailsList"
           readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
           onNew="action-sale-order-line-method-onnew-editable"

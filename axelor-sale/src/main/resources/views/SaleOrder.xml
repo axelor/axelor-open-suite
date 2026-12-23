@@ -525,24 +525,48 @@
           if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_MULTI"
           colSpan="12">
           <spacer colSpan="8"/>
-          <button name="displayLinesBtn" onClick="action-sale-order-view-display-multi-lines"
-            title="Display lines" colSpan="4" readonlyIf="id == null"/>
+          <button name="displayLinesBtn"
+            onClick="action-sale-order-group-display-multi-lines" title="Display lines" colSpan="4"
+            readonlyIf="id == null"/>
         </panel>
 
-        <panel-related name="detailLinesPanel" title="Details Lines"
-          readonlyIf="clientPartner == null" colSpan="12" height="30" field="saleOrderLineList"
-          form-view="sale-order-line-form" grid-view="sale-order-line-grid" orderBy="sequence"
+        <panel-related name="quotationDetailLinesPanel" title="Sale quotation lines"
+          showIf="statusSelect &lt; 3" readonlyIf="clientPartner == null" colSpan="12" height="30"
+          field="saleOrderLineList" form-view="sale-order-line-form"
+          grid-view="sale-order-line-grid" orderBy="sequence"
+          onChange="action-sale-order-method-on-line-change"
+          canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canMove="true"
+          if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_CLASSIC"/>
+        <panel-related name="detailLinesPanel" title="Customer order lines"
+          showIf="statusSelect &gt;= 3" readonlyIf="clientPartner == null" colSpan="12" height="30"
+          field="saleOrderLineList" form-view="sale-order-line-form"
+          grid-view="sale-order-line-grid" orderBy="sequence"
           onChange="action-sale-order-method-on-line-change"
           canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
           canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
           canMove="true"
           if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_CLASSIC"/>
 
+        <panel-related name="saleQuotationLineEditableTreePanel" colSpan="12"
+          title="Sale quotation lines" showIf="statusSelect &lt; 3" field="saleOrderLineList"
+          orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" widget="tree-grid"
+          x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
+          readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
+          onNew="action-sale-order-line-method-onnew-editable"
+          onChange="action-sale-order-method-on-line-change"
+          canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_MULTI"
+          editable="true">
+        </panel-related>
         <panel-related name="saleOrderLineEditableTreePanel" colSpan="12"
-          title="Details Lines" field="saleOrderLineList" orderBy="sequence" canMove="true"
-          form-view="sale-order-line-form" grid-view="sale-order-line-editable-grid"
-          widget="tree-grid" x-tree-field="subSaleOrderLineList"
-          x-tree-field-title="Add a new sale order line"
+          title="Customer order lines" showIf="statusSelect &gt;= 3" field="saleOrderLineList"
+          orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" widget="tree-grid"
+          x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
           readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
           onNew="action-sale-order-line-method-onnew-editable"
           onChange="action-sale-order-method-on-line-change"
@@ -552,7 +576,19 @@
           editable="true">
         </panel-related>
 
-        <panel-related name="editableDetailLinesPanel" title="Details Lines"
+        <panel-related name="quotationEditableDetailLinesPanel"
+          title="Sale quotation lines" showIf="statusSelect &lt; 3"
+          readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
+          colSpan="12" height="30" field="saleOrderLineList" form-view="sale-order-line-form"
+          grid-view="sale-order-line-editable-grid" orderBy="sequence"
+          onChange="action-sale-order-method-on-line-change"
+          onNew="action-sale-order-line-method-onnew-editable"
+          canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+          canMove="true"
+          if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_EDITABLE"/>
+        <panel-related name="editableDetailLinesPanel" title="Customer order lines"
+          showIf="statusSelect &gt;= 3"
           readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
           colSpan="12" height="30" field="saleOrderLineList" form-view="sale-order-line-form"
           grid-view="sale-order-line-editable-grid" orderBy="sequence"
@@ -1272,9 +1308,14 @@
           </field>
         </panel>
       </panel>
+      <panel-related name="saleQuotationLineListPanel" field="saleOrderLineList"
+        title="Sale quotation lines" showIf="statusSelect &lt; 3" showTitle="false"
+        form-view="sale-order-line-form" grid-view="sale-order-line-grid" canMove="true"
+        orderBy="sequence" height="30"/>
       <panel-related name="saleOrderLineListPanel" field="saleOrderLineList"
-        showTitle="false" form-view="sale-order-line-form" grid-view="sale-order-line-grid"
-        canMove="true" orderBy="sequence" height="30"/>
+        title="Customer order lines" showIf="statusSelect &gt;= 3" showTitle="false"
+        form-view="sale-order-line-form" grid-view="sale-order-line-grid" canMove="true"
+        orderBy="sequence" height="30"/>
       <panel-related name="saleOrderLineTaxListPanel" field="saleOrderLineTaxList"
         showTitle="false" form-view="sale-order-line-tax-form" grid-view="sale-order-line-tax-grid"/>
       <panel-dashlet name="invoicesFromSOPanel"
@@ -1315,11 +1356,24 @@
     model="com.axelor.apps.sale.db.SaleOrder" width="large" canNew="false" canDelete="false"
     onLoad="action-group-sale-saleorder-onload">
     <panel name="mainPanel" colSpan="12">
+      <panel-related name="saleQuotationLineEditableTreePanel" colSpan="12"
+        title="Sale quotation lines" showIf="statusSelect &lt; 3" field="saleOrderLineList"
+        orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+        grid-view="sale-order-line-editable-grid" widget="tree-grid"
+        x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
+        readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
+        onNew="action-sale-order-line-method-onnew-editable"
+        onChange="action-sale-order-method-on-line-change"
+        canNew="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+        canRemove="!(clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4)"
+        if="__config__.app.getApp('sale')?.getListDisplayTypeSelect() == __repo__(AppSale).APP_SALE_LINE_DISPLAY_TYPE_MULTI"
+        editable="true">
+      </panel-related>
       <panel-related name="saleOrderLineEditableTreePanel" colSpan="12"
-        title="Details Lines" field="saleOrderLineList" orderBy="sequence" canMove="true"
-        form-view="sale-order-line-form" grid-view="sale-order-line-editable-grid"
-        widget="tree-grid" x-tree-field="subSaleOrderLineList"
-        x-tree-field-title="Add a new sale order line"
+        title="Customer order lines" showIf="statusSelect &gt;= 3" field="saleOrderLineList"
+        orderBy="sequence" canMove="true" form-view="sale-order-line-form"
+        grid-view="sale-order-line-editable-grid" widget="tree-grid"
+        x-tree-field="subSaleOrderLineList" x-tree-field-title="Add a new sale order line"
         readonlyIf="clientPartner == null || statusSelect == 2 || (statusSelect == 3 &amp;&amp; !orderBeingEdited) || statusSelect == 4"
         onNew="action-sale-order-line-method-onnew-editable"
         onChange="action-sale-order-method-on-line-change"
@@ -1332,6 +1386,12 @@
       <field name="statusSelect" hidden="true"/>
       <field name="orderBeingEdited" hidden="true"/>
     </panel>
+  </form>
+
+  <form name="sale-quotation-editable-multi-lines-form" title="Sale quotation"
+    model="com.axelor.apps.sale.db.SaleOrder" width="large" canNew="false" canDelete="false"
+    onLoad="action-group-sale-saleorder-onload">
+    <panel-include view="sale-order-editable-multi-lines-form"/>
   </form>
 
   <action-attrs name="action-sale-order-attrs-amount-to-invoice">
@@ -2357,6 +2417,18 @@
     <action name="action-sale-order-validate-duplicate-lines"/>
     <action name="action-sale-order-duplicate-sale-order-with-configurator"/>
   </action-group>
+
+  <action-group name="action-sale-order-group-display-multi-lines">
+    <action name="action-sale-order-view-display-multi-lines-quotation"
+      if="statusSelect &lt; 3"/>
+    <action name="action-sale-order-view-display-multi-lines" if="statusSelect &gt;= 3"/>
+  </action-group>
+
+  <action-view name="action-sale-order-view-display-multi-lines-quotation"
+    title="Sale quotation lines" model="com.axelor.apps.sale.db.SaleOrder">
+    <view type="form" name="sale-quotation-editable-multi-lines-form"/>
+    <context name="_showRecord" expr="eval: id"/>
+  </action-view>
 
   <action-view name="action-sale-order-view-display-multi-lines"
     title="Sale order lines" model="com.axelor.apps.sale.db.SaleOrder">
