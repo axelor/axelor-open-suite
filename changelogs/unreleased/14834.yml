@@ -1,0 +1,3 @@
+---
+title: "Sale order: fixed an error when rendering the tax-included line total on the printed report."
+module: axelor-sale
